@@ -3,500 +3,1627 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>에반게리온 MBTI 캐릭터 테스트</title>
-    <!-- Tailwind CSS CDN -->
+    <title>탈옥해야햄! - 김햄쥑의 탈옥 일기</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Jua -->
-    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Cute Rounded Korean Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Game Victory -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pastel: {
+                            bg: '#FFFDF9',
+                            card: '#FFF8F0',
+                            accent: '#FFB7B2',
+                            mint: '#E2F0CB',
+                            yellow: '#FFDAC1',
+                            purple: '#E2C2C6',
+                            blue: '#C7CEEA',
+                            dark: '#6C5B7B',
+                            brown: '#8D7B68'
+                        }
+                    },
+                    fontFamily: {
+                        gaegu: ['Gaegu', 'cursive'],
+                        gowun: ['Gowun Dodum', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
     <style>
         body {
-            font-family: 'Jua', sans-serif;
-            background: linear-gradient(135deg, #f0e6ff 0%, #e8f5e9 50%, #fff3e0 100%);
-            min-height: 100vh;
+            font-family: 'Gowun Dodum', sans-serif;
+            background-color: #FAF4ED;
+            color: #524640;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
         }
-        .btn-bounce {
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        .font-gaegu {
+            font-family: 'Gaegu', cursive;
         }
-        .btn-bounce:hover {
-            transform: translateY(-4px) scale(1.02);
+        /* Custom Soft Shadow & Animations */
+        .cute-shadow {
+            box-shadow: 0 8px 20px -4px rgba(180, 150, 130, 0.2);
         }
-        .btn-bounce:active {
-            transform: translateY(2px) scale(0.98);
+        .cute-shadow-sm {
+            box-shadow: 0 4px 10px -2px rgba(180, 150, 130, 0.15);
         }
-        .shadow-pop {
-            box-shadow: 0px 8px 0px #222222;
+        .cute-button {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .card-border {
-            border: 3px solid #222222;
+        .cute-button:hover {
+            transform: translateY(-3px) scale(1.02);
+        }
+        .cute-button:active {
+            transform: translateY(1px) scale(0.98);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(1deg); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes bounce-subtle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .animate-bounce-subtle {
+            animation: bounce-subtle 2s ease-in-out infinite;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF8F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFDAC1;
+            border-radius: 10px;
         }
     </style>
 </head>
-<body class="flex items-center justify-center p-4">
+<body class="min-h-screen flex flex-col items-center justify-between p-3 md:p-6 overflow-x-hidden">
 
-    <div class="w-full max-w-md bg-white card-border rounded-3xl p-6 shadow-pop relative overflow-hidden">
-        
-        <!-- 귀여운 에반게리온 장식 아이콘 -->
-        <div class="absolute -top-6 -right-6 w-20 h-20 bg-purple-300 rounded-full opacity-50 pointer-events-none"></div>
-        <div class="absolute -bottom-6 -left-6 w-20 h-20 bg-green-300 rounded-full opacity-50 pointer-events-none"></div>
-
-        <!-- 1. 시작 화면 -->
-        <div id="start-screen" class="text-center py-6 relative z-10">
-            <div class="inline-block bg-purple-100 text-purple-700 px-4 py-1.5 rounded-full text-sm font-bold mb-4 border border-purple-300 shadow-sm">
-                ⚡ 싱크로율 400% 측정 준비 완료!
+    <!-- Top Header Bar -->
+    <header class="w-full max-w-4xl bg-white/80 backdrop-blur-md rounded-3xl p-4 mb-4 cute-shadow border border-orange-100 flex flex-wrap justify-between items-center gap-3 z-10">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-pastel-yellow rounded-2xl flex items-center justify-center text-2xl border-2 border-orange-200">
+                🦝
             </div>
-            <h1 class="text-3xl font-black text-gray-800 mb-2 leading-snug">
-                에반게리온 속<br>
-                <span class="text-purple-600 underline decoration-yellow-400 decoration-4">나와 닮은 캐릭터</span>는?
-            </h1>
-            <p class="text-gray-500 text-lg mb-6">
-                10개의 O, X 질문으로 알아보는<br>나의 에반게리온 MBTI 성격 유형!
-            </p>
+            <div>
+                <h1 class="font-gaegu text-2xl md:text-3xl font-bold text-pastel-dark flex items-center gap-2">
+                    김햄쥑 <span class="text-xs bg-red-100 text-red-500 font-gowun px-2 py-0.5 rounded-full border border-red-200">현상수배 중</span>
+                </h1>
+                <p class="text-xs text-stone-500">죄목: 해바라기씨 1,000,000개 대량 탈취죄</p>
+            </div>
+        </div>
 
-            <div class="my-6 py-8 bg-purple-50 rounded-2xl border-2 border-dashed border-purple-200 flex flex-col items-center justify-center">
-                <span class="text-6xl mb-2 animate-bounce">🤖</span>
-                <span class="text-gray-600 text-sm">에반게리온 파일럿 & 관계자 16인 대기 중</span>
+        <!-- Escape Progress Bar -->
+        <div class="flex-1 min-w-[240px] max-w-md bg-stone-100 p-2.5 rounded-2xl border border-stone-200/80">
+            <div class="flex justify-between items-center text-xs font-bold mb-1 text-stone-600">
+                <span class="flex items-center gap-1">🔒 탈옥 성공 진행도</span>
+                <span id="progress-text" class="text-xs font-bold text-rose-500 text-sm">0%</span>
+            </div>
+            <div class="w-full bg-stone-200 h-4 rounded-full overflow-hidden p-0.5 relative">
+                <div id="progress-bar" class="bg-gradient-to-r from-pastel-accent to-rose-400 h-full rounded-full transition-all duration-500 ease-out w-0"></div>
+            </div>
+        </div>
+
+        <!-- Currency Display -->
+        <div class="flex items-center gap-2 bg-amber-50 px-3 py-1.5 rounded-2xl border border-amber-200">
+            <span class="text-lg">🌻</span>
+            <span id="seed-count" class="font-bold text-amber-800 text-sm md:text-base">0</span>
+            <span class="text-xs text-amber-600">개</span>
+        </div>
+    </header>
+
+    <!-- Main Interactive Dashboard Container -->
+    <main class="w-full max-w-4xl flex-1 grid grid-cols-1 md:grid-cols-12 gap-4">
+
+        <!-- Left Column: Character Care & Dig status -->
+        <section class="md:col-span-5 bg-white/90 rounded-3xl p-5 cute-shadow border border-orange-100 flex flex-col justify-between items-center text-center relative overflow-hidden">
+            <!-- Background Decorative Bar Patterns -->
+            <div class="absolute inset-0 opacity-5 pointer-events-none flex justify-around">
+                <div class="w-2 bg-black h-full"></div>
+                <div class="w-2 bg-black h-full"></div>
+                <div class="w-2 bg-black h-full"></div>
+                <div class="w-2 bg-black h-full"></div>
             </div>
 
-            <button onclick="startTest()" class="w-full py-4 bg-purple-500 hover:bg-purple-600 text-white text-xl font-bold rounded-2xl card-border shadow-pop btn-bounce flex items-center justify-center gap-2">
-                <span>테스트 시작하기!</span>
-                <i class="fa-solid fa-play"></i>
+            <div class="w-full flex justify-between items-center z-10">
+                <span class="bg-pastel-yellow/60 text-stone-700 text-xs px-3 py-1 rounded-full border border-amber-200">감방 #777호</span>
+                <button id="btn-story-revisit" class="text-xs text-stone-400 hover:text-stone-600 underline">스토리 다시보기</button>
+            </div>
+
+            <!-- Interactive Hamster Avatar Area -->
+            <div class="my-6 relative cursor-pointer group" id="hamster-avatar-container" onclick="clickHamster()">
+                <!-- Speech Bubble -->
+                <div id="hamster-speech" class="absolute -top-10 left-1/2 -translate-x-1/2 bg-white px-3 py-1.5 rounded-2xl cute-shadow-sm text-xs font-bold text-stone-700 whitespace-nowrap border border-stone-100 transition-all duration-300 opacity-90 group-hover:scale-105">
+                    "해바라기씨를 주면 탈옥을 더 열심히 할지도..?"
+                </div>
+
+                <!-- Custom SVG Raccoon Hamster -->
+                <div class="w-44 h-44 rounded-full bg-amber-50 border-4 border-amber-100/80 flex items-center justify-center p-2 relative animate-float">
+                    <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+                        <!-- Ears -->
+                        <circle cx="55" cy="55" r="22" fill="#E8B888" stroke="#7A5230" stroke-width="3"/>
+                        <circle cx="55" cy="55" r="12" fill="#FFC0CB"/>
+                        <circle cx="145" cy="55" r="22" fill="#E8B888" stroke="#7A5230" stroke-width="3"/>
+                        <circle cx="145" cy="55" r="12" fill="#FFC0CB"/>
+                        
+                        <!-- Body/Head -->
+                        <ellipse cx="100" cy="115" rx="75" ry="68" fill="#F4D3A1" stroke="#7A5230" stroke-width="4"/>
+                        <!-- White tummy/face lower -->
+                        <ellipse cx="100" cy="135" rx="50" ry="42" fill="#FFFDF9"/>
+                        
+                        <!-- Raccoon Mask Pattern! (Signature Thief Feature) -->
+                        <path d="M 40 90 Q 70 80 100 95 Q 130 80 160 90 Q 165 115 135 120 Q 100 105 65 120 Q 35 115 40 90 Z" fill="#5D4037" opacity="0.9"/>
+                        
+                        <!-- Eyes -->
+                        <circle cx="70" cy="98" r="8" fill="#1A1A1A"/>
+                        <circle cx="72" cy="95" r="3" fill="#FFFFFF"/>
+                        <circle cx="130" cy="98" r="8" fill="#1A1A1A"/>
+                        <circle cx="132" cy="95" r="3" fill="#FFFFFF"/>
+                        
+                        <!-- Pink Cheeks -->
+                        <circle cx="50" cy="118" r="10" fill="#FFB7B2" opacity="0.6"/>
+                        <circle cx="150" cy="118" r="10" fill="#FFB7B2" opacity="0.6"/>
+                        
+                        <!-- Nose & Mouth -->
+                        <polygon points="100,106 94,112 106,112" fill="#FF8A80"/>
+                        <path d="M 94 116 Q 100 122 106 116" stroke="#5D4037" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        
+                        <!-- Stripes Prisoner Hat -->
+                        <path d="M 65 52 Q 100 35 135 52 L 130 38 Q 100 25 70 38 Z" fill="#FFFFFF" stroke="#333" stroke-width="2"/>
+                        <path d="M 80 44 L 83 31" stroke="#333" stroke-width="3"/>
+                        <path d="M 100 41 L 100 27" stroke="#333" stroke-width="3"/>
+                        <path d="M 120 44 L 117 31" stroke="#333" stroke-width="3"/>
+
+                        <!-- Tiny Thief Paws holding a Seed -->
+                        <ellipse cx="85" cy="142" rx="9" ry="12" fill="#E8B888" stroke="#7A5230" stroke-width="2"/>
+                        <ellipse cx="115" cy="142" rx="9" ry="12" fill="#E8B888" stroke="#7A5230" stroke-width="2"/>
+                        <!-- Sunflower Seed -->
+                        <path d="M 100 130 Q 108 142 100 152 Q 92 142 100 130 Z" fill="#3E2723" stroke="#D7CCC8" stroke-width="1.5"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Hamster Stats & Actions -->
+            <div class="w-full space-y-2 z-10">
+                <div class="bg-stone-50 p-3 rounded-2xl border border-stone-200/60 text-xs text-left space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-stone-500">현재 상태:</span>
+                        <span id="hamster-status-text" class="font-bold text-amber-700">탈옥 기회를 노리는 중...</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-stone-500">땅굴 도구:</span>
+                        <span id="equipped-tool" class="font-bold text-stone-700">맨손 (효율 +0%)</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="feedHamster()" class="cute-button bg-amber-100 hover:bg-amber-200 text-amber-900 py-2.5 px-3 rounded-2xl font-bold text-xs border border-amber-300 flex items-center justify-center gap-1">
+                        <span>🌻 씨앗 주기</span>
+                        <span class="text-[10px] text-amber-700">(10개)</span>
+                    </button>
+                    <button onclick="openShopModal()" class="cute-button bg-emerald-100 hover:bg-emerald-200 text-emerald-900 py-2.5 px-3 rounded-2xl font-bold text-xs border border-emerald-300 flex items-center justify-center gap-1">
+                        <span>🛒 암시장 상점</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Mini-game Zones -->
+        <section class="md:col-span-7 flex flex-col gap-3 justify-between">
+            
+            <div class="bg-white/90 rounded-3xl p-4 cute-shadow border border-orange-100">
+                <h2 class="font-gaegu text-xl font-bold text-pastel-dark mb-1 flex items-center gap-2">
+                    <span>🗝️ 탈옥 작전 구역</span>
+                    <span class="text-xs font-gowun text-rose-500 font-normal">(성공 시 +10~12% / 실패·포기 시 진행도&씨앗 차압 🚨)</span>
+                </h2>
+                <p class="text-xs text-stone-500 mb-3">각 구역의 감시망을 교란하거나 재소자들과 친해져 탈옥 열쇠를 획득하세요!</p>
+
+                <!-- Mini-Game Buttons Grid -->
+                <div class="space-y-3">
+
+                    <!-- Zone 1: Rummikub / Mini Hula Game -->
+                    <div class="bg-gradient-to-r from-rose-50 to-orange-50 p-3.5 sm:p-4 rounded-2xl border border-rose-200/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:border-rose-300 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-2xl bg-rose-200/80 flex items-center justify-center text-2xl border border-rose-300">
+                                🎴
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm text-stone-800 flex flex-wrap items-center gap-1">
+                                    오락실: 햄스터 루미큐브
+                                    <span class="text-[10px] bg-rose-200 text-rose-800 px-1.5 py-0.5 rounded-md">3인 대전</span>
+                                </h3>
+                                <p class="text-xs text-stone-500">다른 재소자들과 타일 조합을 만들어 빠르게 손을 터세요!</p>
+                            </div>
+                        </div>
+                        <button onclick="openRummikubGame()" class="w-full sm:w-auto cute-button bg-rose-400 hover:bg-rose-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm whitespace-nowrap text-center">
+                            입장하기
+                        </button>
+                    </div>
+
+                    <!-- Zone 2: 1 vs 1 Tic Tac Toe -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-3.5 sm:p-4 rounded-2xl border border-blue-200/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:border-blue-300 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-2xl bg-blue-200/80 flex items-center justify-center text-2xl border border-blue-300">
+                                ❌
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm text-stone-800 flex flex-wrap items-center gap-1">
+                                    운동장 벤치: 1:1 틱택토
+                                    <span class="text-[10px] bg-indigo-200 text-indigo-800 px-1.5 py-0.5 rounded-md font-bold">난이도 선택 🔥</span>
+                                </h3>
+                                <p class="text-xs text-stone-500">지능이 대폭 상승한 보스 고양이와의 전략적 한판 승부!</p>
+                            </div>
+                        </div>
+                        <button onclick="openTicTacToeGame()" class="w-full sm:w-auto cute-button bg-indigo-400 hover:bg-indigo-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm whitespace-nowrap text-center">
+                            입장하기
+                        </button>
+                    </div>
+
+                    <!-- Zone 3: 3.00s Precision Timer -->
+                    <div class="bg-gradient-to-r from-emerald-50 to-teal-50 p-3.5 sm:p-4 rounded-2xl border border-emerald-200/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:border-emerald-300 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-2xl bg-emerald-200/80 flex items-center justify-center text-2xl border border-emerald-300">
+                                ⏱️
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm text-stone-800 flex flex-wrap items-center gap-1">
+                                    감시탑: 3초 0분 0초 캐치
+                                    <span class="text-[10px] bg-emerald-200 text-emerald-800 px-1.5 py-0.5 rounded-md">순발력</span>
+                                </h3>
+                                <p class="text-xs text-stone-500">교도관이 눈을 붙이는 정확히 '3.00초' 순간 타이머를 멈추세요!</p>
+                            </div>
+                        </div>
+                        <button onclick="openTimerGame()" class="w-full sm:w-auto cute-button bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm whitespace-nowrap text-center">
+                            입장하기
+                        </button>
+                    </div>
+
+                    <!-- Zone 4: Spot the Difference Game -->
+                    <div class="bg-gradient-to-r from-purple-50 to-fuchsia-50 p-3.5 sm:p-4 rounded-2xl border border-purple-200/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:border-purple-300 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-2xl bg-purple-200/80 flex items-center justify-center text-2xl border border-purple-300">
+                                🔍
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm text-stone-800 flex flex-wrap items-center gap-1">
+                                    소지품 검사: 틀린그림찾기
+                                    <span class="text-[10px] bg-purple-200 text-purple-800 px-1.5 py-0.5 rounded-md">관찰력</span>
+                                </h3>
+                                <p class="text-xs text-stone-500">무작위 배치되는 3개의 틀린 소지품 위치를 빠르게 찾아내세요!</p>
+                            </div>
+                        </div>
+                        <button onclick="openSpotDiffGame()" class="w-full sm:w-auto cute-button bg-purple-500 hover:bg-purple-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm whitespace-nowrap text-center">
+                            입장하기
+                        </button>
+                    </div>
+
+                    <!-- Zone 5: Slingshot Target Shooting Game -->
+                    <div class="bg-gradient-to-r from-amber-50 to-yellow-50 p-3.5 sm:p-4 rounded-2xl border border-amber-200/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:border-amber-300 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-2xl bg-amber-200/80 flex items-center justify-center text-2xl border border-amber-300">
+                                🎯
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm text-stone-800 flex flex-wrap items-center gap-1">
+                                    외곽 담장: 새총 사격 훈련
+                                    <span class="text-[10px] bg-amber-200 text-amber-800 px-1.5 py-0.5 rounded-md">조준 사격</span>
+                                </h3>
+                                <p class="text-xs text-stone-500">움직이는 감시카메라와 탐조등을 해바라기씨 새총으로 맞추세요!</p>
+                            </div>
+                        </div>
+                        <button onclick="openShootingGame()" class="w-full sm:w-auto cute-button bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm whitespace-nowrap text-center">
+                            입장하기
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Escape Trigger Banner -->
+            <div class="bg-gradient-to-r from-amber-100 via-rose-100 to-orange-100 rounded-3xl p-4 border border-amber-200/80 text-center flex flex-col sm:flex-row justify-between items-center gap-3">
+                <div class="text-left">
+                    <h3 class="font-gaegu text-lg font-bold text-amber-900">🚨 최종 탈옥 시도</h3>
+                    <p class="text-xs text-amber-800">진행도 100% 달성 시 땅굴을 통해 탈옥을 감행할 수 있습니다.</p>
+                </div>
+                <button id="btn-final-escape" onclick="attemptFinalEscape()" disabled class="w-full sm:w-auto cute-button bg-stone-300 text-stone-500 cursor-not-allowed font-bold text-sm px-6 py-3 rounded-2xl shadow-sm transition-all whitespace-nowrap">
+                    탈옥하기 (0/100%)
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-6 text-center text-xs text-stone-400">
+        <p>🐾 귀여운 대도둑 김햄쥑의 탈옥 일기 | 파스텔 캐주얼 웹 게임</p>
+    </footer>
+
+    <!-- NARRATIVE STORY INTRO MODAL -->
+    <div id="modal-story" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 cute-shadow border-4 border-amber-100 relative text-center space-y-4 animate-bounce-subtle max-h-[90vh] overflow-y-auto">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto bg-amber-100 rounded-full flex items-center justify-center text-3xl sm:text-4xl border-2 border-amber-300">
+                🦝
+            </div>
+            
+            <h2 class="font-gaegu text-2xl md:text-3xl font-bold text-amber-900">"나 김햄쥑, 여기서 나갈 거다 햄!"</h2>
+            
+            <div id="story-dialog-box" class="bg-amber-50/80 p-4 rounded-2xl border border-amber-200 text-xs sm:text-sm text-stone-700 leading-relaxed text-left min-h-[110px] flex items-center">
+                <!-- Story text injected via JS -->
+            </div>
+
+            <div class="flex justify-between items-center pt-2">
+                <span id="story-step-indicator" class="text-xs text-stone-400 font-bold">1 / 3</span>
+                <button id="btn-next-story" onclick="nextStoryStep()" class="cute-button bg-rose-400 hover:bg-rose-500 text-white font-bold text-sm px-6 py-2.5 rounded-2xl shadow-md">
+                    다음 이야기 🐾
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SHOP MODAL -->
+    <div id="modal-shop" class="fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 cute-shadow border-2 border-emerald-100 relative space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-gaegu text-2xl font-bold text-emerald-900 flex items-center gap-2">
+                    <span>🛒 암시장 비밀 상점</span>
+                </h3>
+                <button onclick="closeModal('modal-shop')" class="text-stone-400 hover:text-stone-600 text-xl font-bold">✕</button>
+            </div>
+
+            <p class="text-xs text-stone-500">해바라기씨로 탈옥 도구나 특수 아이템을 구입하세요!</p>
+
+            <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                <!-- Shop Item 1 -->
+                <div class="bg-stone-50 p-3 rounded-2xl border border-stone-200 flex justify-between items-center">
+                    <div>
+                        <h4 class="font-bold text-xs text-stone-800">🥄 든든한 티스푼</h4>
+                        <p class="text-[11px] text-stone-500">땅굴 굴착 속도 상승 (기본 진행도 +3% 지급)</p>
+                    </div>
+                    <button onclick="buyItem('spoon', 20, 3)" class="cute-button bg-emerald-400 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-1.5 rounded-xl">
+                        🌻 20개
+                    </button>
+                </div>
+                <!-- Shop Item 2 -->
+                <div class="bg-stone-50 p-3 rounded-2xl border border-stone-200 flex justify-between items-center">
+                    <div>
+                        <h4 class="font-bold text-xs text-stone-800">🖼️ 해바라기 아이돌 포스터</h4>
+                        <p class="text-[11px] text-stone-500">땅굴 입구를 완벽히 가립니다 (진행도 +5%)</p>
+                    </div>
+                    <button onclick="buyItem('poster', 40, 5)" class="cute-button bg-emerald-400 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-1.5 rounded-xl">
+                        🌻 40개
+                    </button>
+                </div>
+                <!-- Shop Item 3 -->
+                <div class="bg-stone-50 p-3 rounded-2xl border border-stone-200 flex justify-between items-center">
+                    <div>
+                        <h4 class="font-bold text-xs text-stone-800">⛏️ 녹슨 모종삽</h4>
+                        <p class="text-[11px] text-stone-500">대규모 굴착 성공! (진행도 +10%)</p>
+                    </div>
+                    <button onclick="buyItem('shovel', 75, 10)" class="cute-button bg-emerald-400 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-1.5 rounded-xl">
+                        🌻 75개
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="closeModal('modal-shop')" class="w-full cute-button bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold text-xs py-2.5 rounded-2xl">
+                닫기
             </button>
         </div>
+    </div>
 
-        <!-- 2. 질문 화면 -->
-        <div id="question-screen" class="hidden relative z-10">
-            <!-- 진행도 바 -->
-            <div class="mb-6">
-                <div class="flex justify-between text-sm text-gray-500 font-bold mb-1">
-                    <span>질문 <span id="current-q-num" class="text-purple-600">1</span> / 10</span>
-                    <span id="progress-percent" class="text-purple-600">10%</span>
+    <!-- MINI GAME 1: RUMMIKUB MODAL -->
+    <div id="modal-game-rummikub" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+        <div class="bg-pastel-bg rounded-3xl max-w-2xl w-full p-4 sm:p-5 cute-shadow border-4 border-rose-200 relative space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-rose-100 pb-2">
+                <div>
+                    <h3 class="font-gaegu text-2xl font-bold text-rose-800 flex items-center gap-2">
+                        🎴 오락실: 햄스터 루미큐브 (타일 맞추기)
+                    </h3>
+                    <p class="text-xs text-stone-500">규칙: 같은 숫자의 다른 색상 3개 또는 같은 색의 연속된 숫자 3개를 모아 세트를 등록하세요!</p>
                 </div>
-                <div class="w-full bg-gray-200 h-4 rounded-full border-2 border-gray-800 overflow-hidden">
-                    <div id="progress-bar" class="bg-gradient-to-r from-purple-400 to-green-400 h-full w-1/10 transition-all duration-300"></div>
+                <button onclick="closeModal('modal-game-rummikub')" class="text-stone-400 hover:text-stone-600 text-xl font-bold">✕</button>
+            </div>
+
+            <!-- AI Opponents Status -->
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="bg-white p-2.5 rounded-2xl border border-rose-100 flex items-center gap-2">
+                    <span class="text-xl">🦜</span>
+                    <div>
+                        <span class="font-bold text-stone-700">앵무새 재소자</span>
+                        <div id="rummi-ai1-status" class="text-[10px] text-rose-500">남은 타일: 6개</div>
+                    </div>
+                </div>
+                <div class="bg-white p-2.5 rounded-2xl border border-rose-100 flex items-center gap-2">
+                    <span class="text-xl">🦛</span>
+                    <div>
+                        <span class="font-bold text-stone-700">하마 재소자</span>
+                        <div id="rummi-ai2-status" class="text-[10px] text-rose-500">남은 타일: 6개</div>
+                    </div>
                 </div>
             </div>
 
-            <!-- 질문 카드 -->
-            <div class="bg-amber-50 card-border rounded-2xl p-6 min-h-[180px] flex items-center justify-center text-center mb-6 shadow-sm">
-                <h2 id="question-text" class="text-xl font-bold text-gray-800 leading-relaxed">
-                    질문이 여기에 표시됩니다.
-                </h2>
+            <!-- Table Meld Board -->
+            <div class="bg-amber-50/70 p-3 rounded-2xl border border-amber-200 min-h-[110px] space-y-2">
+                <div class="text-[11px] font-bold text-amber-800 flex justify-between">
+                    <span>전동 테이블 (등록된 세트)</span>
+                    <span id="rummi-melds-count" class="text-stone-500">완성된 세트: 0개</span>
+                </div>
+                <div id="rummi-board-melds" class="flex flex-wrap gap-2 items-center min-h-[60px]">
+                    <!-- Registered tile sets appear here -->
+                    <span class="text-xs text-stone-400 italic">아직 테이블에 제출된 세트가 없습니다.</span>
+                </div>
             </div>
 
-            <!-- O, X 버튼 -->
-            <div class="grid grid-cols-2 gap-4">
-                <button onclick="answer('O')" class="py-6 bg-green-400 hover:bg-green-500 text-gray-900 text-4xl font-black rounded-2xl card-border shadow-pop btn-bounce flex flex-col items-center justify-center gap-1">
-                    <span>O</span>
-                    <span class="text-sm font-bold">그렇다!</span>
-                </button>
-                <button onclick="answer('X')" class="py-6 bg-rose-400 hover:bg-rose-500 text-gray-900 text-4xl font-black rounded-2xl card-border shadow-pop btn-bounce flex flex-col items-center justify-center gap-1">
-                    <span>X</span>
-                    <span class="text-sm font-bold">아니다!</span>
-                </button>
+            <!-- Player Hand & Controls -->
+            <div class="bg-white p-3 rounded-2xl border border-rose-100 space-y-2">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="font-bold text-stone-700">🐹 김햄쥑의 타일 핸드 (클릭하여 선택)</span>
+                    <span class="text-[11px] text-stone-500">선택됨: <span id="rummi-selected-count" class="font-bold text-rose-500">0</span>개</span>
+                </div>
+
+                <!-- Hand Tiles Container -->
+                <div id="rummi-player-hand" class="flex flex-wrap gap-2 min-h-[60px] p-2 bg-stone-50 rounded-xl border border-stone-200">
+                    <!-- Tiles injected via JS -->
+                </div>
+
+                <!-- Game Action Buttons -->
+                <div class="flex gap-2 pt-1">
+                    <button onclick="submitRummiSet()" class="flex-1 cute-button bg-rose-400 hover:bg-rose-500 text-white font-bold text-xs py-2.5 rounded-xl shadow-sm">
+                        세트 제출하기 ✨
+                    </button>
+                    <button onclick="drawRummiTile()" class="cute-button bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold text-xs px-4 py-2.5 rounded-xl">
+                        타일 뽑기 🎴
+                    </button>
+                </div>
             </div>
+
         </div>
+    </div>
 
-        <!-- 3. 로딩 화면 -->
-        <div id="loading-screen" class="hidden text-center py-12 relative z-10">
-            <div class="text-6xl mb-4 animate-spin inline-block">⚙️</div>
-            <h2 class="text-2xl font-bold text-gray-800 mb-2">A10 신경 접속 완료!</h2>
-            <p class="text-purple-600 font-bold text-lg animate-pulse">싱크로율 측정 및 데이터 분석 중...</p>
-        </div>
-
-        <!-- 4. 결과 화면 -->
-        <div id="result-screen" class="hidden relative z-10">
-            <div class="text-center mb-4">
-                <span class="bg-yellow-300 text-gray-900 px-3 py-1 rounded-full text-xs font-bold border border-gray-800 uppercase tracking-wider" id="res-mbti">
-                    INFP
-                </span>
-                <h2 class="text-2xl font-black text-gray-800 mt-2" id="res-title">
-                    캐릭터 타이틀
-                </h2>
-                <div class="text-3xl font-black text-purple-600 my-1" id="res-name">
-                    이카리 신지
-                </div>
-            </div>
-
-            <!-- 캐릭터 이모지/이미지 박스 -->
-            <div class="bg-purple-50 card-border rounded-2xl p-4 text-center mb-4 relative">
-                <div class="text-6xl mb-2" id="res-icon">👦</div>
-                <p class="text-sm text-gray-700 font-bold bg-white px-3 py-1.5 rounded-xl border border-purple-200 inline-block" id="res-tagline">
-                    "도망치면 안 돼... 하지만 쉬고 싶어!"
-                </p>
-            </div>
-
-            <!-- 특징 설명 -->
-            <div class="bg-white card-border rounded-2xl p-4 mb-4">
-                <h3 class="font-bold text-gray-800 border-b-2 border-dashed border-gray-200 pb-1 mb-2 text-sm flex items-center gap-1">
-                    <span>✨</span> 성격 유형 상세 분석
+    <!-- MINI GAME 2: TIC TAC TOE MODAL -->
+    <div id="modal-game-tictactoe" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+        <div class="bg-pastel-bg rounded-3xl max-w-md w-full p-4 sm:p-5 cute-shadow border-4 border-indigo-200 relative space-y-4 text-center max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-indigo-100 pb-2">
+                <h3 class="font-gaegu text-2xl font-bold text-indigo-900 flex items-center gap-2">
+                    ❌ 운동장: 1:1 틱택토 대결
                 </h3>
-                <p class="text-sm text-gray-600 leading-relaxed mb-3" id="res-desc">
-                    설명이 들어갑니다.
-                </p>
-                <ul class="text-xs text-gray-700 space-y-1 bg-gray-50 p-3 rounded-xl border border-gray-200" id="res-traits">
-                    <!-- 특징 태그들 -->
-                </ul>
+                <button onclick="closeModal('modal-game-tictactoe')" class="text-stone-400 hover:text-stone-600 text-xl font-bold">✕</button>
             </div>
 
-            <!-- 케미 분석 (잘 맞는 / 안 맞는 캐릭터) -->
-            <div class="grid grid-cols-2 gap-3 mb-6">
-                <!-- 잘 맞는 캐릭터 -->
-                <div class="bg-green-50 card-border rounded-xl p-3 text-center">
-                    <span class="text-xs font-bold text-green-700 bg-green-200 px-2 py-0.5 rounded-full">환상의 케미 ❤️</span>
-                    <div class="font-black text-gray-800 text-base mt-1" id="res-best-name">카츠라기 미사토</div>
-                    <div class="text-[11px] text-gray-500 mt-0.5 leading-tight" id="res-best-reason">따뜻하게 이끌어주는 최고의 지원군!</div>
+            <!-- AI Difficulty Selection Buttons -->
+            <div class="flex justify-center items-center gap-2 text-xs">
+                <span class="font-bold text-stone-600">AI 난이도:</span>
+                <button id="ttt-diff-easy" onclick="setTTTDifficulty('easy')" class="px-2.5 py-1 rounded-xl font-bold border transition-all bg-white text-stone-600 border-stone-200">쉬움</button>
+                <button id="ttt-diff-normal" onclick="setTTTDifficulty('normal')" class="px-2.5 py-1 rounded-xl font-bold border transition-all bg-indigo-500 text-white border-indigo-600">보통</button>
+                <button id="ttt-diff-hard" onclick="setTTTDifficulty('hard')" class="px-2.5 py-1 rounded-xl font-bold border transition-all bg-white text-stone-600 border-stone-200">🔥 매운맛</button>
+            </div>
+
+            <!-- Player Matchup -->
+            <div class="flex justify-around items-center bg-indigo-50/60 p-3 rounded-2xl border border-indigo-100 text-xs font-bold">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xl">🌻</span>
+                    <span class="text-stone-700">김햄쥑 (나)</span>
                 </div>
-                <!-- 안 맞는 캐릭터 -->
-                <div class="bg-rose-50 card-border rounded-xl p-3 text-center">
-                    <span class="text-xs font-bold text-rose-700 bg-rose-200 px-2 py-0.5 rounded-full">환장의 케미 ⚡</span>
-                    <div class="font-black text-gray-800 text-base mt-1" id="res-worst-name">이카리 겐도</div>
-                    <div class="text-[11px] text-gray-500 mt-0.5 leading-tight" id="res-worst-reason">이해하기 힘든 단호함에 멘탈 붕괴!</div>
+                <span class="text-indigo-400 text-sm">VS</span>
+                <div class="flex items-center gap-1.5">
+                    <span id="ttt-ai-name" class="text-stone-700">보스 고양이</span>
+                    <span class="text-xl">🐱</span>
                 </div>
             </div>
 
-            <!-- 다시하기 & 공유하기 -->
-            <div class="flex gap-3">
-                <button onclick="restartTest()" class="flex-1 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold rounded-xl card-border shadow-pop btn-bounce text-sm">
-                    <i class="fa-solid fa-rotate-left mr-1"></i> 다시 테스트
+            <!-- Game Status Text -->
+            <p id="ttt-status-text" class="text-xs font-bold text-indigo-600">당신의 차례입니다! 빈 칸을 터치하세요.</p>
+
+            <!-- 3x3 Grid Board -->
+            <div id="ttt-board" class="grid grid-cols-3 gap-2.5 w-60 h-60 mx-auto p-2 bg-indigo-100/70 rounded-2xl border-2 border-indigo-200">
+                <!-- 9 Grid Buttons generated dynamically -->
+            </div>
+
+            <button onclick="resetTicTacToe()" class="cute-button bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-xs px-4 py-2 rounded-xl">
+                🔄 게임 다시 시작
+            </button>
+        </div>
+    </div>
+
+    <!-- MINI GAME 3: 3.00s PRECISION TIMER MODAL -->
+    <div id="modal-game-timer" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+        <div class="bg-pastel-bg rounded-3xl max-w-md w-full p-4 sm:p-5 cute-shadow border-4 border-emerald-200 relative space-y-4 text-center max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-emerald-100 pb-2">
+                <h3 class="font-gaegu text-2xl font-bold text-emerald-900 flex items-center gap-2">
+                    ⏱️ 감시탑: 3초 0분 0초 캐치!
+                </h3>
+                <button onclick="giveUpGame('modal-game-timer')" class="text-stone-400 hover:text-stone-600 text-xl font-bold">✕</button>
+            </div>
+
+            <p class="text-xs text-stone-500">
+                [시작]을 누르면 타이머가 켜집니다.<br>정확히 <span class="font-bold text-emerald-600">3.00초</span>에 [STOP] 버튼을 누르세요!
+            </p>
+
+            <!-- Digital Timer Display -->
+            <div class="bg-stone-900 text-emerald-400 font-mono text-5xl p-6 rounded-3xl border-4 border-emerald-300 cute-shadow my-4 tracking-wider flex items-center justify-center">
+                <span id="timer-display">0.00</span><span class="text-2xl text-emerald-600 ml-1">초</span>
+            </div>
+
+            <!-- Result Feedback -->
+            <div id="timer-result-msg" class="text-xs font-bold min-h-[20px] text-stone-600">
+                준비되셨으면 아래 버튼을 눌러주세요!
+            </div>
+
+            <!-- Controller Button -->
+            <div class="flex gap-2">
+                <button id="btn-timer-action" onclick="handleTimerAction()" class="flex-1 cute-button bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-base py-3.5 rounded-2xl shadow-md transition-all">
+                    ⏱️ 시작하기
                 </button>
-                <button onclick="copyShareLink()" class="flex-1 py-3 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold rounded-xl card-border shadow-pop btn-bounce text-sm">
-                    <i class="fa-solid fa-share-nodes mr-1"></i> 결과 공유하기
+                <button onclick="giveUpGame('modal-game-timer')" class="cute-button bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs px-4 py-3.5 rounded-2xl border border-rose-300">
+                    🏳️ 포기
                 </button>
             </div>
         </div>
+    </div>
 
+    <!-- NEW MINI GAME 4: SPOT THE DIFFERENCE MODAL -->
+    <div id="modal-game-spotdiff" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+        <div class="bg-pastel-bg rounded-3xl max-w-2xl w-full p-4 md:p-5 cute-shadow border-4 border-purple-200 relative space-y-3 max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-purple-100 pb-2">
+                <div>
+                    <h3 class="font-gaegu text-2xl font-bold text-purple-900 flex items-center gap-2">
+                        🔍 소지품 수색: 틀린그림찾기
+                    </h3>
+                    <p class="text-xs text-stone-500">오른쪽 판에서 왼쪽 판과 달라진 소지품 3곳을 찾아 터치하세요! (남은시간: <span id="spotdiff-timer" class="font-bold text-purple-600">20</span>초)</p>
+                </div>
+                <button onclick="giveUpGame('modal-game-spotdiff')" class="text-stone-400 hover:text-stone-600 text-xl font-bold">✕</button>
+            </div>
+
+            <!-- Progress & Found count -->
+            <div class="flex justify-between items-center bg-purple-50 p-2.5 rounded-2xl text-xs font-bold text-purple-900 border border-purple-200">
+                <span>찾은 틀린 곳: <span id="spotdiff-found-count" class="text-rose-500 text-sm font-black">0</span> / 3</span>
+                <span id="spotdiff-hint-msg" class="text-stone-500 font-normal text-[11px]">오른쪽 영역의 다른 아이콘을 터치!</span>
+            </div>
+
+            <!-- Canvas Boards Container -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center items-center">
+                <div class="text-center">
+                    <span class="text-xs font-bold text-stone-600 block mb-1">원본 수색대</span>
+                    <canvas id="spotdiff-canvas-left" width="260" height="200" class="bg-white rounded-2xl border-2 border-purple-200 cute-shadow-sm cursor-crosshair"></canvas>
+                </div>
+                <div class="text-center">
+                    <span class="text-xs font-bold text-purple-700 block mb-1">🔍 틀린 곳 터치구역</span>
+                    <canvas id="spotdiff-canvas-right" width="260" height="200" class="bg-white rounded-2xl border-2 border-purple-400 cute-shadow-sm cursor-pointer"></canvas>
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+                <button onclick="giveUpGame('modal-game-spotdiff')" class="w-full cute-button bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs py-2.5 rounded-xl border border-rose-300">
+                    🏳️ 작전 포기하기 (진행도 감점 🚨)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW MINI GAME 5: SLINGSHOT SHOOTING MODAL -->
+    <div id="modal-game-shooting" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+        <div class="bg-pastel-bg rounded-3xl max-w-lg w-full p-4 md:p-5 cute-shadow border-4 border-amber-200 relative space-y-3 text-center max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-amber-100 pb-2">
+                <div>
+                    <h3 class="font-gaegu text-2xl font-bold text-amber-900 flex items-center gap-2">
+                        🎯 외곽 담장: 감시카메라 새총 사격
+                    </h3>
+                    <p class="text-xs text-stone-500">클릭/터치로 해바라기씨를 발사하여 움직이는 타깃 5개를 격추하세요!</p>
+                </div>
+                <button onclick="giveUpGame('modal-game-shooting')" class="text-stone-400 hover:text-stone-600 text-xl font-bold">✕</button>
+            </div>
+
+            <!-- Score Dashboard -->
+            <div class="flex justify-between items-center bg-amber-50 px-4 py-2 rounded-2xl text-xs font-bold text-amber-900 border border-amber-200">
+                <span>격추한 타깃: <span id="shooting-score" class="text-amber-700 text-sm font-black">0</span> / 5</span>
+                <span>남은 씨앗탄: <span id="shooting-ammo" class="text-rose-500 text-sm font-black">10</span>발</span>
+            </div>
+
+            <!-- Game Canvas Arena -->
+            <div class="relative w-full overflow-hidden rounded-2xl border-2 border-amber-300 cute-shadow">
+                <canvas id="shooting-canvas" width="360" height="260" class="w-full bg-gradient-to-b from-sky-100 to-amber-50 cursor-crosshair"></canvas>
+            </div>
+
+            <p id="shooting-status-msg" class="text-xs text-stone-600 font-bold">타깃이 좌우로 움직입니다. 타이밍을 맞춰 클릭하세요!</p>
+
+            <div class="flex gap-2">
+                <button onclick="giveUpGame('modal-game-shooting')" class="w-full cute-button bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs py-2.5 rounded-xl border border-rose-300">
+                    🏳️ 사격 중단 및 포기 (진행도 감점 🚨)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM TOAST ALERT (No browser alert/confirm used) -->
+    <div id="toast-message" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-stone-800/90 text-white text-xs md:text-sm px-5 py-3 rounded-2xl cute-shadow z-50 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+        <span id="toast-icon">✨</span>
+        <span id="toast-text">메시지 내용</span>
     </div>
 
     <script>
-        // 10가지 신박하고 유쾌한 질문 데이터 (E/I, S/N, T/F, J/P 측정)
-        const questions = [
-            {
-                q: "내일 거대 사도가 침공하더라도, 일단 오늘 밤은 맥주 한 잔 마시며 사람들과 시끌벅적 파티를 열어야 직성이 풀린다!",
-                target: "I_E", // O => E (+1), X => I (+1)
-            },
-            {
-                q: "처음 본 사람과 단 둘이 좁은 엘리베이터에 갇혔을 때, 어색함에 말 한마디 못 건네고 바닥의 먼지 수만 센다!",
-                target: "E_I", // O => I (+1), X => E (+1)
-            },
-            {
-                q: "수박밭의 수박을 보면 '달고 맛있겠다'보다 '혹시 저 수박 속에 인류의 우주적 비밀이 숨겨진 건 아닐까?' 상상한다!",
-                target: "S_N", // O => N (+1), X => S (+1)
-            },
-            {
-                q: "비상 사이렌이 울리는 긴박한 상황에서도 '세계 평화'보다는 '당장 내 칼퇴와 오늘 저녁 메뉴'가 더 눈앞에 어른거린다!",
-                target: "N_S", // O => S (+1), X => N (+1)
-            },
-            {
-                q: "동료가 '나 오늘 로봇 조종하다 너무 무서워서 울었어...' 할 때, '울지마 ㅠㅠ'보다 '비상 탈출 버튼은 누르고 울었어?'가 먼저 나온다!",
-                target: "F_T", // O => T (+1), X => F (+1)
-            },
-            {
-                q: "치열한 전투 후 박살 난 로봇과 도시를 보면, 엄청난 수리비 걱정보다 끝까지 함께 싸워준 동료에게 감동의 눈물이 차오른다!",
-                target: "T_F", // O => F (+1), X => T (+1)
-            },
-            {
-                q: "아침 눈뜨는 시간부터 신발 신는 순서까지, 하루 일과가 나만의 철저한 시나리오대로 안 움직이면 불안해진다!",
-                target: "P_J", // O => J (+1), X => P (+1)
-            },
-            {
-                q: "치밀한 작전 수립 따위! '일단 현장에 뛰어들어 순간적인 촉과 감(Feel)으로 돌파하는 것'이 진짜 실력이다!",
-                target: "J_P", // O => P (+1), X => J (+1)
-            },
-            {
-                q: "식당을 고를 때 감성이나 인스타 분위기보다는 가성비, 영양 성분, 대기 시간 등 객관적인 수치가 훨씬 중요하다!",
-                target: "F_T", // O => T (+1), X => F (+1)
-            },
-            {
-                q: "내 방은 카오스 상태(개판)여도 내 머릿속엔 나름의 규칙이 있으니 굳이 지금 당장 치울 필요성을 못 느낀다!",
-                target: "J_P", // O => P (+1), X => J (+1)
-            }
-        ];
-
-        // 16가지 에반게리온 MBTI 캐릭터 데이터베이스
-        const characters = {
-            "INFP": {
-                name: "이카리 신지",
-                icon: "👦🎧",
-                title: "섬세하고 감수성 풍부한 마음의 소유자",
-                tagline: "도망치면 안 돼... 하지만 차라리 쉬고 싶어!",
-                desc: "타인의 감정에 민감하고 생각이 깊은 타입입니다. 겉으로는 수줍어 보이지만 진정성 있는 관계와 의미를 중요하게 여깁니다.",
-                traits: ["• 혼자만의 시간이 꼭 필요한 감성파", "• 타인의 상처에 깊이 공감함", "• 칭찬을 들으면 싱크로율 폭발"],
-                best: { name: "카츠라기 미사토 (ENFJ)", reason: "다정하게 이끌어주고 용기를 북돋아 줌!" },
-                worst: { name: "이카리 겐도 (INTJ)", reason: "지나치게 냉정해서 마음의 상처를 받기 쉬움!" }
-            },
-            "ESTJ": {
-                name: "소류 아스카 랑글레이",
-                icon: "👩‍🦰⚡",
-                title: "당차고 실력으로 승부하는 열정 리더",
-                tagline: "바보 신지! 내가 최고라는 걸 증명해 보이겠어!",
-                desc: "목표가 명확하고 완벽주의 성향을 가진 능력자입니다. 자존심이 강하지만 그만큼 노력을 아끼지 않는 솔직담백한 유형입니다.",
-                traits: ["• 확실한 성과와 결과를 중시함", "• 자기 주관이 뚜렷하고 승부욕 왕성", "• 츤데레 같지만 속정은 깊음"],
-                best: { name: "호라키 히카리 (ISFP)", reason: "묵묵히 옆에서 아스카를 받아주는 따뜻함!" },
-                worst: { name: "나기사 카오루 (INFJ)", reason: "속을 알 수 없는 신비로운 분위기가 답답함!" }
-            },
-            "ISTJ": {
-                name: "아야나미 레이",
-                icon: "👧❄️",
-                title: "침착하고 묵묵하게 책임을 다하는 에이스",
-                tagline: "이건 내 명령이니까... 난 내 임무를 다할 뿐이야.",
-                desc: "말수는 적지만 자신에게 맡겨진 임무를 완벽하게 수행하는 원칙주의자입니다. 조용하지만 내면은 매우 단단합니다.",
-                traits: ["• 규칙과 약속을 철저히 준수함", "• 감정 기복이 적고 매우 신중함", "• 은근히 챙겨주는 조용한 다정함"],
-                best: { name: "스즈하라 토우지 (ESFP)", reason: "솔직하고 유쾌함으로 마음의 문을 열어줌!" },
-                worst: { name: "카지 료지 (ESTP)", reason: "능글맞은 장난에 어떻게 반응할지 난감함!" }
-            },
-            "INFJ": {
-                name: "나기사 카오루",
-                icon: "🧑✨",
-                title: "신비롭고 다정한 마음의 치유자",
-                tagline: "너와 만난 건... 어쩌면 운명이었을지도 몰라.",
-                desc: "타인의 영혼을 깊이 있게 이해하고 상처를 치유해 주는 신비로운 인물입니다. 통찰력이 뛰어납니다.",
-                traits: ["• 철학적이고 깊은 대화를 좋아함", "• 상대방의 잠재력을 배려하고 끌어냄", "• 평화주의자이자 직관의 소유자"],
-                best: { name: "이카리 신지 (INFP)", reason: "서로의 외로움을 완벽하게 이해하고 감싸줌!" },
-                worst: { name: "소류 아스카 랑글레이 (ESTJ)", reason: "직설적이고 공격적인 언행에 피로감을 느낌!" }
-            },
-            "ENFJ": {
-                name: "카츠라기 미사토",
-                icon: "👩‍💼🍻",
-                title: "활력 넘치고 모두를 아우르는 분위기 메이커",
-                tagline: "오늘 저녁은 인스턴트 카레다! 힘내서 해보자고!",
-                desc: "리더십과 인간미를 겸비한 작전지휘관 타입입니다. 평소엔 소탈하지만 결정적인 순간에는 카리스마를 발휘합니다.",
-                traits: ["• 분위기를 밝게 유도하는 리더", "• 사람들을 챙기고 보살피는 유대감", "• 집에서는 의외로 털털한 반전 매력"],
-                best: { name: "이카리 신지 (INFP)", reason: "신지에게 든든한 울타리와 보금자리가 되어줌!" },
-                worst: { name: "아카기 리츠코 (ISTP)", reason: "지나치게 차가운 논리 앞에서는 섭섭함!" }
-            },
-            "ISTP": {
-                name: "아카기 리츠코",
-                icon: "👩‍🔬💻",
-                title: "냉철하고 일처리 완벽한 수석 연구원",
-                tagline: "감정에 치우치지 마. 데이터가 말해주는 현실을 봐.",
-                desc: "문제 해결 능력이 매우 뛰어난 기술 전문가입니다. 객관적이고 논리적인 판단을 바탕으로 일처리가 단호합니다.",
-                traits: ["• 효율성과 실용성을 최우선으로 생각함", "• 사생활 구분이 확실하고 깔끔함", "• 위기 상황에서도 흔들리지 않는 냉정함"],
-                best: { name: "이부키 마야 (ISFJ)", reason: "꼼꼼하게 리츠코 박사를 서포트하는 완벽 파트너!" },
-                worst: { name: "카츠라기 미사토 (ENFJ)", reason: "감정적인 판단으로 작전을 세울 때 마찰 발생!" }
-            },
-            "INTJ": {
-                name: "이카리 겐도",
-                icon: "🕶️♟️",
-                title: "거대한 계획을 품은 치밀한 전략가",
-                tagline: "모든 것은 인류보완계획의 시나리오대로다.",
-                desc: "장기적인 비전과 전략을 가진 철저한 계획가입니다. 타인의 평가에 흔들리지 않고 목적 달성을 위해 직진합니다.",
-                traits: ["• 수많은 수를 내다보는 냉철한 분석력", "• 감정을 배제한 철저한 결과 중심", "• 고독을 두려워하지 않는 마이웨이"],
-                best: { name: "후유츠키 코조 (INTP)", reason: "말하지 않아도 의도를 파악해 주는 최고의 2인자!" },
-                worst: { name: "이카리 신지 (INFP)", reason: "서로 감정 교류가 전혀 안 되는 극단적 관계!" }
-            },
-            "ESTP": {
-                name: "카지 료지",
-                icon: "🕵️‍♂️🍉",
-                title: "여유 넘치고 위트 있는 낭만주의 스파이",
-                tagline: "수박밭을 가꾸는 것도, 세상의 진실을 찾는 것도 로망이지.",
-                desc: "상황 적응력이 뛰어나고 위트와 유머로 위험한 상황을 유연하게 넘어가는 여유로운 행동파입니다.",
-                traits: ["• 위기 순간에도 유머를 잃지 않는 여유", "• 행동력이 빠르고 순발력 최고", "• 자유로운 영혼의 소유자"],
-                best: { name: "마리 일러스트리어스 (ENTP)", reason: "어디로 튈지 모르는 스릴 넘치는 케미!" },
-                worst: { name: "아야나미 레이 (ISTP)", reason: "장난이 통하지 않고 반응이 무덤덤함!" }
-            },
-            "ENTP": {
-                name: "마리 일러스트리어스 마키나미",
-                icon: "👓🎀",
-                title: "호기심 폭발하는 세상을 즐기는 탐험가",
-                tagline: "에바 냄새 좋아~! 흥미진진하게 놀아볼까?",
-                desc: "새로운 자극과 즐거움을 적극적으로 찾는 아이디어 파입니다. 제약이나 틀에 매이지 않고 자유롭게 도전합니다.",
-                traits: ["• 색다른 시도와 엉뚱함이 매력", "• 어떤 상황에서도 긍정 에너지 유지", "• 자신감 넘치고 재치 있는 말투"],
-                best: { name: "카지 료지 (ESTP)", reason: "함께 세상을 탐험하는 제일 즐거운 스파크!" },
-                worst: { name: "이부키 마야 (ISFJ)", reason: "규칙 무시로 마야의 스트레스 지수를 올려버림!" }
-            },
-            "ESFP": {
-                name: "스즈하라 토우지",
-                icon: "🧑‍🦱⚽",
-                title: "의리파에 솔직담백한 분위기 리더",
-                tagline: "내 동생 건드리는 놈은 누구든 가만 안 둔다!",
-                desc: "정이 많고 의리를 중요시하는 분위기 Maker입니다. 직설적이지만 따뜻한 마음으로 주변 친구들을 챙깁니다.",
-                traits: ["• 의리와 친구 관계를 최우선으로 생각함", "• 감정 표현이 솔직하고 뒤끝이 없음", "• 행동으로 보여주는 열혈남"],
-                best: { name: "아야나미 레이 (ISTJ)", reason: "솔직한 친근함으로 마음을 열게 만듦!" },
-                worst: { name: "킬 로렌츠 (ENTJ)", reason: "딱딱하고 어려운 권위주의적 태도에 질림!" }
-            },
-            "ENFP": {
-                name: "아이다 켄스케",
-                icon: "🧑‍🌾📷",
-                title: "취미 부자에 텐션 높은 에너자이저",
-                tagline: "우와! 에바의 실물 카메라에 담는 중! 대박이다!",
-                desc: "호기심이 가득하고 열정적으로 관심사에 빠져드는 덕후 기질의 소유자입니다. 주변 사람들에게 긍정의 에너지를 전달합니다.",
-                traits: ["• 관심사 하나에 꽂히면 끝까지 탐구함", "• 주변에 밝은 에너지를 전파함", "• 낙천적이고 엉뚱한 매력"],
-                best: { name: "나기사 카오루 (INFJ)", reason: "상상의 날개를 함께 펼쳐주는 따뜻한 친구!" },
-                worst: { name: "이카리 겐도 (INTJ)", reason: "어둡고 숨 막히는 분위기를 견디기 힘들어함!" }
-            },
-            "ISFJ": {
-                name: "이부키 마야",
-                icon: "👩‍💻🌸",
-                title: "꼼꼼하고 따뜻한 원칙주의 서포터",
-                tagline: "선배님! 데이터 오차범위 검토 준비 완료했습니다!",
-                desc: "자신이 맡은 일에 성실하고 꼼꼼하며 주변 사람들을 차분하게 보살피는 조력자 타입입니다.",
-                traits: ["• 신중하고 예의 바르며 책임을 다함", "• 타인을 배려하고 도움이 되는 것에 보람을 느낌", "• 원칙에서 벗어나는 행동을 불편해함"],
-                best: { name: "아카기 리츠코 (ISTP)", reason: "우상으로 삼고 완벽하게 서포트할 수 있음!" },
-                worst: { name: "마리 일러스트리어스 (ENTP)", reason: "돌발 행동에 심장이 쿵쾅거리고 피곤함!" }
-            },
-            "ISFP": {
-                name: "호라키 히카리",
-                icon: "👧🍱",
-                title: "친절하고 조용히 주변을 보살피는 든든함",
-                tagline: "아스카, 오늘 점심으로 도시락 같이 먹을래?",
-                desc: "조용하지만 깊은 마음씨로 주변 사람들을 보살피는 친절한 반장님 타입입니다. 온화하고 따뜻한 성품을 가졌습니다.",
-                traits: ["• 주위 사람들의 작은 필요도 잘 알아챔", "• 평화롭고 조용한 분위기를 선호함", "• 은근히 고집과 신념이 뚜렷함"],
-                best: { name: "소류 아스카 랑글레이 (ESTJ)", reason: "아스카의 사나움 속에 숨겨진 외로움을 품어줌!" },
-                worst: { name: "카지 료지 (ESTP)", reason: "너무 번지르르한 언변에 경계심이 생김!" }
-            },
-            "INTP": {
-                name: "후유츠키 코조",
-                icon: "👨‍🏫🍵",
-                title: "깊이 있는 지식과 분석력을 가진 조력자",
-                tagline: "겐도, 자네의 계획에 나도 끝까지 함께하겠네.",
-                desc: "학구열이 높고 깊은 통찰력을 지닌 지식인 타입입니다. 조용히 현상을 분석하며 핵심을 짚어냅니다.",
-                traits: ["• 객관적이고 논리적인 사고를 선호함", "• 혼자 깊이 생각하는 학자 스타일", "• 신뢰하는 사람에게 충직함"],
-                best: { name: "이카리 겐도 (INTJ)", reason: "거대한 시나리오를 가장 완벽하게 논리적으로 이해함!" },
-                worst: { name: "아이다 켄스케 (ENFP)", reason: "지나치게 수다스럽고 산만해서 피곤함을 느낌!" }
-            },
-            "ESFJ": {
-                name: "펜펜",
-                icon: "🐧🍺",
-                title: "사랑스러움 폭발하는 마스코트 씬스틸러",
-                tagline: "꾸에엑~! (뜻: 온탕 목욕 후에 마시는 맥주가 최고지!)",
-                desc: "사교성이 좋고 사람들과 함께 어울리는 것을 좋아하는 인기 만점 온탕 펜귄입니다. 분위기를 순식간에 밝게 만듭니다.",
-                traits: ["• 어디서나 사랑받는 인싸력 최고", "• 집안의 평화와 온천/음식을 사랑함", "• 의외로 센스와 눈치가 100단"],
-                best: { name: "카츠라기 미사토 (ENFJ)", reason: "최고의 맥주 메이트이자 따뜻한 동거인!" },
-                worst: { name: "이카리 겐도 (INTJ)", reason: "차갑고 냉정한 기운에 맛있는 것도 안 줌!" }
-            },
-            "ENTJ": {
-                name: "킬 로렌츠 (제레 의장)",
-                icon: "👴📜",
-                title: "강력한 리더십으로 판을 짜는 지배자",
-                tagline: "계약의 시간이다. 시나리오대로 수행하라.",
-                desc: "확고한 통찰력과 카리스마로 전체 조직을 주도하는 최고 의사결정자입니다. 결단력이 엄격합니다.",
-                traits: ["• 목표 달성을 위한 단호한 리더십", "• 커다란 시스템과 규칙을 지휘함", "• 명확한 질서와 규율을 강조"],
-                best: { name: "이카리 겐도 (INTJ)", reason: "서로 전략적인 비전을 논할 수 있는 거물들!" },
-                worst: { name: "스즈하라 토우지 (ESFP)", reason: "통제에 따르지 않는 자유분방함이 거슬림!" }
-            }
+        /* Global Game State Variable Structure */
+        const gameState = {
+            escapeProgress: 0,
+            sunflowerSeeds: 30,
+            storyStep: 0,
+            equippedTool: '맨손',
+            digMultiplier: 1.0,
+            inventory: []
         };
 
-        // 점수 기록 변수
-        let currentQuestionIndex = 0;
-        let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+        /* Sound Effects using Web Audio API (Synthesized) */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
 
-        // 테스트 시작
-        function startTest() {
-            document.getElementById('start-screen').classList.add('hidden');
-            document.getElementById('question-screen').classList.remove('hidden');
-            currentQuestionIndex = 0;
-            scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
-            showQuestion();
+                if (type === 'pop') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.08);
+                } else if (type === 'win') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.35);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.05);
+                }
+            } catch(e) {}
         }
 
-        // 질문 표시
-        function showQuestion() {
-            const qData = questions[currentQuestionIndex];
-            document.getElementById('question-text').innerText = qData.q;
-            document.getElementById('current-q-num').innerText = currentQuestionIndex + 1;
+        /* Show Custom Toast Notification */
+        function showToast(text, icon = '💡') {
+            const toast = document.getElementById('toast-message');
+            document.getElementById('toast-icon').innerText = icon;
+            document.getElementById('toast-text').innerText = text;
             
-            const progressPercent = ((currentQuestionIndex + 1) / questions.length) * 100;
-            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
-            document.getElementById('progress-percent').innerText = `${Math.round(progressPercent)}%`;
-        }
-
-        // 답변 처리
-        function answer(choice) {
-            const qData = questions[currentQuestionIndex];
-            const target = qData.target; // 예: "E_I" (O => I, X => E)
-
-            if (target === "E_I") {
-                choice === 'O' ? scores.I++ : scores.E++;
-            } else if (target === "I_E") {
-                choice === 'O' ? scores.E++ : scores.I++;
-            } else if (target === "S_N") {
-                choice === 'O' ? scores.N++ : scores.S++;
-            } else if (target === "N_S") {
-                choice === 'O' ? scores.S++ : scores.N++;
-            } else if (target === "F_T") {
-                choice === 'O' ? scores.T++ : scores.F++;
-            } else if (target === "T_F") {
-                choice === 'O' ? scores.F++ : scores.T++;
-            } else if (target === "P_J") {
-                choice === 'O' ? scores.J++ : scores.P++;
-            } else if (target === "J_P") {
-                choice === 'O' ? scores.P++ : scores.J++;
-            }
-
-            currentQuestionIndex++;
-
-            if (currentQuestionIndex < questions.length) {
-                showQuestion();
-            } else {
-                showLoading();
-            }
-        }
-
-        // 로딩 화면 후 결과 계산
-        function showLoading() {
-            document.getElementById('question-screen').classList.add('hidden');
-            document.getElementById('loading-screen').classList.remove('hidden');
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
 
             setTimeout(() => {
-                calculateResult();
-            }, 1800);
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
         }
 
-        // MBTI 계산 및 결과 바인딩
-        function calculateResult() {
-            const mbti = 
-                (scores.E >= scores.I ? 'E' : 'I') +
-                (scores.S >= scores.N ? 'S' : 'N') +
-                (scores.T >= scores.F ? 'T' : 'F') +
-                (scores.J >= scores.P ? 'J' : 'P');
+        /* Update UI Stat Counters & Bars */
+        function updateUI() {
+            document.getElementById('seed-count').innerText = gameState.sunflowerSeeds;
+            
+            // Limit progress to 100 max
+            if (gameState.escapeProgress > 100) gameState.escapeProgress = 100;
+            
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            progressBar.style.width = `${gameState.escapeProgress}%`;
+            progressText.innerText = `${Math.floor(gameState.escapeProgress)}%`;
 
-            const resultChar = characters[mbti] || characters["INFP"];
+            // Enable escape button if 100%
+            const escapeBtn = document.getElementById('btn-final-escape');
+            if (gameState.escapeProgress >= 100) {
+                escapeBtn.disabled = false;
+                escapeBtn.className = "w-full sm:w-auto cute-button bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-md animate-bounce cursor-pointer";
+                escapeBtn.innerText = "🚨 지금 바로 탈옥하기!";
+            } else {
+                escapeBtn.disabled = true;
+                escapeBtn.className = "w-full sm:w-auto cute-button bg-stone-300 text-stone-500 cursor-not-allowed font-bold text-sm px-6 py-3 rounded-2xl shadow-sm whitespace-nowrap";
+                escapeBtn.innerText = `탈옥하기 (${Math.floor(gameState.escapeProgress)}/100%)`;
+            }
 
-            document.getElementById('res-mbti').innerText = mbti;
-            document.getElementById('res-title').innerText = resultChar.title;
-            document.getElementById('res-name').innerText = resultChar.name;
-            document.getElementById('res-icon').innerText = resultChar.icon;
-            document.getElementById('res-tagline').innerText = resultChar.tagline;
-            document.getElementById('res-desc').innerText = resultChar.desc;
+            document.getElementById('equipped-tool').innerText = `${gameState.equippedTool} (효율 x${gameState.digMultiplier.toFixed(1)})`;
+        }
 
-            // 특징 표시
-            const traitsList = document.getElementById('res-traits');
-            traitsList.innerHTML = '';
-            resultChar.traits.forEach(trait => {
-                const li = document.createElement('li');
-                li.innerText = trait;
-                traitsList.appendChild(li);
+        /* Add Progress Helper */
+        function addProgress(amount, cause = '') {
+            const adjusted = amount * gameState.digMultiplier;
+            gameState.escapeProgress += adjusted;
+            if (gameState.escapeProgress > 100) gameState.escapeProgress = 100;
+            updateUI();
+            playSound('win');
+            showToast(`탈옥 진행도 +${adjusted.toFixed(1)}% 상승! (${cause})`, '⛏️');
+        }
+
+        /* NEW: Penalty System Helper when Losing or Giving Up */
+        function applyPenalty(reason = '작전 실패') {
+            const penaltyProgress = 4.0;
+            const penaltySeeds = 5;
+
+            gameState.escapeProgress = Math.max(0, gameState.escapeProgress - penaltyProgress);
+            gameState.sunflowerSeeds = Math.max(0, gameState.sunflowerSeeds - penaltySeeds);
+
+            updateUI();
+            playSound('pop');
+            showToast(`🚨 감시관에게 적발되었습니다! 진행도 -${penaltyProgress}%, 씨앗 -${penaltySeeds}개 (${reason})`, '🚨');
+        }
+
+        /* Generic Forfeit/Give Up Handler */
+        function giveUpGame(modalId) {
+            playSound('click');
+            closeModal(modalId);
+            applyPenalty('미니게임 포기');
+        }
+
+        const storyLines = [
+            "나 김햄쥑.. 영원한 자유를 꿈꾸던 대도둑 햄스터지. 비록 마을 최대 해바라기씨 창고를 털다 꼬리가 잡혀 이 차디찬 감방에 갇혔지만..!",
+            "내 귀여운 너구리 무늬 얼굴에 속아 넘어가선 안 된다 햄! 난 이미 이 차가운 감옥 밑으로 땅굴을 파기 시작했거든.",
+            "다른 재소자들과 미니게임을 하며 주의를 돌리고, 씨앗을 모아 굴착 도구를 마련할 거다. 탈옥 진행도 100%를 채워 탈출하겠다 햄!"
+        ];
+
+        function showStoryStep() {
+            document.getElementById('story-dialog-box').innerText = storyLines[gameState.storyStep];
+            document.getElementById('story-step-indicator').innerText = `${gameState.storyStep + 1} / ${storyLines.length}`;
+            if (gameState.storyStep === storyLines.length - 1) {
+                document.getElementById('btn-next-story').innerText = "탈옥 작전 시작하기! 🐾";
+            } else {
+                document.getElementById('btn-next-story').innerText = "다음 이야기 🐾";
+            }
+        }
+
+        function nextStoryStep() {
+            playSound('click');
+            if (gameState.storyStep < storyLines.length - 1) {
+                gameState.storyStep++;
+                showStoryStep();
+            } else {
+                closeModal('modal-story');
+                showToast("탈옥 작전이 시작되었습니다! 미니게임을 플레이하세요.", "🏁");
+            }
+        }
+
+        document.getElementById('btn-story-revisit').addEventListener('click', () => {
+            gameState.storyStep = 0;
+            showStoryStep();
+            document.getElementById('modal-story').classList.remove('hidden');
+        });
+
+        /* Interactive Hamster Clicks */
+        const hamsterSpeechList = [
+            "탈옥할 햄! 쓱싹쓱싹..",
+            "간수 오나 감시해라 햄!",
+            "해바라기씨 주면 땅굴 더 빠르게 팖!",
+            "너구리 아니고 햄스터라니까 햄!",
+            "오늘도 훌라 한 판 칠까 햄?"
+        ];
+
+        function clickHamster() {
+            playSound('pop');
+            const randomMsg = hamsterSpeechList[Math.floor(Math.random() * hamsterSpeechList.length)];
+            document.getElementById('hamster-speech').innerText = `"${randomMsg}"`;
+        }
+
+        function feedHamster() {
+            if (gameState.sunflowerSeeds >= 10) {
+                gameState.sunflowerSeeds -= 10;
+                addProgress(1.5, '해바라기씨 에너키 충전');
+                clickHamster();
+                showToast("김햄쥑이 맛있게 씨앗을 먹고 힘을 냅니다!", "🌻");
+            } else {
+                showToast("해바라기씨가 부족합니다! (10개 필요)", "❌");
+            }
+        }
+
+        /* Modal Visibility Utility */
+        function closeModal(id) {
+            playSound('click');
+            // Clean up intervals if any game is closing
+            if (id === 'modal-game-spotdiff' && spotDiffTimer) clearInterval(spotDiffTimer);
+            if (id === 'modal-game-shooting' && shootingLoopId) cancelAnimationFrame(shootingLoopId);
+            if (id === 'modal-game-timer' && timerInterval) clearInterval(timerInterval);
+
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function openShopModal() {
+            playSound('click');
+            document.getElementById('modal-shop').classList.remove('hidden');
+        }
+
+        function buyItem(itemType, cost, progressBonus) {
+            if (gameState.sunflowerSeeds >= cost) {
+                gameState.sunflowerSeeds -= cost;
+                if (itemType === 'spoon') {
+                    gameState.equippedTool = '티스푼';
+                    gameState.digMultiplier = 1.2;
+                } else if (itemType === 'poster') {
+                    gameState.equippedTool = '아이돌 포스터';
+                    gameState.digMultiplier = 1.4;
+                } else if (itemType === 'shovel') {
+                    gameState.equippedTool = '녹슨 모종삽';
+                    gameState.digMultiplier = 1.8;
+                }
+                addProgress(progressBonus, '도구 구매 완료');
+            } else {
+                showToast("씨앗이 부족해 구매할 수 없습니다!", "⚠️");
+            }
+        }
+
+        /* Rummikub / Cute Tile Matching Mini-game */
+        let rummiPlayerHand = [];
+        let rummiSelectedIndices = [];
+        let rummiMeldsCount = 0;
+
+        const tileColors = ['rose', 'amber', 'indigo'];
+        const tileColorHex = { rose: '#FB7185', amber: '#F59E0B', indigo: '#6366F1' };
+
+        function openRummikubGame() {
+            playSound('click');
+            initRummikub();
+            document.getElementById('modal-game-rummikub').classList.remove('hidden');
+        }
+
+        function generateRandomTile() {
+            const num = Math.floor(Math.random() * 7) + 1; // 1 to 7
+            const color = tileColors[Math.floor(Math.random() * tileColors.length)];
+            return { num, color, id: Math.random().toString(36).substr(2, 5) };
+        }
+
+        function initRummikub() {
+            rummiPlayerHand = [];
+            rummiSelectedIndices = [];
+            rummiMeldsCount = 0;
+            document.getElementById('rummi-board-melds').innerHTML = '<span class="text-xs text-stone-400 italic">아직 테이블에 제출된 세트가 없습니다.</span>';
+            document.getElementById('rummi-melds-count').innerText = '완성된 세트: 0개';
+
+            // Deal 6 tiles
+            for (let i = 0; i < 6; i++) {
+                rummiPlayerHand.push(generateRandomTile());
+            }
+            renderRummiHand();
+        }
+
+        function renderRummiHand() {
+            const container = document.getElementById('rummi-player-hand');
+            container.innerHTML = '';
+
+            rummiPlayerHand.forEach((tile, idx) => {
+                const isSelected = rummiSelectedIndices.includes(idx);
+                const tileEl = document.createElement('div');
+                tileEl.className = `w-10 h-14 rounded-xl flex flex-col items-center justify-center font-bold text-sm cursor-pointer transition-all border-2 cute-shadow-sm ${
+                    isSelected ? 'ring-4 ring-rose-400 -translate-y-2' : 'hover:-translate-y-1'
+                }`;
+                tileEl.style.backgroundColor = '#FFFFFF';
+                tileEl.style.borderColor = tileColorHex[tile.color];
+                tileEl.style.color = tileColorHex[tile.color];
+
+                tileEl.innerHTML = `
+                    <span class="text-[10px]">●</span>
+                    <span class="text-base font-extrabold">${tile.num}</span>
+                `;
+
+                tileEl.onclick = () => toggleSelectRummiTile(idx);
+                container.appendChild(tileEl);
             });
 
-            // 케미 분석
-            document.getElementById('res-best-name').innerText = resultChar.best.name;
-            document.getElementById('res-best-reason').innerText = resultChar.best.reason;
-            document.getElementById('res-worst-name').innerText = resultChar.worst.name;
-            document.getElementById('res-worst-reason').innerText = resultChar.worst.reason;
-
-            document.getElementById('loading-screen').classList.add('hidden');
-            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('rummi-selected-count').innerText = rummiSelectedIndices.length;
         }
 
-        // 다시 하기
-        function restartTest() {
-            document.getElementById('result-screen').classList.add('hidden');
-            document.getElementById('start-screen').classList.remove('hidden');
+        function toggleSelectRummiTile(index) {
+            playSound('pop');
+            const pos = rummiSelectedIndices.indexOf(index);
+            if (pos > -1) {
+                rummiSelectedIndices.splice(pos, 1);
+            } else {
+                if (rummiSelectedIndices.length < 3) {
+                    rummiSelectedIndices.push(index);
+                } else {
+                    showToast("세트는 최대 3개의 타일만 선택할 수 있습니다.", "⚠️");
+                }
+            }
+            renderRummiHand();
         }
 
-        // 링크 복사
-        function copyShareLink() {
-            const tempInput = document.createElement('input');
-            tempInput.value = window.location.href;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-
-            alert('✨ 결과 페이지 링크가 클립보드에 복사되었습니다! 친구들에게 공유해 보세요!');
+        function drawRummiTile() {
+            if (rummiPlayerHand.length >= 10) {
+                showToast("손에 타일이 너무 많습니다! 세트를 내보내세요.", "⚠️");
+                return;
+            }
+            playSound('pop');
+            rummiPlayerHand.push(generateRandomTile());
+            renderRummiHand();
         }
+
+        function submitRummiSet() {
+            if (rummiSelectedIndices.length !== 3) {
+                showToast("3개의 타일을 선택해야 세트를 제출할 수 있습니다!", "⚠️");
+                return;
+            }
+
+            const selectedTiles = rummiSelectedIndices.map(i => rummiPlayerHand[i]);
+            
+            // Check valid set condition:
+            // Condition A: Same number, 3 different colors
+            const sameNum = selectedTiles[0].num === selectedTiles[1].num && selectedTiles[1].num === selectedTiles[2].num;
+            const diffColors = new Set(selectedTiles.map(t => t.color)).size === 3;
+
+            // Condition B: Same color, 3 consecutive numbers
+            const sameColor = selectedTiles[0].color === selectedTiles[1].color && selectedTiles[1].color === selectedTiles[2].color;
+            const nums = selectedTiles.map(t => t.num).sort((a,b) => a - b);
+            const consecutive = (nums[1] === nums[0] + 1) && (nums[2] === nums[1] + 1);
+
+            if ((sameNum && diffColors) || (sameColor && consecutive)) {
+                // Valid Set!
+                playSound('win');
+                rummiMeldsCount++;
+                
+                // Remove tiles from hand
+                rummiPlayerHand = rummiPlayerHand.filter((_, idx) => !rummiSelectedIndices.includes(idx));
+                rummiSelectedIndices = [];
+
+                // Render meld on table
+                const meldBoard = document.getElementById('rummi-board-melds');
+                if (rummiMeldsCount === 1) meldBoard.innerHTML = '';
+
+                const meldGroup = document.createElement('div');
+                meldGroup.className = "flex gap-1 bg-white p-1.5 rounded-xl border border-amber-300 cute-shadow-sm";
+                selectedTiles.forEach(t => {
+                    meldGroup.innerHTML += `
+                        <div class="w-7 h-9 rounded-md flex items-center justify-center font-bold text-xs border" style="border-color:${tileColorHex[t.color]}; color:${tileColorHex[t.color]}">
+                            ${t.num}
+                        </div>
+                    `;
+                });
+                meldBoard.appendChild(meldGroup);
+                document.getElementById('rummi-melds-count').innerText = `완성된 세트: ${rummiMeldsCount}개`;
+
+                renderRummiHand();
+                showToast("유효한 세트 제출 성공! 🎉", "✨");
+
+                // Win check (2 sets completed or hand cleared)
+                if (rummiMeldsCount >= 2 || rummiPlayerHand.length === 0) {
+                    setTimeout(() => {
+                        confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
+                        addProgress(11, '루미큐브 승리');
+                        gameState.sunflowerSeeds += 15;
+                        closeModal('modal-game-rummikub');
+                    }, 500);
+                }
+            } else {
+                showToast("유효한 조합이 아닙니다! (같은 숫자/다른 색 또는 같은 색/연속 숫자)", "❌");
+                applyPenalty('잘못된 세트 제출');
+            }
+        }
+
+        /* 1:1 Tic Tac Toe Game against AI Cat */
+        let tttBoardState = ['', '', '', '', '', '', '', '', ''];
+        let tttGameActive = true;
+        let tttDifficulty = 'normal'; // Options: 'easy', 'normal', 'hard'
+
+        function setTTTDifficulty(diff) {
+            playSound('click');
+            tttDifficulty = diff;
+            ['easy', 'normal', 'hard'].forEach(d => {
+                const btn = document.getElementById(`ttt-diff-${d}`);
+                if (d === diff) {
+                    btn.className = "px-2.5 py-1 rounded-xl font-bold border transition-all bg-indigo-500 text-white border-indigo-600 shadow-sm";
+                } else {
+                    btn.className = "px-2.5 py-1 rounded-xl font-bold border transition-all bg-white text-stone-600 border-stone-200";
+                }
+            });
+            resetTicTacToe();
+        }
+
+        function openTicTacToeGame() {
+            playSound('click');
+            resetTicTacToe();
+            document.getElementById('modal-game-tictactoe').classList.remove('hidden');
+        }
+
+        function resetTicTacToe() {
+            tttBoardState = ['', '', '', '', '', '', '', '', ''];
+            tttGameActive = true;
+            document.getElementById('ttt-status-text').innerText = "당신의 차례입니다! 빈 칸을 터치하세요.";
+            renderTicTacToeBoard();
+        }
+
+        function renderTicTacToeBoard() {
+            const boardContainer = document.getElementById('ttt-board');
+            boardContainer.innerHTML = '';
+
+            tttBoardState.forEach((val, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full h-full bg-white rounded-xl text-2xl font-bold flex items-center justify-center cute-shadow-sm transition-all hover:bg-indigo-50";
+                btn.innerText = val;
+                btn.onclick = () => handleTicTacToeClick(idx);
+                boardContainer.appendChild(btn);
+            });
+        }
+
+        function handleTicTacToeClick(idx) {
+            if (tttBoardState[idx] !== '' || !tttGameActive) return;
+
+            playSound('pop');
+            tttBoardState[idx] = '🌻'; // Player symbol
+            renderTicTacToeBoard();
+
+            if (checkTTTWinner('🌻')) {
+                const bonusProgress = tttDifficulty === 'hard' ? 14 : (tttDifficulty === 'normal' ? 10 : 7);
+                const bonusSeeds = tttDifficulty === 'hard' ? 18 : (tttDifficulty === 'normal' ? 10 : 5);
+                
+                document.getElementById('ttt-status-text').innerText = `🎉 축하합니다! 승리하셨습니다! (+${bonusProgress}%)`;
+                tttGameActive = false;
+                confetti({ particleCount: 50, spread: 60 });
+                setTimeout(() => {
+                    addProgress(bonusProgress, `틱택토 (${tttDifficulty}) 승리`);
+                    gameState.sunflowerSeeds += bonusSeeds;
+                    closeModal('modal-game-tictactoe');
+                }, 800);
+                return;
+            }
+
+            if (tttBoardState.every(cell => cell !== '')) {
+                document.getElementById('ttt-status-text').innerText = "무승부입니다! 다시 도전해보세요.";
+                tttGameActive = false;
+                return;
+            }
+
+            // AI Turn
+            document.getElementById('ttt-status-text').innerText = "보스 고양이 수 계산 중...";
+            tttGameActive = false;
+
+            setTimeout(() => {
+                let aiMove = getAIMove(tttDifficulty);
+                if (aiMove !== -1 && tttBoardState[aiMove] === '') {
+                    tttBoardState[aiMove] = '🐱';
+                    renderTicTacToeBoard();
+
+                    if (checkTTTWinner('🐱')) {
+                        document.getElementById('ttt-status-text').innerText = "🐱 보스 고양이 승리! 진행도가 감점됩니다.";
+                        applyPenalty(`틱택토 (${tttDifficulty}) 패배`);
+                    } else if (tttBoardState.every(cell => cell !== '')) {
+                        document.getElementById('ttt-status-text').innerText = "무승부입니다!";
+                        tttGameActive = false;
+                    } else {
+                        document.getElementById('ttt-status-text').innerText = "당신의 차례입니다!";
+                        tttGameActive = true;
+                    }
+                }
+            }, 450);
+        }
+
+        function getAIMove(diff) {
+            const emptyIndices = tttBoardState.map((val, i) => val === '' ? i : null).filter(val => val !== null);
+            if (emptyIndices.length === 0) return -1;
+
+            if (diff === 'easy') {
+                // Easy: 60% random choice
+                if (Math.random() < 0.6) {
+                    return emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+                }
+            }
+
+            // Priority 1: Check immediate winning move for AI
+            for (let idx of emptyIndices) {
+                tttBoardState[idx] = '🐱';
+                if (checkTTTWinner('🐱')) {
+                    tttBoardState[idx] = '';
+                    return idx;
+                }
+                tttBoardState[idx] = '';
+            }
+
+            // Priority 2: Check immediate blocking move against player
+            for (let idx of emptyIndices) {
+                tttBoardState[idx] = '🌻';
+                if (checkTTTWinner('🌻')) {
+                    tttBoardState[idx] = '';
+                    return idx;
+                }
+                tttBoardState[idx] = '';
+            }
+
+            if (diff === 'hard') {
+                // Minimax Algorithm for unbeatable AI move selection
+                return getMinimaxMove();
+            }
+
+            // Normal Mode: Center > Corners > Random
+            if (tttBoardState[4] === '') return 4;
+
+            const corners = [0, 2, 6, 8].filter(i => tttBoardState[i] === '');
+            if (corners.length > 0 && Math.random() < 0.8) {
+                return corners[Math.floor(Math.random() * corners.length)];
+            }
+
+            return emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+        }
+
+        function getMinimaxMove() {
+            function minimax(board, depth, isMaximizing) {
+                if (checkWinnerOnBoard(board, '🐱')) return 10 - depth;
+                if (checkWinnerOnBoard(board, '🌻')) return depth - 10;
+                if (board.every(c => c !== '')) return 0;
+
+                if (isMaximizing) {
+                    let bestScore = -Infinity;
+                    for (let i = 0; i < 9; i++) {
+                        if (board[i] === '') {
+                            board[i] = '🐱';
+                            let score = minimax(board, depth + 1, false);
+                            board[i] = '';
+                            bestScore = Math.max(score, bestScore);
+                        }
+                    }
+                    return bestScore;
+                } else {
+                    let bestScore = Infinity;
+                    for (let i = 0; i < 9; i++) {
+                        if (board[i] === '') {
+                            board[i] = '🌻';
+                            let score = minimax(board, depth + 1, true);
+                            board[i] = '';
+                            bestScore = Math.min(score, bestScore);
+                        }
+                    }
+                    return bestScore;
+                }
+            }
+
+            let bestScore = -Infinity;
+            let move = -1;
+            for (let i = 0; i < 9; i++) {
+                if (tttBoardState[i] === '') {
+                    tttBoardState[i] = '🐱';
+                    let score = minimax(tttBoardState, 0, false);
+                    tttBoardState[i] = '';
+                    if (score > bestScore) {
+                        bestScore = score;
+                        move = i;
+                    }
+                }
+            }
+            return move;
+        }
+
+        function checkWinnerOnBoard(b, symbol) {
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+            return winPatterns.some(pattern => pattern.every(i => b[i] === symbol));
+        }
+
+        function checkTTTWinner(symbol) {
+            return checkWinnerOnBoard(tttBoardState, symbol);
+        }
+
+        /* 3.00s Stopwatch Precision Game */
+        let timerInterval = null;
+        let timerStartTime = 0;
+        let timerRunning = false;
+        let timerElapsed = 0;
+
+        function openTimerGame() {
+            playSound('click');
+            resetTimerGame();
+            document.getElementById('modal-game-timer').classList.remove('hidden');
+        }
+
+        function resetTimerGame() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerElapsed = 0;
+            document.getElementById('timer-display').innerText = "0.00";
+            document.getElementById('timer-result-msg').innerText = "준비되셨으면 아래 버튼을 눌러주세요!";
+            const btn = document.getElementById('btn-timer-action');
+            btn.innerText = "⏱️ 시작하기";
+            btn.className = "flex-1 cute-button bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-base py-3.5 rounded-2xl shadow-md transition-all";
+        }
+
+        function handleTimerAction() {
+            playSound('click');
+            const btn = document.getElementById('btn-timer-action');
+
+            if (!timerRunning) {
+                // Start Timer
+                timerRunning = true;
+                timerStartTime = Date.now();
+                btn.innerText = "🛑 3.00초에 STOP!";
+                btn.className = "flex-1 cute-button bg-rose-500 hover:bg-rose-600 text-white font-bold text-base py-3.5 rounded-2xl shadow-md animate-pulse";
+                document.getElementById('timer-result-msg').innerText = "교도관이 눈을 붙이는 중.. 3.00초를 정확히 맞추세요!";
+
+                timerInterval = setInterval(() => {
+                    timerElapsed = (Date.now() - timerStartTime) / 1000;
+                    document.getElementById('timer-display').innerText = timerElapsed.toFixed(2);
+                }, 10);
+            } else {
+                // Stop Timer & Evaluate Score
+                clearInterval(timerInterval);
+                timerRunning = false;
+                btn.innerText = "🔄 다시 시도하기";
+                btn.className = "flex-1 cute-button bg-stone-500 hover:bg-stone-600 text-white font-bold text-base py-3.5 rounded-2xl shadow-md";
+
+                const diff = Math.abs(timerElapsed - 3.00);
+                const msgEl = document.getElementById('timer-result-msg');
+
+                if (diff <= 0.05) { // Perfect! (2.95s ~ 3.05s)
+                    msgEl.innerHTML = `<span class="text-emerald-600 text-sm font-extrabold">🎉 대성공! 차이: ${diff.toFixed(2)}초 (완벽한 타이밍!)</span>`;
+                    confetti({ particleCount: 60, spread: 70 });
+                    setTimeout(() => {
+                        addProgress(12, '3.00초 퍼펙트 캐치');
+                        gameState.sunflowerSeeds += 20;
+                        closeModal('modal-game-timer');
+                    }, 1000);
+                } else if (diff <= 0.20) { // Good!
+                    msgEl.innerHTML = `<span class="text-amber-600 font-bold">아까워요! 차이: ${diff.toFixed(2)}초 (부분 성공)</span>`;
+                    setTimeout(() => {
+                        addProgress(7, '3초 근접 성공');
+                        gameState.sunflowerSeeds += 8;
+                        closeModal('modal-game-timer');
+                    }, 1000);
+                } else {
+                    msgEl.innerHTML = `<span class="text-rose-500 font-bold">실패! 차이: ${diff.toFixed(2)}초 (타이밍 실패로 감점)</span>`;
+                    applyPenalty('3초 타이머 실패');
+                }
+            }
+        }
+
+        /* NEW MINI GAME 4: DYNAMIC SPOT THE DIFFERENCE ENGINE */
+        let spotDiffItems = [];
+        let spotDiffDifferences = [];
+        let spotDiffFound = 0;
+        let spotDiffTimeLeft = 20;
+        let spotDiffTimer = null;
+
+        const iconPool = ['🌻', '🗝️', '🧀', '👮', '🐾', '🧱', '🔒', '🌰', '💖', '🌟', '🥕', '📜'];
+
+        function openSpotDiffGame() {
+            playSound('click');
+            initSpotDiffGame();
+            document.getElementById('modal-game-spotdiff').classList.remove('hidden');
+        }
+
+        function initSpotDiffGame() {
+            spotDiffFound = 0;
+            spotDiffTimeLeft = 20;
+            document.getElementById('spotdiff-found-count').innerText = "0";
+            document.getElementById('spotdiff-timer').innerText = spotDiffTimeLeft;
+            
+            // Generate 8-10 items with random coordinates
+            spotDiffItems = [];
+            const count = 9;
+            for (let i = 0; i < count; i++) {
+                spotDiffItems.push({
+                    x: 35 + Math.random() * 190,
+                    y: 35 + Math.random() * 130,
+                    icon: iconPool[Math.floor(Math.random() * iconPool.length)],
+                    size: 22 + Math.floor(Math.random() * 8)
+                });
+            }
+
+            // Pick 3 random items to mutate (differences)
+            const diffIndices = [];
+            while (diffIndices.length < 3) {
+                const r = Math.floor(Math.random() * count);
+                if (!diffIndices.includes(r)) diffIndices.push(r);
+            }
+
+            spotDiffDifferences = diffIndices.map(idx => {
+                const orig = spotDiffItems[idx];
+                // Replace with a different icon
+                let newIcon = iconPool[Math.floor(Math.random() * iconPool.length)];
+                while (newIcon === orig.icon) {
+                    newIcon = iconPool[Math.floor(Math.random() * iconPool.length)];
+                }
+                return {
+                    index: idx,
+                    x: orig.x,
+                    y: orig.y,
+                    origIcon: orig.icon,
+                    diffIcon: newIcon,
+                    found: false
+                };
+            });
+
+            renderSpotDiffCanvases();
+
+            // Start countdown
+            if (spotDiffTimer) clearInterval(spotDiffTimer);
+            spotDiffTimer = setInterval(() => {
+                spotDiffTimeLeft--;
+                document.getElementById('spotdiff-timer').innerText = spotDiffTimeLeft;
+                if (spotDiffTimeLeft <= 0) {
+                    clearInterval(spotDiffTimer);
+                    showToast("시간 초과! 수색을 실패했습니다.", "⌛");
+                    giveUpGame('modal-game-spotdiff');
+                }
+            }, 1000);
+
+            // Click listener for right canvas
+            const rightCanvas = document.getElementById('spotdiff-canvas-right');
+            rightCanvas.onclick = (e) => handleSpotDiffClick(e, rightCanvas);
+        }
+
+        function renderSpotDiffCanvases() {
+            const leftCanvas = document.getElementById('spotdiff-canvas-left');
+            const rightCanvas = document.getElementById('spotdiff-canvas-right');
+            const ctxL = leftCanvas.getContext('2d');
+            const ctxR = rightCanvas.getContext('2d');
+
+            ctxL.clearRect(0, 0, 260, 200);
+            ctxR.clearRect(0, 0, 260, 200);
+
+            // Render background lines/grids
+            [ctxL, ctxR].forEach(ctx => {
+                ctx.strokeStyle = "#F3E8FF";
+                ctx.lineWidth = 1;
+                for (let x = 0; x < 260; x += 30) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 200); ctx.stroke();
+                }
+                for (let y = 0; y < 200; y += 30) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(260, y); ctx.stroke();
+                }
+            });
+
+            // Draw items
+            spotDiffItems.forEach((item, idx) => {
+                const diffObj = spotDiffDifferences.find(d => d.index === idx);
+
+                // Left Panel
+                ctxL.font = `${item.size}px Gowun Dodum, sans-serif`;
+                ctxL.textAlign = "center";
+                ctxL.textBaseline = "middle";
+                ctxL.fillText(item.icon, item.x, item.y);
+
+                // Right Panel
+                ctxR.font = `${item.size}px Gowun Dodum, sans-serif`;
+                ctxR.textAlign = "center";
+                ctxR.textBaseline = "middle";
+                const displayIcon = diffObj ? diffObj.diffIcon : item.icon;
+                ctxR.fillText(displayIcon, item.x, item.y);
+
+                // If difference was found, draw circle mark
+                if (diffObj && diffObj.found) {
+                    ctxR.strokeStyle = "#EC4899";
+                    ctxR.lineWidth = 3;
+                    ctxR.beginPath();
+                    ctxR.arc(diffObj.x, diffObj.y, 20, 0, Math.PI * 2);
+                    ctxR.stroke();
+                }
+            });
+        }
+
+        function handleSpotDiffClick(e, canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const clickX = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const clickY = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+            let hit = false;
+            spotDiffDifferences.forEach(diff => {
+                if (!diff.found) {
+                    const dist = Math.hypot(clickX - diff.x, clickY - diff.y);
+                    if (dist < 26) {
+                        diff.found = true;
+                        hit = true;
+                        spotDiffFound++;
+                        playSound('win');
+                    }
+                }
+            });
+
+            document.getElementById('spotdiff-found-count').innerText = spotDiffFound;
+            renderSpotDiffCanvases();
+
+            if (hit) {
+                if (spotDiffFound >= 3) {
+                    clearInterval(spotDiffTimer);
+                    confetti({ particleCount: 50, spread: 60 });
+                    setTimeout(() => {
+                        addProgress(11, '틀린그림찾기 성공');
+                        gameState.sunflowerSeeds += 12;
+                        closeModal('modal-game-spotdiff');
+                    }, 600);
+                }
+            } else {
+                playSound('pop');
+            }
+        }
+
+        /* NEW MINI GAME 5: SLINGSHOT TARGET SHOOTING GAME ENGINE */
+        let shootingCanvas, shootingCtx;
+        let shootingTargets = [];
+        let shootingBullets = [];
+        let shootingScore = 0;
+        let shootingAmmo = 10;
+        let shootingLoopId = null;
+
+        function openShootingGame() {
+            playSound('click');
+            initShootingGame();
+            document.getElementById('modal-game-shooting').classList.remove('hidden');
+        }
+
+        function initShootingGame() {
+            shootingScore = 0;
+            shootingAmmo = 10;
+            shootingTargets = [];
+            shootingBullets = [];
+
+            document.getElementById('shooting-score').innerText = "0";
+            document.getElementById('shooting-ammo').innerText = "10";
+            document.getElementById('shooting-status-msg').innerText = "타깃이 좌우로 움직입니다. 클릭하여 해바라기씨를 발사하세요!";
+
+            shootingCanvas = document.getElementById('shooting-canvas');
+            shootingCtx = shootingCanvas.getContext('2d');
+
+            // Spawn 4 initial moving targets
+            const targetTypes = ['📹', '🔦', '🦉'];
+            for (let i = 0; i < 4; i++) {
+                shootingTargets.push({
+                    x: 30 + i * 80,
+                    y: 40 + Math.random() * 80,
+                    vx: (1.5 + Math.random() * 2) * (Math.random() > 0.5 ? 1 : -1),
+                    icon: targetTypes[Math.floor(Math.random() * targetTypes.length)],
+                    radius: 18
+                });
+            }
+
+            shootingCanvas.onclick = (e) => fireShootingSeed(e);
+
+            if (shootingLoopId) cancelAnimationFrame(shootingLoopId);
+            shootingGameLoop();
+        }
+
+        function fireShootingSeed(e) {
+            if (shootingAmmo <= 0) return;
+
+            const rect = shootingCanvas.getBoundingClientRect();
+            const clickX = (e.clientX - rect.left) * (shootingCanvas.width / rect.width);
+            const clickY = (e.clientY - rect.top) * (shootingCanvas.height / rect.height);
+
+            playSound('pop');
+            shootingAmmo--;
+            document.getElementById('shooting-ammo').innerText = shootingAmmo;
+
+            // Spawn bullet aimed at click direction from bottom center
+            const startX = shootingCanvas.width / 2;
+            const startY = shootingCanvas.height - 20;
+            const angle = Math.atan2(clickY - startY, clickX - startX);
+            const speed = 9;
+
+            shootingBullets.push({
+                x: startX,
+                y: startY,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                radius: 6
+            });
+        }
+
+        function shootingGameLoop() {
+            shootingCtx.clearRect(0, 0, shootingCanvas.width, shootingCanvas.height);
+
+            // Draw Slingshot at bottom
+            shootingCtx.font = "24px sans-serif";
+            shootingCtx.textAlign = "center";
+            shootingCtx.fillText("🪵", shootingCanvas.width / 2, shootingCanvas.height - 10);
+
+            // Update & Render Targets
+            shootingTargets.forEach((t) => {
+                t.x += t.vx;
+                if (t.x < 20 || t.x > shootingCanvas.width - 20) t.vx *= -1;
+
+                shootingCtx.font = "24px sans-serif";
+                shootingCtx.textAlign = "center";
+                shootingCtx.textBaseline = "middle";
+                shootingCtx.fillText(t.icon, t.x, t.y);
+            });
+
+            // Update & Render Bullets
+            for (let i = shootingBullets.length - 1; i >= 0; i--) {
+                const b = shootingBullets[i];
+                b.x += b.vx;
+                b.y += b.vy;
+
+                shootingCtx.font = "14px sans-serif";
+                shootingCtx.fillText("🌻", b.x, b.y);
+
+                // Collision detection with targets
+                for (let j = shootingTargets.length - 1; j >= 0; j--) {
+                    const t = shootingTargets[j];
+                    const dist = Math.hypot(b.x - t.x, b.y - t.y);
+                    if (dist < t.radius + b.radius) {
+                        // Hit target!
+                        playSound('win');
+                        shootingScore++;
+                        document.getElementById('shooting-score').innerText = shootingScore;
+
+                        // Respawn target
+                        shootingTargets[j] = {
+                            x: 30 + Math.random() * (shootingCanvas.width - 60),
+                            y: 40 + Math.random() * 80,
+                            vx: (1.8 + Math.random() * 2) * (Math.random() > 0.5 ? 1 : -1),
+                            icon: ['📹', '🔦', '🦉'][Math.floor(Math.random() * 3)],
+                            radius: 18
+                        };
+
+                        shootingBullets.splice(i, 1);
+                        break;
+                    }
+                }
+
+                // Remove out of bounds bullets
+                if (b.y < -10 || b.x < -10 || b.x > shootingCanvas.width + 10) {
+                    shootingBullets.splice(i, 1);
+                }
+            }
+
+            // Check Win Condition
+            if (shootingScore >= 5) {
+                confetti({ particleCount: 50, spread: 60 });
+                setTimeout(() => {
+                    addProgress(12, '새총 사격 성공');
+                    gameState.sunflowerSeeds += 15;
+                    closeModal('modal-game-shooting');
+                }, 500);
+                return;
+            }
+
+            // Check Lose Condition (No ammo left & no active bullets)
+            if (shootingAmmo <= 0 && shootingBullets.length === 0 && shootingScore < 5) {
+                document.getElementById('shooting-status-msg').innerText = "씨앗탄이 모두 떨어졌습니다! (사격 실패)";
+                setTimeout(() => {
+                    giveUpGame('modal-game-shooting');
+                }, 1000);
+                return;
+            }
+
+            shootingLoopId = requestAnimationFrame(shootingGameLoop);
+        }
+
+        function attemptFinalEscape() {
+            if (gameState.escapeProgress >= 100) {
+                playSound('win');
+                confetti({ particleCount: 150, spread: 100, origin: { y: 0.4 } });
+                
+                setTimeout(() => {
+                    alert("🎉 [탈옥 성공!]\n\n김햄쥑은 감옥 밑으로 연결된 대형 해바라기 씨앗 창고로 빠져나가는 데 성공했습니다!\n더욱 거대해진 대도둑 햄스터 김햄쥑의 전설은 계속됩니다. 🐾");
+                    location.reload();
+                }, 500);
+            }
+        }
+
+        /* Initialize Game on Load */
+        window.onload = function() {
+            updateUI();
+            showStoryStep();
+        };
     </script>
 </body>
 </html>
