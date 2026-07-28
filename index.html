@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>에반게리온 MBTI 캐릭터 테스트</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Jua', sans-serif;
+            background: linear-gradient(135deg, #f0e6ff 0%, #e8f5e9 50%, #fff3e0 100%);
+            min-height: 100vh;
+        }
+        .btn-bounce {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-bounce:hover {
+            transform: translateY(-4px) scale(1.02);
+        }
+        .btn-bounce:active {
+            transform: translateY(2px) scale(0.98);
+        }
+        .shadow-pop {
+            box-shadow: 0px 8px 0px #222222;
+        }
+        .card-border {
+            border: 3px solid #222222;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-white card-border rounded-3xl p-6 shadow-pop relative overflow-hidden">
+        
+        <!-- 귀여운 에반게리온 장식 아이콘 -->
+        <div class="absolute -top-6 -right-6 w-20 h-20 bg-purple-300 rounded-full opacity-50 pointer-events-none"></div>
+        <div class="absolute -bottom-6 -left-6 w-20 h-20 bg-green-300 rounded-full opacity-50 pointer-events-none"></div>
+
+        <!-- 1. 시작 화면 -->
+        <div id="start-screen" class="text-center py-6 relative z-10">
+            <div class="inline-block bg-purple-100 text-purple-700 px-4 py-1.5 rounded-full text-sm font-bold mb-4 border border-purple-300 shadow-sm">
+                ⚡ 싱크로율 400% 측정 준비 완료!
+            </div>
+            <h1 class="text-3xl font-black text-gray-800 mb-2 leading-snug">
+                에반게리온 속<br>
+                <span class="text-purple-600 underline decoration-yellow-400 decoration-4">나와 닮은 캐릭터</span>는?
+            </h1>
+            <p class="text-gray-500 text-lg mb-6">
+                10개의 O, X 질문으로 알아보는<br>나의 에반게리온 MBTI 성격 유형!
+            </p>
+
+            <div class="my-6 py-8 bg-purple-50 rounded-2xl border-2 border-dashed border-purple-200 flex flex-col items-center justify-center">
+                <span class="text-6xl mb-2 animate-bounce">🤖</span>
+                <span class="text-gray-600 text-sm">에반게리온 파일럿 & 관계자 16인 대기 중</span>
+            </div>
+
+            <button onclick="startTest()" class="w-full py-4 bg-purple-500 hover:bg-purple-600 text-white text-xl font-bold rounded-2xl card-border shadow-pop btn-bounce flex items-center justify-center gap-2">
+                <span>테스트 시작하기!</span>
+                <i class="fa-solid fa-play"></i>
+            </button>
+        </div>
+
+        <!-- 2. 질문 화면 -->
+        <div id="question-screen" class="hidden relative z-10">
+            <!-- 진행도 바 -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm text-gray-500 font-bold mb-1">
+                    <span>질문 <span id="current-q-num" class="text-purple-600">1</span> / 10</span>
+                    <span id="progress-percent" class="text-purple-600">10%</span>
+                </div>
+                <div class="w-full bg-gray-200 h-4 rounded-full border-2 border-gray-800 overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-purple-400 to-green-400 h-full w-1/10 transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <!-- 질문 카드 -->
+            <div class="bg-amber-50 card-border rounded-2xl p-6 min-h-[180px] flex items-center justify-center text-center mb-6 shadow-sm">
+                <h2 id="question-text" class="text-xl font-bold text-gray-800 leading-relaxed">
+                    질문이 여기에 표시됩니다.
+                </h2>
+            </div>
+
+            <!-- O, X 버튼 -->
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="answer('O')" class="py-6 bg-green-400 hover:bg-green-500 text-gray-900 text-4xl font-black rounded-2xl card-border shadow-pop btn-bounce flex flex-col items-center justify-center gap-1">
+                    <span>O</span>
+                    <span class="text-sm font-bold">그렇다!</span>
+                </button>
+                <button onclick="answer('X')" class="py-6 bg-rose-400 hover:bg-rose-500 text-gray-900 text-4xl font-black rounded-2xl card-border shadow-pop btn-bounce flex flex-col items-center justify-center gap-1">
+                    <span>X</span>
+                    <span class="text-sm font-bold">아니다!</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. 로딩 화면 -->
+        <div id="loading-screen" class="hidden text-center py-12 relative z-10">
+            <div class="text-6xl mb-4 animate-spin inline-block">⚙️</div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">A10 신경 접속 완료!</h2>
+            <p class="text-purple-600 font-bold text-lg animate-pulse">싱크로율 측정 및 데이터 분석 중...</p>
+        </div>
+
+        <!-- 4. 결과 화면 -->
+        <div id="result-screen" class="hidden relative z-10">
+            <div class="text-center mb-4">
+                <span class="bg-yellow-300 text-gray-900 px-3 py-1 rounded-full text-xs font-bold border border-gray-800 uppercase tracking-wider" id="res-mbti">
+                    INFP
+                </span>
+                <h2 class="text-2xl font-black text-gray-800 mt-2" id="res-title">
+                    캐릭터 타이틀
+                </h2>
+                <div class="text-3xl font-black text-purple-600 my-1" id="res-name">
+                    이카리 신지
+                </div>
+            </div>
+
+            <!-- 캐릭터 이모지/이미지 박스 -->
+            <div class="bg-purple-50 card-border rounded-2xl p-4 text-center mb-4 relative">
+                <div class="text-6xl mb-2" id="res-icon">👦</div>
+                <p class="text-sm text-gray-700 font-bold bg-white px-3 py-1.5 rounded-xl border border-purple-200 inline-block" id="res-tagline">
+                    "도망치면 안 돼... 하지만 쉬고 싶어!"
+                </p>
+            </div>
+
+            <!-- 특징 설명 -->
+            <div class="bg-white card-border rounded-2xl p-4 mb-4">
+                <h3 class="font-bold text-gray-800 border-b-2 border-dashed border-gray-200 pb-1 mb-2 text-sm flex items-center gap-1">
+                    <span>✨</span> 성격 유형 상세 분석
+                </h3>
+                <p class="text-sm text-gray-600 leading-relaxed mb-3" id="res-desc">
+                    설명이 들어갑니다.
+                </p>
+                <ul class="text-xs text-gray-700 space-y-1 bg-gray-50 p-3 rounded-xl border border-gray-200" id="res-traits">
+                    <!-- 특징 태그들 -->
+                </ul>
+            </div>
+
+            <!-- 케미 분석 (잘 맞는 / 안 맞는 캐릭터) -->
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <!-- 잘 맞는 캐릭터 -->
+                <div class="bg-green-50 card-border rounded-xl p-3 text-center">
+                    <span class="text-xs font-bold text-green-700 bg-green-200 px-2 py-0.5 rounded-full">환상의 케미 ❤️</span>
+                    <div class="font-black text-gray-800 text-base mt-1" id="res-best-name">카츠라기 미사토</div>
+                    <div class="text-[11px] text-gray-500 mt-0.5 leading-tight" id="res-best-reason">따뜻하게 이끌어주는 최고의 지원군!</div>
+                </div>
+                <!-- 안 맞는 캐릭터 -->
+                <div class="bg-rose-50 card-border rounded-xl p-3 text-center">
+                    <span class="text-xs font-bold text-rose-700 bg-rose-200 px-2 py-0.5 rounded-full">환장의 케미 ⚡</span>
+                    <div class="font-black text-gray-800 text-base mt-1" id="res-worst-name">이카리 겐도</div>
+                    <div class="text-[11px] text-gray-500 mt-0.5 leading-tight" id="res-worst-reason">이해하기 힘든 단호함에 멘탈 붕괴!</div>
+                </div>
+            </div>
+
+            <!-- 다시하기 & 공유하기 -->
+            <div class="flex gap-3">
+                <button onclick="restartTest()" class="flex-1 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold rounded-xl card-border shadow-pop btn-bounce text-sm">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> 다시 테스트
+                </button>
+                <button onclick="copyShareLink()" class="flex-1 py-3 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold rounded-xl card-border shadow-pop btn-bounce text-sm">
+                    <i class="fa-solid fa-share-nodes mr-1"></i> 결과 공유하기
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 10가지 신박하고 유쾌한 질문 데이터 (E/I, S/N, T/F, J/P 측정)
+        const questions = [
+            {
+                q: "내일 거대 사도가 침공하더라도, 일단 오늘 밤은 맥주 한 잔 마시며 사람들과 시끌벅적 파티를 열어야 직성이 풀린다!",
+                target: "I_E", // O => E (+1), X => I (+1)
+            },
+            {
+                q: "처음 본 사람과 단 둘이 좁은 엘리베이터에 갇혔을 때, 어색함에 말 한마디 못 건네고 바닥의 먼지 수만 센다!",
+                target: "E_I", // O => I (+1), X => E (+1)
+            },
+            {
+                q: "수박밭의 수박을 보면 '달고 맛있겠다'보다 '혹시 저 수박 속에 인류의 우주적 비밀이 숨겨진 건 아닐까?' 상상한다!",
+                target: "S_N", // O => N (+1), X => S (+1)
+            },
+            {
+                q: "비상 사이렌이 울리는 긴박한 상황에서도 '세계 평화'보다는 '당장 내 칼퇴와 오늘 저녁 메뉴'가 더 눈앞에 어른거린다!",
+                target: "N_S", // O => S (+1), X => N (+1)
+            },
+            {
+                q: "동료가 '나 오늘 로봇 조종하다 너무 무서워서 울었어...' 할 때, '울지마 ㅠㅠ'보다 '비상 탈출 버튼은 누르고 울었어?'가 먼저 나온다!",
+                target: "F_T", // O => T (+1), X => F (+1)
+            },
+            {
+                q: "치열한 전투 후 박살 난 로봇과 도시를 보면, 엄청난 수리비 걱정보다 끝까지 함께 싸워준 동료에게 감동의 눈물이 차오른다!",
+                target: "T_F", // O => F (+1), X => T (+1)
+            },
+            {
+                q: "아침 눈뜨는 시간부터 신발 신는 순서까지, 하루 일과가 나만의 철저한 시나리오대로 안 움직이면 불안해진다!",
+                target: "P_J", // O => J (+1), X => P (+1)
+            },
+            {
+                q: "치밀한 작전 수립 따위! '일단 현장에 뛰어들어 순간적인 촉과 감(Feel)으로 돌파하는 것'이 진짜 실력이다!",
+                target: "J_P", // O => P (+1), X => J (+1)
+            },
+            {
+                q: "식당을 고를 때 감성이나 인스타 분위기보다는 가성비, 영양 성분, 대기 시간 등 객관적인 수치가 훨씬 중요하다!",
+                target: "F_T", // O => T (+1), X => F (+1)
+            },
+            {
+                q: "내 방은 카오스 상태(개판)여도 내 머릿속엔 나름의 규칙이 있으니 굳이 지금 당장 치울 필요성을 못 느낀다!",
+                target: "J_P", // O => P (+1), X => J (+1)
+            }
+        ];
+
+        // 16가지 에반게리온 MBTI 캐릭터 데이터베이스
+        const characters = {
+            "INFP": {
+                name: "이카리 신지",
+                icon: "👦🎧",
+                title: "섬세하고 감수성 풍부한 마음의 소유자",
+                tagline: "도망치면 안 돼... 하지만 차라리 쉬고 싶어!",
+                desc: "타인의 감정에 민감하고 생각이 깊은 타입입니다. 겉으로는 수줍어 보이지만 진정성 있는 관계와 의미를 중요하게 여깁니다.",
+                traits: ["• 혼자만의 시간이 꼭 필요한 감성파", "• 타인의 상처에 깊이 공감함", "• 칭찬을 들으면 싱크로율 폭발"],
+                best: { name: "카츠라기 미사토 (ENFJ)", reason: "다정하게 이끌어주고 용기를 북돋아 줌!" },
+                worst: { name: "이카리 겐도 (INTJ)", reason: "지나치게 냉정해서 마음의 상처를 받기 쉬움!" }
+            },
+            "ESTJ": {
+                name: "소류 아스카 랑글레이",
+                icon: "👩‍🦰⚡",
+                title: "당차고 실력으로 승부하는 열정 리더",
+                tagline: "바보 신지! 내가 최고라는 걸 증명해 보이겠어!",
+                desc: "목표가 명확하고 완벽주의 성향을 가진 능력자입니다. 자존심이 강하지만 그만큼 노력을 아끼지 않는 솔직담백한 유형입니다.",
+                traits: ["• 확실한 성과와 결과를 중시함", "• 자기 주관이 뚜렷하고 승부욕 왕성", "• 츤데레 같지만 속정은 깊음"],
+                best: { name: "호라키 히카리 (ISFP)", reason: "묵묵히 옆에서 아스카를 받아주는 따뜻함!" },
+                worst: { name: "나기사 카오루 (INFJ)", reason: "속을 알 수 없는 신비로운 분위기가 답답함!" }
+            },
+            "ISTJ": {
+                name: "아야나미 레이",
+                icon: "👧❄️",
+                title: "침착하고 묵묵하게 책임을 다하는 에이스",
+                tagline: "이건 내 명령이니까... 난 내 임무를 다할 뿐이야.",
+                desc: "말수는 적지만 자신에게 맡겨진 임무를 완벽하게 수행하는 원칙주의자입니다. 조용하지만 내면은 매우 단단합니다.",
+                traits: ["• 규칙과 약속을 철저히 준수함", "• 감정 기복이 적고 매우 신중함", "• 은근히 챙겨주는 조용한 다정함"],
+                best: { name: "스즈하라 토우지 (ESFP)", reason: "솔직하고 유쾌함으로 마음의 문을 열어줌!" },
+                worst: { name: "카지 료지 (ESTP)", reason: "능글맞은 장난에 어떻게 반응할지 난감함!" }
+            },
+            "INFJ": {
+                name: "나기사 카오루",
+                icon: "🧑✨",
+                title: "신비롭고 다정한 마음의 치유자",
+                tagline: "너와 만난 건... 어쩌면 운명이었을지도 몰라.",
+                desc: "타인의 영혼을 깊이 있게 이해하고 상처를 치유해 주는 신비로운 인물입니다. 통찰력이 뛰어납니다.",
+                traits: ["• 철학적이고 깊은 대화를 좋아함", "• 상대방의 잠재력을 배려하고 끌어냄", "• 평화주의자이자 직관의 소유자"],
+                best: { name: "이카리 신지 (INFP)", reason: "서로의 외로움을 완벽하게 이해하고 감싸줌!" },
+                worst: { name: "소류 아스카 랑글레이 (ESTJ)", reason: "직설적이고 공격적인 언행에 피로감을 느낌!" }
+            },
+            "ENFJ": {
+                name: "카츠라기 미사토",
+                icon: "👩‍💼🍻",
+                title: "활력 넘치고 모두를 아우르는 분위기 메이커",
+                tagline: "오늘 저녁은 인스턴트 카레다! 힘내서 해보자고!",
+                desc: "리더십과 인간미를 겸비한 작전지휘관 타입입니다. 평소엔 소탈하지만 결정적인 순간에는 카리스마를 발휘합니다.",
+                traits: ["• 분위기를 밝게 유도하는 리더", "• 사람들을 챙기고 보살피는 유대감", "• 집에서는 의외로 털털한 반전 매력"],
+                best: { name: "이카리 신지 (INFP)", reason: "신지에게 든든한 울타리와 보금자리가 되어줌!" },
+                worst: { name: "아카기 리츠코 (ISTP)", reason: "지나치게 차가운 논리 앞에서는 섭섭함!" }
+            },
+            "ISTP": {
+                name: "아카기 리츠코",
+                icon: "👩‍🔬💻",
+                title: "냉철하고 일처리 완벽한 수석 연구원",
+                tagline: "감정에 치우치지 마. 데이터가 말해주는 현실을 봐.",
+                desc: "문제 해결 능력이 매우 뛰어난 기술 전문가입니다. 객관적이고 논리적인 판단을 바탕으로 일처리가 단호합니다.",
+                traits: ["• 효율성과 실용성을 최우선으로 생각함", "• 사생활 구분이 확실하고 깔끔함", "• 위기 상황에서도 흔들리지 않는 냉정함"],
+                best: { name: "이부키 마야 (ISFJ)", reason: "꼼꼼하게 리츠코 박사를 서포트하는 완벽 파트너!" },
+                worst: { name: "카츠라기 미사토 (ENFJ)", reason: "감정적인 판단으로 작전을 세울 때 마찰 발생!" }
+            },
+            "INTJ": {
+                name: "이카리 겐도",
+                icon: "🕶️♟️",
+                title: "거대한 계획을 품은 치밀한 전략가",
+                tagline: "모든 것은 인류보완계획의 시나리오대로다.",
+                desc: "장기적인 비전과 전략을 가진 철저한 계획가입니다. 타인의 평가에 흔들리지 않고 목적 달성을 위해 직진합니다.",
+                traits: ["• 수많은 수를 내다보는 냉철한 분석력", "• 감정을 배제한 철저한 결과 중심", "• 고독을 두려워하지 않는 마이웨이"],
+                best: { name: "후유츠키 코조 (INTP)", reason: "말하지 않아도 의도를 파악해 주는 최고의 2인자!" },
+                worst: { name: "이카리 신지 (INFP)", reason: "서로 감정 교류가 전혀 안 되는 극단적 관계!" }
+            },
+            "ESTP": {
+                name: "카지 료지",
+                icon: "🕵️‍♂️🍉",
+                title: "여유 넘치고 위트 있는 낭만주의 스파이",
+                tagline: "수박밭을 가꾸는 것도, 세상의 진실을 찾는 것도 로망이지.",
+                desc: "상황 적응력이 뛰어나고 위트와 유머로 위험한 상황을 유연하게 넘어가는 여유로운 행동파입니다.",
+                traits: ["• 위기 순간에도 유머를 잃지 않는 여유", "• 행동력이 빠르고 순발력 최고", "• 자유로운 영혼의 소유자"],
+                best: { name: "마리 일러스트리어스 (ENTP)", reason: "어디로 튈지 모르는 스릴 넘치는 케미!" },
+                worst: { name: "아야나미 레이 (ISTP)", reason: "장난이 통하지 않고 반응이 무덤덤함!" }
+            },
+            "ENTP": {
+                name: "마리 일러스트리어스 마키나미",
+                icon: "👓🎀",
+                title: "호기심 폭발하는 세상을 즐기는 탐험가",
+                tagline: "에바 냄새 좋아~! 흥미진진하게 놀아볼까?",
+                desc: "새로운 자극과 즐거움을 적극적으로 찾는 아이디어 파입니다. 제약이나 틀에 매이지 않고 자유롭게 도전합니다.",
+                traits: ["• 색다른 시도와 엉뚱함이 매력", "• 어떤 상황에서도 긍정 에너지 유지", "• 자신감 넘치고 재치 있는 말투"],
+                best: { name: "카지 료지 (ESTP)", reason: "함께 세상을 탐험하는 제일 즐거운 스파크!" },
+                worst: { name: "이부키 마야 (ISFJ)", reason: "규칙 무시로 마야의 스트레스 지수를 올려버림!" }
+            },
+            "ESFP": {
+                name: "스즈하라 토우지",
+                icon: "🧑‍🦱⚽",
+                title: "의리파에 솔직담백한 분위기 리더",
+                tagline: "내 동생 건드리는 놈은 누구든 가만 안 둔다!",
+                desc: "정이 많고 의리를 중요시하는 분위기 Maker입니다. 직설적이지만 따뜻한 마음으로 주변 친구들을 챙깁니다.",
+                traits: ["• 의리와 친구 관계를 최우선으로 생각함", "• 감정 표현이 솔직하고 뒤끝이 없음", "• 행동으로 보여주는 열혈남"],
+                best: { name: "아야나미 레이 (ISTJ)", reason: "솔직한 친근함으로 마음을 열게 만듦!" },
+                worst: { name: "킬 로렌츠 (ENTJ)", reason: "딱딱하고 어려운 권위주의적 태도에 질림!" }
+            },
+            "ENFP": {
+                name: "아이다 켄스케",
+                icon: "🧑‍🌾📷",
+                title: "취미 부자에 텐션 높은 에너자이저",
+                tagline: "우와! 에바의 실물 카메라에 담는 중! 대박이다!",
+                desc: "호기심이 가득하고 열정적으로 관심사에 빠져드는 덕후 기질의 소유자입니다. 주변 사람들에게 긍정의 에너지를 전달합니다.",
+                traits: ["• 관심사 하나에 꽂히면 끝까지 탐구함", "• 주변에 밝은 에너지를 전파함", "• 낙천적이고 엉뚱한 매력"],
+                best: { name: "나기사 카오루 (INFJ)", reason: "상상의 날개를 함께 펼쳐주는 따뜻한 친구!" },
+                worst: { name: "이카리 겐도 (INTJ)", reason: "어둡고 숨 막히는 분위기를 견디기 힘들어함!" }
+            },
+            "ISFJ": {
+                name: "이부키 마야",
+                icon: "👩‍💻🌸",
+                title: "꼼꼼하고 따뜻한 원칙주의 서포터",
+                tagline: "선배님! 데이터 오차범위 검토 준비 완료했습니다!",
+                desc: "자신이 맡은 일에 성실하고 꼼꼼하며 주변 사람들을 차분하게 보살피는 조력자 타입입니다.",
+                traits: ["• 신중하고 예의 바르며 책임을 다함", "• 타인을 배려하고 도움이 되는 것에 보람을 느낌", "• 원칙에서 벗어나는 행동을 불편해함"],
+                best: { name: "아카기 리츠코 (ISTP)", reason: "우상으로 삼고 완벽하게 서포트할 수 있음!" },
+                worst: { name: "마리 일러스트리어스 (ENTP)", reason: "돌발 행동에 심장이 쿵쾅거리고 피곤함!" }
+            },
+            "ISFP": {
+                name: "호라키 히카리",
+                icon: "👧🍱",
+                title: "친절하고 조용히 주변을 보살피는 든든함",
+                tagline: "아스카, 오늘 점심으로 도시락 같이 먹을래?",
+                desc: "조용하지만 깊은 마음씨로 주변 사람들을 보살피는 친절한 반장님 타입입니다. 온화하고 따뜻한 성품을 가졌습니다.",
+                traits: ["• 주위 사람들의 작은 필요도 잘 알아챔", "• 평화롭고 조용한 분위기를 선호함", "• 은근히 고집과 신념이 뚜렷함"],
+                best: { name: "소류 아스카 랑글레이 (ESTJ)", reason: "아스카의 사나움 속에 숨겨진 외로움을 품어줌!" },
+                worst: { name: "카지 료지 (ESTP)", reason: "너무 번지르르한 언변에 경계심이 생김!" }
+            },
+            "INTP": {
+                name: "후유츠키 코조",
+                icon: "👨‍🏫🍵",
+                title: "깊이 있는 지식과 분석력을 가진 조력자",
+                tagline: "겐도, 자네의 계획에 나도 끝까지 함께하겠네.",
+                desc: "학구열이 높고 깊은 통찰력을 지닌 지식인 타입입니다. 조용히 현상을 분석하며 핵심을 짚어냅니다.",
+                traits: ["• 객관적이고 논리적인 사고를 선호함", "• 혼자 깊이 생각하는 학자 스타일", "• 신뢰하는 사람에게 충직함"],
+                best: { name: "이카리 겐도 (INTJ)", reason: "거대한 시나리오를 가장 완벽하게 논리적으로 이해함!" },
+                worst: { name: "아이다 켄스케 (ENFP)", reason: "지나치게 수다스럽고 산만해서 피곤함을 느낌!" }
+            },
+            "ESFJ": {
+                name: "펜펜",
+                icon: "🐧🍺",
+                title: "사랑스러움 폭발하는 마스코트 씬스틸러",
+                tagline: "꾸에엑~! (뜻: 온탕 목욕 후에 마시는 맥주가 최고지!)",
+                desc: "사교성이 좋고 사람들과 함께 어울리는 것을 좋아하는 인기 만점 온탕 펜귄입니다. 분위기를 순식간에 밝게 만듭니다.",
+                traits: ["• 어디서나 사랑받는 인싸력 최고", "• 집안의 평화와 온천/음식을 사랑함", "• 의외로 센스와 눈치가 100단"],
+                best: { name: "카츠라기 미사토 (ENFJ)", reason: "최고의 맥주 메이트이자 따뜻한 동거인!" },
+                worst: { name: "이카리 겐도 (INTJ)", reason: "차갑고 냉정한 기운에 맛있는 것도 안 줌!" }
+            },
+            "ENTJ": {
+                name: "킬 로렌츠 (제레 의장)",
+                icon: "👴📜",
+                title: "강력한 리더십으로 판을 짜는 지배자",
+                tagline: "계약의 시간이다. 시나리오대로 수행하라.",
+                desc: "확고한 통찰력과 카리스마로 전체 조직을 주도하는 최고 의사결정자입니다. 결단력이 엄격합니다.",
+                traits: ["• 목표 달성을 위한 단호한 리더십", "• 커다란 시스템과 규칙을 지휘함", "• 명확한 질서와 규율을 강조"],
+                best: { name: "이카리 겐도 (INTJ)", reason: "서로 전략적인 비전을 논할 수 있는 거물들!" },
+                worst: { name: "스즈하라 토우지 (ESFP)", reason: "통제에 따르지 않는 자유분방함이 거슬림!" }
+            }
+        };
+
+        // 점수 기록 변수
+        let currentQuestionIndex = 0;
+        let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+
+        // 테스트 시작
+        function startTest() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('hidden');
+            currentQuestionIndex = 0;
+            scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            showQuestion();
+        }
+
+        // 질문 표시
+        function showQuestion() {
+            const qData = questions[currentQuestionIndex];
+            document.getElementById('question-text').innerText = qData.q;
+            document.getElementById('current-q-num').innerText = currentQuestionIndex + 1;
+            
+            const progressPercent = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('progress-percent').innerText = `${Math.round(progressPercent)}%`;
+        }
+
+        // 답변 처리
+        function answer(choice) {
+            const qData = questions[currentQuestionIndex];
+            const target = qData.target; // 예: "E_I" (O => I, X => E)
+
+            if (target === "E_I") {
+                choice === 'O' ? scores.I++ : scores.E++;
+            } else if (target === "I_E") {
+                choice === 'O' ? scores.E++ : scores.I++;
+            } else if (target === "S_N") {
+                choice === 'O' ? scores.N++ : scores.S++;
+            } else if (target === "N_S") {
+                choice === 'O' ? scores.S++ : scores.N++;
+            } else if (target === "F_T") {
+                choice === 'O' ? scores.T++ : scores.F++;
+            } else if (target === "T_F") {
+                choice === 'O' ? scores.F++ : scores.T++;
+            } else if (target === "P_J") {
+                choice === 'O' ? scores.J++ : scores.P++;
+            } else if (target === "J_P") {
+                choice === 'O' ? scores.P++ : scores.J++;
+            }
+
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showLoading();
+            }
+        }
+
+        // 로딩 화면 후 결과 계산
+        function showLoading() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('loading-screen').classList.remove('hidden');
+
+            setTimeout(() => {
+                calculateResult();
+            }, 1800);
+        }
+
+        // MBTI 계산 및 결과 바인딩
+        function calculateResult() {
+            const mbti = 
+                (scores.E >= scores.I ? 'E' : 'I') +
+                (scores.S >= scores.N ? 'S' : 'N') +
+                (scores.T >= scores.F ? 'T' : 'F') +
+                (scores.J >= scores.P ? 'J' : 'P');
+
+            const resultChar = characters[mbti] || characters["INFP"];
+
+            document.getElementById('res-mbti').innerText = mbti;
+            document.getElementById('res-title').innerText = resultChar.title;
+            document.getElementById('res-name').innerText = resultChar.name;
+            document.getElementById('res-icon').innerText = resultChar.icon;
+            document.getElementById('res-tagline').innerText = resultChar.tagline;
+            document.getElementById('res-desc').innerText = resultChar.desc;
+
+            // 특징 표시
+            const traitsList = document.getElementById('res-traits');
+            traitsList.innerHTML = '';
+            resultChar.traits.forEach(trait => {
+                const li = document.createElement('li');
+                li.innerText = trait;
+                traitsList.appendChild(li);
+            });
+
+            // 케미 분석
+            document.getElementById('res-best-name').innerText = resultChar.best.name;
+            document.getElementById('res-best-reason').innerText = resultChar.best.reason;
+            document.getElementById('res-worst-name').innerText = resultChar.worst.name;
+            document.getElementById('res-worst-reason').innerText = resultChar.worst.reason;
+
+            document.getElementById('loading-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+        }
+
+        // 다시 하기
+        function restartTest() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        // 링크 복사
+        function copyShareLink() {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            alert('✨ 결과 페이지 링크가 클립보드에 복사되었습니다! 친구들에게 공유해 보세요!');
+        }
+    </script>
+</body>
+</html>
