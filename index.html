@@ -138,8 +138,18 @@
       <!-- JavaScript로 현재 뷰(Home / PayList / BrandDetail)가 렌더링됩니다 -->
     </main>
 
+    <!-- 광고 슬롯 1 · 카카오 애드핏 (비교 요약표 아래 · 브랜드 리스트 진입 전) -->
+    <div id="ad-slot-top" class="hidden px-4 pb-4" aria-label="광고">
+      <div data-ad-mount class="flex justify-center overflow-hidden rounded-xl"></div>
+    </div>
+
     <!-- 하단 푸터 & 광고 문의 영역 -->
     <footer class="mt-auto border-t border-gray-100 bg-gray-50/80 px-5 py-6 pb-safe text-xs text-gray-500">
+      <!-- 광고 슬롯 2 · 구글 애드센스 (제휴/광고 문의 카드 위) -->
+      <div id="ad-slot-bottom" class="hidden mb-4" aria-label="광고">
+        <div data-ad-mount class="overflow-hidden rounded-xl"></div>
+      </div>
+
       <!-- 수익화/광고 문의 배너 카드 -->
       <div class="bg-white border border-gray-200/80 rounded-2xl p-4 mb-5 flex items-center justify-between shadow-sm">
         <div>
@@ -245,6 +255,127 @@
   </div>
 
   <script>
+    /**
+     * =========================================================================
+     * 0. 분석(GA4) · 광고(카카오 애드핏 / 구글 애드센스) 설정
+     * =========================================================================
+     * 아래 네 값만 채워 넣으면 해당 스크립트가 자동으로 로드됩니다.
+     * 값이 비어 있으면 네트워크 요청도, 콘솔 오류도, 빈 광고 박스도 생기지 않습니다.
+     *
+     *   GA_MEASUREMENT_ID : GA4 웹 스트림 측정 ID       (예: "G-ABC123DEF4")
+     *   KAKAO_ADFIT_UNIT  : 카카오 애드핏 광고 단위 ID   (예: "DAN-xxxxxxxxxxxx")
+     *   ADSENSE_CLIENT    : 구글 애드센스 게시자 ID      (예: "ca-pub-1234567890123456")
+     *   ADSENSE_SLOT      : 구글 애드센스 광고 슬롯 ID   (예: "1234567890")
+     */
+    const GA_MEASUREMENT_ID = "";
+    const KAKAO_ADFIT_UNIT = "";
+    const ADSENSE_CLIENT = "";
+    const ADSENSE_SLOT = "";
+
+    /** 실제 로딩에 쓰이는 설정 사본 (값을 채우거나 런타임에 주입할 때 사용) */
+    const ADS_CONFIG = {
+      ga: GA_MEASUREMENT_ID,
+      adfit: KAKAO_ADFIT_UNIT,
+      adsenseClient: ADSENSE_CLIENT,
+      adsenseSlot: ADSENSE_SLOT
+    };
+
+    /** GA4 이벤트 전송 헬퍼 — GA가 없거나 전송이 실패해도 화면 동작에는 영향 없음 */
+    function trackEvent(name, params) {
+      try {
+        if (window.gtag && typeof window.gtag === 'function') {
+          window.gtag('event', name, params || {});
+        }
+      } catch (err) {
+        // 통계 전송 실패는 조용히 무시한다.
+      }
+    }
+
+    /** GA4 측정 ID가 있을 때만 gtag.js 를 동적으로 불러온다. */
+    function initAnalytics() {
+      if (!ADS_CONFIG.ga) return;
+      try {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', ADS_CONFIG.ga, { anonymize_ip: true });
+
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ADS_CONFIG.ga);
+        document.head.appendChild(script);
+      } catch (err) {
+        // 분석 스크립트 로드 실패는 무시한다.
+      }
+    }
+
+    /** 광고 슬롯 초기화 — ID가 비어 있으면 영역 자체를 그리지 않는다. */
+    function initAdSlots() {
+      initAdfitSlot(document.getElementById('ad-slot-top'));
+      initAdsenseSlot(document.getElementById('ad-slot-bottom'));
+    }
+
+    function adMountOf(slotEl) {
+      return slotEl.querySelector('[data-ad-mount]') || slotEl;
+    }
+
+    /** 슬롯 1: 카카오 애드핏 (320×100, 좁은 화면은 320×50) */
+    function initAdfitSlot(slotEl) {
+      if (!slotEl || !ADS_CONFIG.adfit) return;
+      const mount = adMountOf(slotEl);
+      const available = mount.clientWidth || slotEl.clientWidth || window.innerWidth || 320;
+      const height = available >= 320 ? '100' : '50';
+
+      const ins = document.createElement('ins');
+      ins.className = 'kakao_ad_area';
+      ins.style.display = 'none';
+      ins.setAttribute('data-ad-unit', ADS_CONFIG.adfit);
+      ins.setAttribute('data-ad-width', '320');
+      ins.setAttribute('data-ad-height', height);
+      mount.appendChild(ins);
+
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://t1.kakaocdn.net/kas/static/ba.min.js';
+      script.onerror = function () { slotEl.classList.add('hidden'); };
+      document.body.appendChild(script);
+
+      slotEl.classList.remove('hidden');
+    }
+
+    /** 슬롯 2: 구글 애드센스 (반응형) */
+    function initAdsenseSlot(slotEl) {
+      if (!slotEl || !ADS_CONFIG.adsenseClient || !ADS_CONFIG.adsenseSlot) return;
+      const mount = adMountOf(slotEl);
+
+      if (!initAdsenseSlot.scriptLoaded) {
+        initAdsenseSlot.scriptLoaded = true;
+        const script = document.createElement('script');
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADS_CONFIG.adsenseClient);
+        script.onerror = function () { slotEl.classList.add('hidden'); };
+        document.head.appendChild(script);
+      }
+
+      const ins = document.createElement('ins');
+      ins.className = 'adsbygoogle';
+      ins.style.display = 'block';
+      ins.setAttribute('data-ad-client', ADS_CONFIG.adsenseClient);
+      ins.setAttribute('data-ad-slot', ADS_CONFIG.adsenseSlot);
+      ins.setAttribute('data-ad-format', 'auto');
+      ins.setAttribute('data-full-width-responsive', 'true');
+      mount.appendChild(ins);
+
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (err) {
+        // 광고 요청 실패는 조용히 무시한다.
+      }
+
+      slotEl.classList.remove('hidden');
+    }
+
     /**
      * =========================================================================
      * 1. 매일 자동 크롤링 업데이트되는 3대 페이 × 6대 브랜드 혜택 데이터 구조
@@ -760,6 +891,18 @@ async function loadLatestPromotions() {
       forceScrollTop();
     }
 
+    /** 페이 탭 전환 — GA4 select_pay 이벤트와 함께 이동 */
+    function onSelectPay(payId) {
+      trackEvent('select_pay', { pay_id: payId });
+      navigateTo('payList', payId);
+    }
+
+    /** 브랜드 상세 화면 열기 — GA4 view_brand 이벤트 */
+    function onViewBrand(payId, brandId) {
+      trackEvent('view_brand', { brand_id: brandId, pay_id: payId });
+      navigateTo('brandDetail', payId, brandId);
+    }
+
     function goBack() {
       if (state.view === 'brandDetail') {
         navigateTo('payList', state.selectedPay, null);
@@ -988,7 +1131,7 @@ async function loadLatestPromotions() {
 
               return `
                 <button
-                  onclick="navigateTo('payList', '${pay.id}')"
+                  onclick="onSelectPay('${pay.id}')"
                   class="w-full text-left bg-white border border-gray-200/90 hover:border-gray-300 active:scale-[0.985] rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-all flex items-center justify-between group"
                 >
                   <div class="space-y-2 pr-3 min-w-0">
@@ -1051,7 +1194,7 @@ async function loadLatestPromotions() {
                   : row.best.brand.discountTag;
                 return `
                   <button
-                    onclick="navigateTo('brandDetail', '${row.best.pay.id}', '${row.best.brand.id}')"
+                    onclick="onViewBrand('${row.best.pay.id}', '${row.best.brand.id}')"
                     class="w-full py-2.5 flex items-center justify-between text-left hover:bg-white/80 px-1.5 rounded-lg transition-colors"
                   >
                     <span class="font-bold text-gray-800 w-20 truncate">${row.name}</span>
@@ -1087,7 +1230,7 @@ async function loadLatestPromotions() {
 
       const renderBrandCard = (brand) => `
         <button
-          onclick="navigateTo('brandDetail', '${pay.id}', '${brand.id}')"
+          onclick="onViewBrand('${pay.id}', '${brand.id}')"
           class="w-full text-left bg-white border border-gray-200/90 hover:border-gray-300 active:scale-[0.985] rounded-2xl p-4 shadow-[0_2px_8px_rgba(0,0,0,0.02)] transition-all flex items-center justify-between gap-3"
         >
           <div class="flex items-start gap-3.5 min-w-0">
@@ -1253,7 +1396,7 @@ async function loadLatestPromotions() {
                   : `<p class="text-[10px] text-gray-400 mt-0.5">${otherStateLabel}</p>`;
                 return `
                   <button
-                    onclick="navigateTo('brandDetail', '${other.id}', '${brand.id}')"
+                    onclick="onViewBrand('${other.id}', '${brand.id}')"
                     class="bg-white border border-gray-200 hover:border-gray-300 active:scale-[0.98] rounded-2xl p-3 text-left transition-all"
                   >
                     <span class="text-[11px] font-bold text-gray-500">${other.name}</span>
@@ -1347,6 +1490,7 @@ async function loadLatestPromotions() {
         });
 
         if (response.ok) {
+          trackEvent('submit_ad_inquiry', { inquiry_type: inquiryType });
           form.reset();
           closeAdModal();
           showToast('✅ 담당자 이메일로 문의가 즉시 발송되었습니다.');
@@ -1431,8 +1575,10 @@ async function loadLatestPromotions() {
 
     // 초기 렌더링 실행
     window.addEventListener('DOMContentLoaded', () => {
+      initAnalytics();
       render();
       forceScrollTop();
+      initAdSlots();
       loadLatestPromotions();
     });
   </script>
