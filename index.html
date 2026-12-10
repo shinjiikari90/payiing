@@ -254,7 +254,7 @@
      */
     const TODAY_STR = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
 
-    const PAY_DATA = {
+    let PAY_DATA = {
       naver: {
         id: 'naver',
         name: '네이버페이',
@@ -622,6 +622,28 @@
         ]
       }
     };
+/**
+ * 외부 promotions.json 에서 매일 갱신된 최신 프로모션 데이터를 불러옵니다.
+ */
+async function loadLatestPromotions() {
+  try {
+    const cacheBuster = Math.floor(Date.now() / 60000);
+    const res = await fetch(`./promotions.json?v=${cacheBuster}`, { cache: 'no-store' });
+    if (!res.ok) return;
+
+    const remoteData = await res.json();
+    if (remoteData && remoteData.payData) {
+      PAY_DATA = remoteData.payData;
+    }
+    if (remoteData && remoteData.updatedAt) {
+      const tsEl = document.getElementById('crawl-timestamp');
+      if (tsEl) tsEl.textContent = remoteData.updatedAt;
+    }
+    render();
+  } catch (err) {
+    // promotions.json이 아직 없거나 로컬 미리보기 환경일 경우 기본 내장 데이터 유지
+  }
+}
 
     /**
      * =========================================================================
@@ -1177,6 +1199,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       render();
       forceScrollTop();
+      loadLatestPromotions();
     });
   </script>
 </body>
