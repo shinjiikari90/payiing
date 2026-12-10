@@ -1097,7 +1097,7 @@
               <h2 class="text-[15px] font-extrabold text-gray-900 flex items-center gap-1.5">
                 <span>⚡</span> 오늘만 · 단기 스팟 혜택
               </h2>
-              <p class="text-[11px] text-gray-400 mt-0.5">하루이틀짜리 혜택은 여기서 먼저 챙기세요</p>
+              <p class="text-[11px] text-gray-400 mt-0.5">깜짝혜택은 여기서 얼른 확인하세요</p>
             </div>
             ${todayEndCount === 0 ? '' : `
               <span class="shrink-0 flex items-center gap-1 text-[11px] font-extrabold text-rose-600 bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full">
@@ -1108,9 +1108,6 @@
           ${boxItems.length === 0 ? '' : `<div class="space-y-2">${boxItems.map(renderSpotCard).join('')}</div>`}
           ${tomorrowStrip}
           ${futureBlock}
-          <p class="text-[10.5px] text-gray-400 px-0.5 leading-relaxed">
-            * 배지는 접속한 날짜 기준으로 자동 계산돼요. 기간이 지나면 목록에서 자동으로 빠집니다.
-          </p>
         </section>
       `;
     }
@@ -1529,6 +1526,56 @@ async function loadLatestPromotions() {
     }
 
     /**
+     * [View 2-A] 페이 상세 화면 상단 스팟 혜택
+     *  - 메인에서 스팟 카드를 눌러 들어왔을 때 혜택이 사라진 것처럼 보이지 않도록,
+     *    해당 페이(payType === pay.id)의 오늘 진행/마감 · 내일 오픈 항목을 요약 카드로 보여준다.
+     *  - 해당 페이에 보여줄 항목이 0건이면 영역을 아예 그리지 않는다(빈 공간 없음).
+     */
+    const PAY_SPOT_RANK = { today_end: 0, d1: 1, ongoing: 2, tomorrow_open: 3 };
+
+    function paySpotItems(payType) {
+      return (SPOT_EVENTS || [])
+        .map(ev => ({ ev, status: spotStatus(ev) }))
+        .filter(item => item.ev.payType === payType && PAY_SPOT_RANK[item.status] !== undefined)
+        .sort((a, b) => (PAY_SPOT_RANK[a.status] - PAY_SPOT_RANK[b.status])
+          || (parseDateMs(a.ev.endDate) - parseDateMs(b.ev.endDate)));
+    }
+
+    function spotRangeLabel(ev) {
+      const start = parseDateMs(ev.startDate);
+      const end = parseDateMs(ev.endDate);
+      if (start === null || end === null) return '';
+      return start === end ? monthDayLabel(end) : `${monthDayLabel(start)} ~ ${monthDayLabel(end)}`;
+    }
+
+    function renderPaySpotBlock(pay) {
+      const items = paySpotItems(pay.id);
+      if (items.length === 0) return '';
+      return `
+        <section id="pay-spot-section" class="space-y-2" aria-label="${pay.name} 스팟 혜택">
+          <div class="flex items-center gap-1.5 px-0.5">
+            <h2 class="text-[14px] font-extrabold text-gray-900">⚡ ${pay.name} 스팟 혜택</h2>
+            <span class="text-[11px] font-semibold text-gray-400">오늘·내일 한정</span>
+          </div>
+          ${items.map(({ ev, status }) => `
+            <div class="rounded-2xl border p-4 ${status === 'today_end'
+              ? 'border-rose-200 bg-gradient-to-br from-rose-50/90 to-white shadow-[0_2px_10px_rgba(244,63,94,0.08)]'
+              : 'border-gray-200/90 bg-white shadow-[0_2px_8px_rgba(0,0,0,0.02)]'}">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${SPOT_BADGE_STYLE[status] || ''}">${SPOT_BADGE_TEXT[status] || ''}</span>
+                <span class="text-[10.5px] font-semibold text-gray-400">${spotRangeLabel(ev)}</span>
+              </div>
+              <h3 class="text-[15px] font-bold text-gray-900 leading-snug mt-1.5">${ev.title}</h3>
+              <p class="text-[14px] font-extrabold mt-1 ${status === 'today_end' ? 'text-rose-600' : 'text-gray-800'}">${ev.discountText}</p>
+              <p class="text-[11px] text-gray-500 mt-1.5 leading-relaxed">${(ev.brands || []).join(' · ')}</p>
+              <p class="text-[11px] text-gray-500 mt-0.5 leading-relaxed">${ev.condition}</p>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    /**
      * [View 2] 페이 선택 후 → 저가 커피 & 베이커리 브랜드 리스트 화면
      */
     function renderPayListView(pay) {
@@ -1602,6 +1649,8 @@ async function loadLatestPromotions() {
               ${pay.headline}
             </p>
           </section>
+
+          ${renderPaySpotBlock(pay)}
 
           ${renderSection('☕ 저가커피 브랜드', coffeeBrands)}
           ${renderSection('🥐 베이커리 브랜드', bakeryBrands)}
