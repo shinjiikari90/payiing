@@ -7,7 +7,8 @@
   3. 오늘(KST)이 종료일보다 지난 항목, 아직 시작 전인 항목의 state 를 다시 계산하고
      '오늘 추천'(isBestToday) 배지를 자동으로 내린다.
   4. summaryCount 를 실제 브랜드 수로 맞춘다.
-  5. 실제로 바뀐 내용이 있을 때만 updatedAt 을 갱신하고 파일을 저장한다(빈 커밋 방지).
+  5. 프로모션 변동이 없더라도 updatedAt 을 현재 KST 시각으로 갱신해 저장한다.
+     (방문자에게 '오늘 아침 새로 정리했다'는 사실이 보이도록 매일 시각을 새로 찍는다)
 
 종료 코드 1 = 검증 실패. 워크플로가 실패로 표시되고 원인이 로그에 남는다.
 """
@@ -134,8 +135,8 @@ def main():
                 brand["isBestToday"] = False
                 changes.append(f"{label}: 오늘 추천 배지 해제({new_state})")
 
-    if changes:
-        data["updatedAt"] = updated_label(now)
+    # 변동이 없어도 매일 아침 '오늘 날짜·시각'으로 갱신한다.
+    data["updatedAt"] = updated_label(now)
 
     # 무결성: 직렬화 후 다시 읽어 구조가 유지되는지 확인
     try:
@@ -145,6 +146,7 @@ def main():
         fail(f"promotions.json 직렬화 실패: {exc}")
 
     if new_text == original_text:
+        # 같은 분에 다시 돌아 갱신 시각까지 같아진 경우에만 저장을 건너뛴다.
         print(f"변경 없음 (기준일 {today}, 항목 {sum(len(p['brands']) for p in pay_data.values())}건)")
         return
 
@@ -155,8 +157,11 @@ def main():
         fail(f"promotions.json 저장 실패: {exc}")
 
     print(f"promotions.json 갱신: {data.get('updatedAt')}")
-    for line in changes:
-        print(f"  - {line}")
+    if changes:
+        for line in changes:
+            print(f"  - {line}")
+    else:
+        print("  - 프로모션 변동 없음 · 갱신 시각만 새로 기록")
 
 
 if __name__ == "__main__":

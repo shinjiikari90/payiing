@@ -131,11 +131,11 @@
         </button>
       </div>
 
-      <!-- 우측 유틸 버튼 (크롤링 상태 / 공유하기) -->
+      <!-- 우측 유틸 버튼 (오늘 갱신 정보 / 공유하기) -->
       <div class="flex items-center gap-1.5">
         <button onclick="openCrawlerModal()" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 flex items-center gap-1 active:scale-95 transition-transform">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>갱신 정보</span>
+          <span>오늘 갱신</span>
         </button>
         <button onclick="shareApp()" class="p-2 rounded-xl hover:bg-gray-100 active:bg-gray-200 text-gray-600" aria-label="공유하기">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -188,7 +188,7 @@
 
       <div class="space-y-1.5 text-[11px] text-gray-400 leading-relaxed">
         <p class="font-semibold text-gray-500">페이잉 : 가장 맛있게, 가장 저렴하게 (Pay-ing)</p>
-        <p>화면을 열 때마다 행사 기간을 다시 계산해, 기간이 지난 혜택은 자동으로 내려갑니다. 새 행사는 확인 후 반영합니다.</p>
+        <p>화면을 열 때마다 행사 기간을 오늘 기준으로 다시 확인해서, 기간이 지난 혜택은 자동으로 내려갑니다. 새로 생긴 행사는 확인한 뒤 반영합니다.</p>
         <p>제공되는 혜택 정보는 제휴사 사정, 예산 조기 소진 및 특수매장(휴게소·백화점 입점 등) 여부에 따라 실제 내용과 다를 수 있으니 결제 전 각 페이 앱 내 최종 혜택을 꼭 확인해 주세요.</p>
       </div>
     </footer>
@@ -244,30 +244,30 @@
     </div>
   </div>
 
-  <!-- 데일리 업데이트 상태 안내 모달 -->
+  <!-- 오늘의 혜택 정리 안내 모달 -->
   <div id="crawler-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
     <div class="bg-white w-full max-w-[380px] rounded-3xl p-6 shadow-2xl animate-view">
       <div class="flex items-center gap-2 text-emerald-600 font-bold text-sm mb-2">
         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-        <span>데일리 이벤트 업데이트 현황</span>
+        <span>매일 아침 새로 정리해요</span>
       </div>
-      <h3 class="text-base font-bold text-gray-900 mb-3">혜택 데이터 점검 현황</h3>
+      <h3 class="text-base font-bold text-gray-900 mb-3">오늘의 혜택을 정리해봤어요</h3>
       <div class="bg-gray-50 rounded-2xl p-3.5 text-xs text-gray-600 space-y-2 mb-4 border border-gray-100">
         <div class="flex justify-between">
-          <span class="text-gray-400">마지막 업데이트</span>
+          <span class="text-gray-400">마지막으로 정리한 시각</span>
           <span id="crawl-timestamp" class="font-semibold text-gray-800">확인 중</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-gray-400">대상 결제수단</span>
+          <span class="text-gray-400">챙겨본 결제수단</span>
           <span class="font-semibold text-gray-800">네이버페이 · 토스페이 · 카카오페이</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-gray-400">대상 브랜드</span>
+          <span class="text-gray-400">챙겨본 브랜드</span>
           <span id="crawl-brand-count" class="font-semibold text-gray-800">6개 브랜드</span>
         </div>
       </div>
       <p class="text-[11px] text-gray-400 leading-relaxed mb-4">
-        * 화면을 열 때마다 행사 기간과 상태를 다시 계산합니다. 기간이 지난 혜택은 '기간 종료'로 내려가고 오늘 추천에서 빠집니다.
+        * 화면을 열 때마다 행사 기간을 오늘 기준으로 다시 확인해요. 기간이 지난 혜택은 '기간 종료'로 표시되고 오늘 추천에서 빠집니다.
       </p>
       <button onclick="closeCrawlerModal()" class="w-full py-3 bg-gray-900 text-white font-bold text-xs rounded-xl">
         확인
