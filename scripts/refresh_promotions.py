@@ -84,7 +84,9 @@ def spot_state(start, end, today):
 def validate_spot_events(data, today, changes):
     """spotEvents 를 검증하고 state 를 오늘 기준으로 다시 계산한다."""
     events = data.get("spotEvents")
-    if not isinstance(events, list) or not events:
+    # spotEvents 는 빈 배열([])도 허용한다. 진행 중인 단기 혜택이 없을 때
+    # 섹션을 숨기기 위해 0건으로 두는 것이 정상 상태이기 때문이다.
+    if not isinstance(events, list):
         fail("promotions.json 구조 오류: spotEvents 배열이 없습니다.")
 
     seen_ids = set()

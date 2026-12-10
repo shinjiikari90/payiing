@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.11 오전 8:30 업데이트",
+  "updatedAt": "2026.12.11 오전 8:38 업데이트",
   "schemaVersion": 3,
   "payData": {
     "naver": {
@@ -457,104 +457,6 @@
       "startDate": "2026-12-09",
       "endDate": "2026-12-11",
       "state": "active"
-    },
-    {
-      "id": "twosome-tday-35",
-      "title": "투썸플레이스 T day 35% 할인",
-      "brands": [
-        "투썸플레이스"
-      ],
-      "payLabel": "SKT 멤버십",
-      "payType": "etc",
-      "discountText": "35% 할인",
-      "condition": "SKT 멤버십 · 10,000원 이상 구매 시",
-      "startDate": "2026-12-11",
-      "endDate": "2026-12-11",
-      "state": "active"
-    },
-    {
-      "id": "paulbassett-friday-dt",
-      "title": "폴바셋 금요일 드라이브스루 쿠폰",
-      "brands": [
-        "폴바셋"
-      ],
-      "payLabel": "폴바셋 앱",
-      "payType": "etc",
-      "discountText": "드라이브스루 쿠폰",
-      "condition": "앱 쿠폰 다운로드 · 07:00~22:00",
-      "startDate": "2026-12-11",
-      "endDate": "2026-12-11",
-      "state": "active"
-    },
-    {
-      "id": "megacoffee-shinhan-sol",
-      "title": "메가커피 신한 SOL페이 적립",
-      "brands": [
-        "메가MGC커피"
-      ],
-      "payLabel": "신한 SOL페이",
-      "payType": "etc",
-      "discountText": "500P 적립",
-      "condition": "신한 슈퍼SOL·SOL페이 1,000원 이상 결제(1회)",
-      "startDate": "2026-12-01",
-      "endDate": "2026-12-31",
-      "state": "active"
-    },
-    {
-      "id": "naver-dunkin-1214",
-      "title": "네이버페이 던킨 현장결제 혜택",
-      "brands": [
-        "던킨"
-      ],
-      "payLabel": "네이버페이",
-      "payType": "naver",
-      "discountText": "네이버페이 현장결제",
-      "condition": "12/14 예정 · 포인트·머니 조건 확인",
-      "startDate": "2026-12-14",
-      "endDate": "2026-12-14",
-      "state": "upcoming"
-    },
-    {
-      "id": "naver-sulbing-1216",
-      "title": "네이버페이 설빙 현장결제 혜택",
-      "brands": [
-        "설빙"
-      ],
-      "payLabel": "네이버페이",
-      "payType": "naver",
-      "discountText": "네이버페이 현장결제",
-      "condition": "12/16~20 예정 · 포인트·머니 전용",
-      "startDate": "2026-12-16",
-      "endDate": "2026-12-20",
-      "state": "upcoming"
-    },
-    {
-      "id": "naver-paris-1221",
-      "title": "네이버페이 파리바게뜨 현장결제 혜택",
-      "brands": [
-        "파리바게뜨"
-      ],
-      "payLabel": "네이버페이",
-      "payType": "naver",
-      "discountText": "네이버페이 현장결제",
-      "condition": "12/21~25 예정",
-      "startDate": "2026-12-21",
-      "endDate": "2026-12-25",
-      "state": "upcoming"
-    },
-    {
-      "id": "naver-tlj-1224",
-      "title": "네이버페이 뚜레쥬르 현장결제 혜택",
-      "brands": [
-        "뚜레쥬르"
-      ],
-      "payLabel": "네이버페이",
-      "payType": "naver",
-      "discountText": "네이버페이 현장결제",
-      "condition": "12/24 예정 · 포인트·머니 전용",
-      "startDate": "2026-12-24",
-      "endDate": "2026-12-24",
-      "state": "upcoming"
     }
   ]
 }

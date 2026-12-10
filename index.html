@@ -109,6 +109,11 @@
       user-select: text;
     }
 
+    /* 단기 스팟 혜택 섹션 — 보여줄 혜택이 0건이면 빈 박스 없이 숨김 */
+    #spot-section[hidden] {
+      display: none !important;
+    }
+
     /* 단기 스팟 혜택 · 다가오는 일정 접이식 목록 */
     summary.spot-summary {
       list-style: none;
@@ -897,90 +902,6 @@
         startDate: '2026-12-09',
         endDate: '2026-12-11',
         state: 'active'
-      },
-      {
-        id: 'twosome-tday-35',
-        title: '투썸플레이스 T day 35% 할인',
-        brands: ['투썸플레이스'],
-        payLabel: 'SKT 멤버십',
-        payType: 'etc',
-        discountText: '35% 할인',
-        condition: 'SKT 멤버십 · 10,000원 이상 구매 시',
-        startDate: '2026-12-11',
-        endDate: '2026-12-11',
-        state: 'active'
-      },
-      {
-        id: 'paulbassett-friday-dt',
-        title: '폴바셋 금요일 드라이브스루 쿠폰',
-        brands: ['폴바셋'],
-        payLabel: '폴바셋 앱',
-        payType: 'etc',
-        discountText: '드라이브스루 쿠폰',
-        condition: '앱 쿠폰 다운로드 · 07:00~22:00',
-        startDate: '2026-12-11',
-        endDate: '2026-12-11',
-        state: 'active'
-      },
-      {
-        id: 'megacoffee-shinhan-sol',
-        title: '메가커피 신한 SOL페이 적립',
-        brands: ['메가MGC커피'],
-        payLabel: '신한 SOL페이',
-        payType: 'etc',
-        discountText: '500P 적립',
-        condition: '신한 슈퍼SOL·SOL페이 1,000원 이상 결제(1회)',
-        startDate: '2026-12-01',
-        endDate: '2026-12-31',
-        state: 'active'
-      },
-      {
-        id: 'naver-dunkin-1214',
-        title: '네이버페이 던킨 현장결제 혜택',
-        brands: ['던킨'],
-        payLabel: '네이버페이',
-        payType: 'naver',
-        discountText: '네이버페이 현장결제',
-        condition: '12/14 예정 · 포인트·머니 조건 확인',
-        startDate: '2026-12-14',
-        endDate: '2026-12-14',
-        state: 'upcoming'
-      },
-      {
-        id: 'naver-sulbing-1216',
-        title: '네이버페이 설빙 현장결제 혜택',
-        brands: ['설빙'],
-        payLabel: '네이버페이',
-        payType: 'naver',
-        discountText: '네이버페이 현장결제',
-        condition: '12/16~20 예정 · 포인트·머니 전용',
-        startDate: '2026-12-16',
-        endDate: '2026-12-20',
-        state: 'upcoming'
-      },
-      {
-        id: 'naver-paris-1221',
-        title: '네이버페이 파리바게뜨 현장결제 혜택',
-        brands: ['파리바게뜨'],
-        payLabel: '네이버페이',
-        payType: 'naver',
-        discountText: '네이버페이 현장결제',
-        condition: '12/21~25 예정',
-        startDate: '2026-12-21',
-        endDate: '2026-12-25',
-        state: 'upcoming'
-      },
-      {
-        id: 'naver-tlj-1224',
-        title: '네이버페이 뚜레쥬르 현장결제 혜택',
-        brands: ['뚜레쥬르'],
-        payLabel: '네이버페이',
-        payType: 'naver',
-        discountText: '네이버페이 현장결제',
-        condition: '12/24 예정 · 포인트·머니 전용',
-        startDate: '2026-12-24',
-        endDate: '2026-12-24',
-        state: 'upcoming'
       }
     ];
     let SPOT_EVENTS = SPOT_EVENTS_FALLBACK;
@@ -1132,6 +1053,7 @@
     function renderSpotSection() {
       trackSpotViewOnce();
       const { boxItems, tomorrowOpeners, future, todayEndCount } = spotSummary();
+      // 보여줄 혜택도 없고 다가오는 일정도 0건이면 섹션 자체를 그리지 않는다.
       if (boxItems.length === 0 && tomorrowOpeners.length === 0 && future.length === 0) return '';
 
       const tomorrowStrip = tomorrowOpeners.length === 0 ? '' : `
@@ -1169,7 +1091,7 @@
       `;
 
       return `
-        <section class="space-y-2.5" aria-label="오늘만 단기 스팟 혜택">
+        <section id="spot-section" class="space-y-2.5" aria-label="오늘만 단기 스팟 혜택">
           <div class="flex items-end justify-between gap-2 px-0.5">
             <div class="min-w-0">
               <h2 class="text-[15px] font-extrabold text-gray-900 flex items-center gap-1.5">
@@ -1205,7 +1127,8 @@ async function loadLatestPromotions() {
     if (remoteData && remoteData.payData) {
       PAY_DATA = remoteData.payData;
     }
-    if (remoteData && Array.isArray(remoteData.spotEvents) && remoteData.spotEvents.length) {
+    if (remoteData && Array.isArray(remoteData.spotEvents)) {
+      // 빈 배열([])도 그대로 반영한다. 0건이면 스팟 섹션이 통째로 숨겨진다.
       SPOT_EVENTS = remoteData.spotEvents;
     }
     if (remoteData && remoteData.updatedAt) {
@@ -1297,6 +1220,19 @@ async function loadLatestPromotions() {
      * 3. 화면 렌더링 로직 (1단계: 3대 페이 → 2단계: 6대 브랜드 → 3단계: 상세 설명)
      * =========================================================================
      */
+    /**
+     * 스팟 섹션이 비면 빈 박스가 남지 않도록 완전히 숨긴다.
+     * (렌더 단계에서 섹션을 그리지 않는 것이 1차 방어, 여기는 2차 안전장치)
+     */
+    function syncSpotSection() {
+      const section = document.getElementById('spot-section');
+      if (!section) return;
+      const { boxItems, tomorrowOpeners, future } = spotSummary();
+      const empty = boxItems.length === 0 && tomorrowOpeners.length === 0 && future.length === 0;
+      section.hidden = empty;
+      section.style.display = empty ? 'none' : '';
+    }
+
     function render() {
       const mainEl = document.getElementById('main-content');
       const backBtn = document.getElementById('btn-back');
@@ -1332,6 +1268,7 @@ async function loadLatestPromotions() {
       }
 
       updateChrome();
+      syncSpotSection();
     }
 
 
