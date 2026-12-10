@@ -123,7 +123,7 @@
       <div class="flex items-center gap-1.5">
         <button onclick="openCrawlerModal()" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 flex items-center gap-1 active:scale-95 transition-transform">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>오늘 업데이트</span>
+          <span>갱신 정보</span>
         </button>
         <button onclick="shareApp()" class="p-2 rounded-xl hover:bg-gray-100 active:bg-gray-200 text-gray-600" aria-label="공유하기">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -154,7 +154,7 @@
 
       <div class="space-y-1.5 text-[11px] text-gray-400 leading-relaxed">
         <p class="font-semibold text-gray-500">페이잉 : 가장 맛있게, 가장 저렴하게 (Pay-ing)</p>
-        <p>매일 오전 08:00 기준 네이버페이·토스페이·카카오페이 공식 이벤트 안내를 바탕으로 정리해 드립니다.</p>
+        <p>화면을 열 때마다 행사 기간을 다시 계산해, 기간이 지난 혜택은 자동으로 내려갑니다. 새 행사는 확인 후 반영합니다.</p>
         <p>제공되는 혜택 정보는 제휴사 사정, 예산 조기 소진 및 특수매장(휴게소·백화점 입점 등) 여부에 따라 실제 내용과 다를 수 있으니 결제 전 각 페이 앱 내 최종 혜택을 꼭 확인해 주세요.</p>
       </div>
     </footer>
@@ -215,11 +215,11 @@
         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
         <span>데일리 이벤트 업데이트 현황</span>
       </div>
-      <h3 class="text-base font-bold text-gray-900 mb-3">오늘의 혜택 정보 반영 완료</h3>
+      <h3 class="text-base font-bold text-gray-900 mb-3">혜택 데이터 점검 현황</h3>
       <div class="bg-gray-50 rounded-2xl p-3.5 text-xs text-gray-600 space-y-2 mb-4 border border-gray-100">
         <div class="flex justify-between">
           <span class="text-gray-400">마지막 업데이트</span>
-          <span id="crawl-timestamp" class="font-semibold text-gray-800">오늘 오전 08:00</span>
+          <span id="crawl-timestamp" class="font-semibold text-gray-800">확인 중</span>
         </div>
         <div class="flex justify-between">
           <span class="text-gray-400">대상 결제수단</span>
@@ -227,11 +227,11 @@
         </div>
         <div class="flex justify-between">
           <span class="text-gray-400">대상 브랜드</span>
-          <span class="font-semibold text-gray-800">커피 4종 · 베이커리 2종</span>
+          <span id="crawl-brand-count" class="font-semibold text-gray-800">6개 브랜드</span>
         </div>
       </div>
       <p class="text-[11px] text-gray-400 leading-relaxed mb-4">
-        * 매일 아침 각 페이사의 혜택/이벤트 페이지에서 행사기간과 최소 결제금액, 할인/적립 한도를 확인하여 최신 상태로 반영합니다.
+        * 화면을 열 때마다 행사 기간과 상태를 다시 계산합니다. 기간이 지난 혜택은 '기간 종료'로 내려가고 오늘 추천에서 빠집니다.
       </p>
       <button onclick="closeCrawlerModal()" class="w-full py-3 bg-gray-900 text-white font-bold text-xs rounded-xl">
         확인
@@ -255,373 +255,449 @@
     const TODAY_STR = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
 
     let PAY_DATA = {
-      naver: {
-        id: 'naver',
-        name: '네이버페이',
-        shortName: 'N pay',
-        badgeText: '포인트 즉시적립 강점',
-        headline: '점심시간 현장결제 포인트 뽑기 + 즉시적립',
-        themeColor: '#03C75A',
-        bgLight: '#E6F9EE',
-        textColor: '#029E47',
-        appDeepLinkText: '네이버페이 현장결제 켜기',
-        summaryCount: 6,
-        brands: [
+      "naver": {
+        "id": "naver",
+        "name": "네이버페이",
+        "shortName": "N pay",
+        "badgeText": "멤버십 할인·적립",
+        "headline": "카페는 12월 행사 없음 · 베이커리 멤버십 5%+5%만 유효",
+        "themeColor": "#03C75A",
+        "bgLight": "#E6F9EE",
+        "textColor": "#029E47",
+        "appDeepLinkText": "네이버페이 현장결제 켜기",
+        "summaryCount": 6,
+        "brands": [
           {
-            id: 'mega',
-            name: '메가MGC커피',
-            category: '저가커피',
-            emoji: '🟡',
-            highlight: '2,000원 이상 결제 시 500원 즉시적립',
-            discountTag: '최대 25% 체감',
-            isBestToday: true,
-            period: '2026.12.01 ~ 2026.12.31 (매일 11:00~14:00)',
-            condition: '네이버페이 앱 현장결제(QR/바코드) 2,000원 이상 결제 시',
-            limit: '기간 내 1인 2회 / 일 1회 한정',
-            howToUse: [
-              '메가커피 매장 카운터 또는 키오스크에서 메뉴 선택',
-              '결제수단에서 [네이버페이] 또는 [QR/바코드 결제] 선택',
-              '네이버페이 앱 현장결제 바코드 스캔 시 500원 즉시 적립'
+            "id": "mega",
+            "name": "메가MGC커피",
+            "category": "저가커피",
+            "emoji": "🟡",
+            "highlight": "2026년 12월 기준 네이버페이 카페 행사 없음",
+            "discountTag": "행사 없음",
+            "isBestToday": false,
+            "period": "2026.12 기준 진행 행사 없음",
+            "startDate": null,
+            "endDate": null,
+            "state": "none",
+            "condition": "확인된 네이버페이 카페 현장결제 행사 없음",
+            "limit": "해당 없음",
+            "howToUse": [
+              "네이버페이 앱 하단 [혜택] 탭 열기",
+              "메가MGC커피 매장의 현장결제 혜택이 있는지 확인",
+              "표시된 혜택이 없으면 다른 결제수단과 비교"
             ],
-            notice: '머그컵/텀블러 할인과 중복 가능하며, 일부 특수매장(휴게소, 백화점 입점 매장)은 제외될 수 있습니다.'
+            "notice": "2026.11.01 종료된 '카페 500P'(2,000원 이상 500P) 캠페인은 아직 재개되지 않았습니다. 재개되면 기간과 함께 자동 반영됩니다.",
+            "estSaving": 0
           },
           {
-            id: 'paik',
-            name: '빽다방',
-            category: '저가커피',
-            emoji: '🔵',
-            highlight: '3,000원 이상 결제 시 500원 포인트 적립',
-            discountTag: '500원 적립',
-            isBestToday: false,
-            period: '2026.12.01 ~ 2026.12.15',
-            condition: '네이버페이 머니/포인트로 3,000원 이상 현장결제 시',
-            limit: '일 1회 / 기간 내 최대 3회',
-            howToUse: [
-              '빽다방 키오스크에서 3,000원 이상 주문 (아메리카노 2잔 등)',
-              '네이버페이 현장결제 QR 스캔 후 결제 완료',
-              '결제 직후 네이버페이 포인트 500원 자동 적립'
+            "id": "paik",
+            "name": "빽다방",
+            "category": "저가커피",
+            "emoji": "🔵",
+            "highlight": "2026년 12월 기준 네이버페이 카페 행사 없음",
+            "discountTag": "행사 없음",
+            "isBestToday": false,
+            "period": "2026.12 기준 진행 행사 없음",
+            "startDate": null,
+            "endDate": null,
+            "state": "none",
+            "condition": "확인된 네이버페이 카페 현장결제 행사 없음",
+            "limit": "해당 없음",
+            "howToUse": [
+              "네이버페이 앱 하단 [혜택] 탭 열기",
+              "빽다방 매장의 현장결제 혜택이 있는지 확인",
+              "표시된 혜택이 없으면 다른 결제수단과 비교"
             ],
-            notice: '신용카드 연동 결제 시 적립이 제외되며, 네이버페이 머니/포인트 결제 시에만 혜택이 적용됩니다.'
+            "notice": "'카페 500P' 캠페인은 2026.11.01 종료되었고, 12월 빽다방 네이버페이 행사는 확인되지 않았습니다.",
+            "estSaving": 0
           },
           {
-            id: 'oozy',
-            name: '우지커피',
-            category: '저가커피',
-            emoji: '🟤',
-            highlight: '전 메뉴 결제 시 랜덤 포인트 뽑기 + 300원 추가적립',
-            discountTag: '뽑기+300원',
-            isBestToday: false,
-            period: '2026.12.05 ~ 2026.12.20',
-            condition: '우지커피 전국 매장에서 네이버페이 현장결제 시',
-            limit: '일 1회 참여 가능',
-            howToUse: [
-              '우지커피 매장 주문 시 네이버페이 바코드 제시',
-              '결제 완료 후 알림톡으로 도착한 포인트 뽑기 클릭',
-              '기본 뽑기 포인트 외 300원 보너스 포인트 즉시 지급'
+            "id": "oozy",
+            "name": "우지커피",
+            "category": "저가커피",
+            "emoji": "🟤",
+            "highlight": "2026년 12월 기준 네이버페이 카페 행사 없음",
+            "discountTag": "행사 없음",
+            "isBestToday": false,
+            "period": "2026.12 기준 진행 행사 없음",
+            "startDate": null,
+            "endDate": null,
+            "state": "none",
+            "condition": "확인된 네이버페이 카페 현장결제 행사 없음",
+            "limit": "해당 없음",
+            "howToUse": [
+              "네이버페이 앱 하단 [혜택] 탭 열기",
+              "우지커피 매장의 현장결제 혜택이 있는지 확인",
+              "표시된 혜택이 없으면 다른 결제수단과 비교"
             ],
-            notice: '딥카페라떼 등 시그니처 메뉴 결제 시에도 동일하게 적용됩니다.'
+            "notice": "12/2 우지데이는 우지커피 자체 앱 행사였습니다. 네이버페이 행사는 확인되지 않았습니다.",
+            "estSaving": 0
           },
           {
-            id: 'tenpercent',
-            name: '텐퍼센트커피',
-            category: '저가커피',
-            emoji: '⚫',
-            highlight: '4,000원 이상 결제 시 700원 즉시 할인',
-            discountTag: '700원 할인',
-            isBestToday: true,
-            period: '2026.12.01 ~ 2026.12.31',
-            condition: '네이버페이 현장결제 4,000원 이상 결제 시 자동 차감',
-            limit: '주 1회 / 월 최대 4회',
-            howToUse: [
-              '텐퍼센트커피 키오스크에서 4,000원 이상 메뉴 담기',
-              '네이버페이 현장결제 바코드 스캔',
-              '청구/결제 단계에서 700원 즉시 할인 적용 확인'
+            "id": "tenpercent",
+            "name": "텐퍼센트커피",
+            "category": "저가커피",
+            "emoji": "⚫",
+            "highlight": "2026년 12월 기준 네이버페이 카페 행사 없음",
+            "discountTag": "행사 없음",
+            "isBestToday": false,
+            "period": "2026.12 기준 진행 행사 없음",
+            "startDate": null,
+            "endDate": null,
+            "state": "none",
+            "condition": "확인된 네이버페이 카페 현장결제 행사 없음",
+            "limit": "해당 없음",
+            "howToUse": [
+              "네이버페이 앱 하단 [혜택] 탭 열기",
+              "텐퍼센트커피 매장의 현장결제 혜택이 있는지 확인",
+              "표시된 혜택이 없으면 다른 결제수단과 비교"
             ],
-            notice: '텐라떼 2잔 구매 시 가장 높은 할인율을 체감할 수 있습니다.'
+            "notice": "12/10 텐데이는 텐퍼센트커피 자체 앱 행사(다크아메리카노 1,000원 할인)였습니다. 네이버페이 행사는 확인되지 않았습니다.",
+            "estSaving": 0
           },
           {
-            id: 'paris',
-            name: '파리바게뜨',
-            category: '베이커리',
-            emoji: '🥖',
-            highlight: '10,000원 이상 결제 시 2,000원 즉시적립',
-            discountTag: '2,000원 적립',
-            isBestToday: true,
-            period: '2026.12.07 ~ 2026.12.13 (이번 주 한정)',
-            condition: '네이버페이 현장결제 10,000원 이상 결제 시',
-            limit: '기간 내 1인 1회',
-            howToUse: [
-              '해피포인트 바코드 먼저 스캔하여 멤버십 적립',
-              '네이버페이 현장결제로 10,000원 이상 결제',
-              '네이버페이 포인트 2,000원 즉시 적립'
+            "id": "paris",
+            "name": "파리바게뜨",
+            "category": "베이커리",
+            "emoji": "🥖",
+            "highlight": "네이버 멤버십 5% 할인 + 5% 적립 (1일 1회, 각 5천원 한도)",
+            "discountTag": "5% 할인 + 5% 적립",
+            "isBestToday": true,
+            "period": "상시 운영 (2026.11.11 ~ 2027.12.31) · 케이크 1만원 할인 2026.12.21 ~ 12.25",
+            "startDate": "2026-11-11",
+            "endDate": "2027-12-31",
+            "state": "active",
+            "condition": "파리바게뜨 매장에서 네이버페이 현장결제 + 네이버 멤버십 가입",
+            "limit": "1일 1회, 할인·적립 각 최대 5,000원",
+            "howToUse": [
+              "해피포인트 바코드를 먼저 스캔해 멤버십 적립",
+              "네이버페이 현장결제(QR/바코드)로 결제",
+              "5% 할인과 5% 포인트 적립이 함께 적용되는지 확인"
             ],
-            notice: '통신사 멤버십 할인과 중복 적용 시 최종 결제금액 1만원 이상이어야 합니다.'
+            "notice": "12/21~25에는 케이크 1만원 할인 행사가 함께 진행됩니다. 12/7~13 '2,000원 적립' 행사는 근거가 없어 삭제했습니다.",
+            "estSaving": 1000
           },
           {
-            id: 'tlj',
-            name: '뚜레쥬르',
-            category: '베이커리',
-            emoji: '🥐',
-            highlight: '8,000원 이상 결제 시 1,500원 포인트 적립',
-            discountTag: '1,500원 적립',
-            isBestToday: false,
-            period: '2026.12.01 ~ 2026.12.31',
-            condition: '네이버페이 현장결제 8,000원 이상 결제 시',
-            limit: '월 2회 (일 1회)',
-            howToUse: [
-              '뚜레쥬르 매장에서 빵/샌드위치 8,000원 이상 선택',
-              '네이버페이 앱 바코드로 현장결제 진행',
-              '결제 완료 즉시 1,500원 포인트 적립'
+            "id": "tlj",
+            "name": "뚜레쥬르",
+            "category": "베이커리",
+            "emoji": "🥐",
+            "highlight": "12/24 하루, 3만원 이상 결제 시 15,000원 적립 (최대 50%)",
+            "discountTag": "12/24 하루",
+            "isBestToday": false,
+            "period": "2026.12.24 하루",
+            "startDate": "2026-12-24",
+            "endDate": "2026-12-24",
+            "state": "upcoming",
+            "condition": "네이버페이 현장결제로 3만원 이상 결제 (12/24 하루 한정)",
+            "limit": "최대 50% 한도",
+            "howToUse": [
+              "12/24에 뚜레쥬르 매장에서 3만원 이상 상품 선택",
+              "네이버페이 앱 현장결제 바코드 제시",
+              "결제 후 15,000원 한도 내 적립 확인"
             ],
-            notice: '일부 역사 및 병원 내 입점 매장은 행사에서 제외됩니다.'
+            "notice": "8,000원 이상 1,500원 상시 적립은 근거가 없어 삭제했습니다. 확인된 행사는 12/24 하루짜리뿐입니다.",
+            "estSaving": 15000
           }
         ]
       },
-      toss: {
-        id: 'toss',
-        name: '토스페이',
-        shortName: 'toss pay',
-        badgeText: '첫결제·브랜드 캐시백',
-        headline: '브랜드 캐시백 버튼 누르면 결제 즉시 계좌 입금',
-        themeColor: '#0064FF',
-        bgLight: '#E8F3FF',
-        textColor: '#0050CC',
-        appDeepLinkText: '토스 앱 혜택 탭 열기',
-        summaryCount: 6,
-        brands: [
+      "toss": {
+        "id": "toss",
+        "name": "토스페이",
+        "shortName": "toss pay",
+        "badgeText": "브랜드 캐시백(앱 확인)",
+        "headline": "12월 공식 자동할인 목록에 커피·베이커리 브랜드 없음",
+        "themeColor": "#0064FF",
+        "bgLight": "#E8F3FF",
+        "textColor": "#0050CC",
+        "appDeepLinkText": "토스 앱 혜택 탭 열기",
+        "summaryCount": 6,
+        "brands": [
           {
-            id: 'mega',
-            name: '메가MGC커피',
-            category: '저가커피',
-            emoji: '🟡',
-            highlight: '토스페이 결제 시 10% 즉시 캐시백 (최대 1,000원)',
-            discountTag: '10% 캐시백',
-            isBestToday: false,
-            period: '2026.12.01 ~ 2026.12.31',
-            condition: '토스 앱 [혜택 > 브랜드 캐시백]에서 메가커피 선택 후 결제',
-            limit: '일 1회 / 최대 1,000원 한도',
-            howToUse: [
-              '토스 앱 하단 [혜택] 탭에서 메가MGC커피 캐시백 활성화',
-              '메가커피 키오스크에서 바코드/QR 결제 선택',
-              '토스페이 바코드 스캔 시 결제 금액의 10% 토스포인트 적립'
+            "id": "mega",
+            "name": "메가MGC커피",
+            "category": "저가커피",
+            "emoji": "🟡",
+            "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
+            "discountTag": "앱 확인 필요",
+            "isBestToday": false,
+            "period": "2026.12 기준 자동할인 없음",
+            "startDate": null,
+            "endDate": null,
+            "state": "none",
+            "condition": "토스페이 12월 공식 자동할인 목록에 커피·베이커리 없음 (앱 내 브랜드 캐시백 월 3개 선택 가능)",
+            "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
+            "howToUse": [
+              "토스 앱 하단 [혜택] 탭 열기",
+              "브랜드 캐시백에서 메가MGC커피 선택 가능 여부 확인",
+              "캐시백이 걸린 경우에만 결제 시 자동 적용"
             ],
-            notice: '결제 전 토스 앱에서 브랜드 캐시백 버튼을 먼저 눌러야 혜택이 적용됩니다.'
+            "notice": "메가MGC커피의 12월 토스페이 자동할인·캐시백 근거는 확인되지 않았습니다.",
+            "estSaving": 0
           },
           {
-            id: 'paik',
-            name: '빽다방',
-            category: '저가커피',
-            emoji: '🔵',
-            highlight: '2,500원 이상 결제 시 600원 즉시 캐시백',
-            discountTag: '오늘 최고혜택',
-            isBestToday: true,
-            period: '2026.12.08 ~ 2026.12.14 (단 7일간)',
-            condition: '토스페이 계좌/머니 현장결제 2,500원 이상 시',
-            limit: '기간 내 1인 2회',
-            howToUse: [
-              '빽다방 매장에서 앗!메리카노(2,000원) 외 2,500원 이상 주문',
-              '토스 앱 현장결제 바코드 스캔',
-              '결제 완료 직후 토스포인트 600원 즉시 지급'
+            "id": "paik",
+            "name": "빽다방",
+            "category": "저가커피",
+            "emoji": "🔵",
+            "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
+            "discountTag": "앱 확인 필요",
+            "isBestToday": false,
+            "period": "2026.12 기준 자동할인 없음",
+            "startDate": null,
+            "endDate": null,
+            "state": "none",
+            "condition": "토스페이 12월 공식 자동할인 목록에 커피·베이커리 없음 (앱 내 브랜드 캐시백 월 3개 선택 가능)",
+            "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
+            "howToUse": [
+              "토스 앱 하단 [혜택] 탭 열기",
+              "브랜드 캐시백에서 빽다방 선택 가능 여부 확인",
+              "캐시백이 걸린 경우에만 결제 시 자동 적용"
             ],
-            notice: '빽다방 3대 페이 중 오늘 기준 가장 조건이 좋은 프로모션입니다.'
+            "notice": "11/6 토스 '빽다방 0원 쿠폰'은 11/7 더본코리아 요청으로 중단·종료되었습니다. 12월 현장결제 캐시백 근거는 없습니다.",
+            "estSaving": 0
           },
           {
-            id: 'oozy',
-            name: '우지커피',
-            category: '저가커피',
-            emoji: '🟤',
-            highlight: '3,000원 이상 결제 시 700원 즉시 할인',
-            discountTag: '오늘 최고혜택',
-            isBestToday: true,
-            period: '2026.12.01 ~ 2026.12.31',
-            condition: '토스페이 현장결제 3,000원 이상 결제 시',
-            limit: '주 1회 / 월 최대 3회',
-            howToUse: [
-              '우지커피 매장에서 3,000원 이상 음료 주문',
-              '토스페이 현장결제 실행 시 700원 자동 차감 결제',
-              '실제 출금액에서 700원 할인된 금액만 결제됨'
+            "id": "oozy",
+            "name": "우지커피",
+            "category": "저가커피",
+            "emoji": "🟤",
+            "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
+            "discountTag": "앱 확인 필요",
+            "isBestToday": false,
+            "period": "2026.12 기준 자동할인 없음",
+            "startDate": null,
+            "endDate": null,
+            "state": "none",
+            "condition": "토스페이 12월 공식 자동할인 목록에 커피·베이커리 없음 (앱 내 브랜드 캐시백 월 3개 선택 가능)",
+            "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
+            "howToUse": [
+              "토스 앱 하단 [혜택] 탭 열기",
+              "브랜드 캐시백에서 우지커피 선택 가능 여부 확인",
+              "캐시백이 걸린 경우에만 결제 시 자동 적용"
             ],
-            notice: '우지커피 오더 앱 결제 시에는 적용되지 않으며 매장 현장결제만 해당됩니다.'
+            "notice": "우지커피 12월 토스페이 행사 근거는 확인되지 않았습니다.",
+            "estSaving": 0
           },
           {
-            id: 'tenpercent',
-            name: '텐퍼센트커피',
-            category: '저가커피',
-            emoji: '⚫',
-            highlight: '결제 금액의 8% 캐시백 (최대 800원)',
-            discountTag: '8% 캐시백',
-            isBestToday: false,
-            period: '2026.12.01 ~ 2026.12.31',
-            condition: '토스 브랜드 캐시백 설정 후 현장결제 시',
-            limit: '일 1회 / 최대 800원',
-            howToUse: [
-              '토스 앱에서 텐퍼센트커피 캐시백 선택',
-              '매장 키오스크에서 바코드 스캔 결제',
-              '결제 즉시 토스포인트로 8% 적립'
+            "id": "tenpercent",
+            "name": "텐퍼센트커피",
+            "category": "저가커피",
+            "emoji": "⚫",
+            "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
+            "discountTag": "앱 확인 필요",
+            "isBestToday": false,
+            "period": "2026.12 기준 자동할인 없음",
+            "startDate": null,
+            "endDate": null,
+            "state": "none",
+            "condition": "토스페이 12월 공식 자동할인 목록에 커피·베이커리 없음 (앱 내 브랜드 캐시백 월 3개 선택 가능)",
+            "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
+            "howToUse": [
+              "토스 앱 하단 [혜택] 탭 열기",
+              "브랜드 캐시백에서 텐퍼센트커피 선택 가능 여부 확인",
+              "캐시백이 걸린 경우에만 결제 시 자동 적용"
             ],
-            notice: '다른 카드사 청구할인과 중복 적용되지 않습니다.'
+            "notice": "텐퍼센트커피 12월 토스페이 행사 근거는 확인되지 않았습니다.",
+            "estSaving": 0
           },
           {
-            id: 'paris',
-            name: '파리바게뜨',
-            category: '베이커리',
-            emoji: '🥖',
-            highlight: '12,000원 이상 결제 시 2,500원 즉시 할인',
-            discountTag: '2,500원 할인',
-            isBestToday: false,
-            period: '2026.12.01 ~ 2026.12.25',
-            condition: '토스페이 계좌 연결 결제 12,000원 이상 시',
-            limit: '기간 내 1회',
-            howToUse: [
-              '파리바게뜨에서 12,000원 이상 제품 선택',
-              '토스페이 바코드 제시 후 계좌 잔액으로 결제',
-              '2,500원 즉시 차감 후 9,500원만 출금'
+            "id": "paris",
+            "name": "파리바게뜨",
+            "category": "베이커리",
+            "emoji": "🥖",
+            "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
+            "discountTag": "앱 확인 필요",
+            "isBestToday": false,
+            "period": "2026.12 기준 자동할인 없음",
+            "startDate": null,
+            "endDate": null,
+            "state": "none",
+            "condition": "토스페이 12월 공식 자동할인 목록에 커피·베이커리 없음 (앱 내 브랜드 캐시백 월 3개 선택 가능)",
+            "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
+            "howToUse": [
+              "토스 앱 하단 [혜택] 탭 열기",
+              "브랜드 캐시백에서 파리바게뜨 선택 가능 여부 확인",
+              "캐시백이 걸린 경우에만 결제 시 자동 적용"
             ],
-            notice: '점심 샌드위치+음료 세트 구매 시 유용한 혜택입니다.'
+            "notice": "파리바게뜨 12월 토스페이 행사 근거는 확인되지 않았습니다.",
+            "estSaving": 0
           },
           {
-            id: 'tlj',
-            name: '뚜레쥬르',
-            category: '베이커리',
-            emoji: '🥐',
-            highlight: '10,000원 이상 결제 시 2,000원 즉시 캐시백',
-            discountTag: '오늘 최고혜택',
-            isBestToday: true,
-            period: '2026.12.01 ~ 2026.12.31',
-            condition: '토스페이 현장결제 10,000원 이상 결제 시',
-            limit: '월 2회',
-            howToUse: [
-              '뚜레쥬르 매장에서 10,000원 이상 결제 진행',
-              '토스페이 현장결제 바코드 스캔',
-              '결제 완료와 동시에 토스포인트 2,000원 적립'
+            "id": "tlj",
+            "name": "뚜레쥬르",
+            "category": "베이커리",
+            "emoji": "🥐",
+            "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
+            "discountTag": "앱 확인 필요",
+            "isBestToday": false,
+            "period": "2026.12 기준 자동할인 없음",
+            "startDate": null,
+            "endDate": null,
+            "state": "none",
+            "condition": "토스페이 12월 공식 자동할인 목록에 커피·베이커리 없음 (앱 내 브랜드 캐시백 월 3개 선택 가능)",
+            "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
+            "howToUse": [
+              "토스 앱 하단 [혜택] 탭 열기",
+              "브랜드 캐시백에서 뚜레쥬르 선택 가능 여부 확인",
+              "캐시백이 걸린 경우에만 결제 시 자동 적용"
             ],
-            notice: 'SKT/KT/LG U+ 멤버십 할인 후 실결제액이 1만원 이상이어야 합니다.'
+            "notice": "12월 뚜레쥬르 결제혜택은 현대카드 M포인트·삼성 모니모페이·네이버페이(12/24) 등이며, 토스페이 현장결제 캐시백 근거는 없습니다.",
+            "estSaving": 0
           }
         ]
       },
-      kakao: {
-        id: 'kakao',
-        name: '카카오페이',
-        shortName: 'kakao pay',
-        badgeText: '굿딜 상시할인 + 쿠폰',
-        headline: '카카오페이 굿딜 바코드로 매일 3~5% 상시 즉시할인',
-        themeColor: '#FEE500',
-        bgLight: '#FFFBE0',
-        textColor: '#191919',
-        appDeepLinkText: '카카오페이 굿딜 바코드 열기',
-        summaryCount: 6,
-        brands: [
+      "kakao": {
+        "id": "kakao",
+        "name": "카카오페이",
+        "shortName": "kakao pay",
+        "badgeText": "굿딜 상시할인",
+        "headline": "카카오페이 굿딜 바코드로 매일 4~5% 상시 즉시할인",
+        "themeColor": "#FEE500",
+        "bgLight": "#FFFBE0",
+        "textColor": "#191919",
+        "appDeepLinkText": "카카오페이 굿딜 바코드 열기",
+        "summaryCount": 6,
+        "brands": [
           {
-            id: 'mega',
-            name: '메가MGC커피',
-            category: '저가커피',
-            emoji: '🟡',
-            highlight: '굿딜 결제 시 상시 3.5% 즉시 할인 + 선착순 500원 쿠폰',
-            discountTag: '상시 3.5%↓',
-            isBestToday: false,
-            period: '상시 운영 (쿠폰은 매주 월요일 10시 선착순)',
-            condition: '카카오페이 [굿딜] 전용 바코드로 결제 시',
-            limit: '굿딜 할인은 한도 없이 무제한 적용',
-            howToUse: [
-              '카카오톡 더보기 > 페이 > [굿딜] 메뉴 클릭',
-              '브랜드 목록에서 메가MGC커피 선택 후 전용 바코드 생성',
-              '키오스크 바코드 리더기에 스캔하면 3.5% 즉시 할인 결제'
+            "id": "mega",
+            "name": "메가MGC커피",
+            "category": "저가커피",
+            "emoji": "🟡",
+            "highlight": "굿딜 결제 시 상시 5% 즉시 할인",
+            "discountTag": "상시 5%↓",
+            "isBestToday": false,
+            "period": "상시 운영",
+            "startDate": null,
+            "endDate": null,
+            "state": "active",
+            "condition": "카카오페이 [굿딜] 전용 바코드로 결제 시",
+            "limit": "횟수/한도 없이 무제한",
+            "howToUse": [
+              "카카오톡 더보기 > 페이 > [굿딜] 메뉴 열기",
+              "브랜드 목록에서 메가MGC커피 선택 후 전용 바코드 생성",
+              "키오스크 바코드 리더기에 스캔하면 5% 즉시 할인 결제"
             ],
-            notice: '일반 카카오페이 결제 바코드가 아닌 [굿딜] 바코드로 결제해야 할인이 적용됩니다.'
+            "notice": "매주 월요일 10시 500원 쿠폰은 근거가 확인되지 않아 삭제했습니다. 비정기 선착순 쿠폰은 카카오페이 앱 공지에서 확인하세요.",
+            "estSaving": 200
           },
           {
-            id: 'paik',
-            name: '빽다방',
-            category: '저가커피',
-            emoji: '🔵',
-            highlight: '굿딜 상시 4% 즉시 할인 (금액 제한 없음)',
-            discountTag: '상시 4%↓',
-            isBestToday: false,
-            period: '상시 운영',
-            condition: '카카오페이 굿딜 바코드 결제 시 최소금액 조건 없음',
-            limit: '횟수/한도 무제한',
-            howToUse: [
-              '카카오페이 앱 또는 카카오톡 페이 탭에서 [굿딜] 선택',
-              '빽다방 선택 후 생성된 바코드로 결제',
-              '아메리카노 1잔(2,000원)만 사도 4% 즉시 할인'
+            "id": "paik",
+            "name": "빽다방",
+            "category": "저가커피",
+            "emoji": "🔵",
+            "highlight": "굿딜 상시 4% 즉시 할인 (금액 제한 없음)",
+            "discountTag": "상시 4%↓",
+            "isBestToday": false,
+            "period": "상시 운영",
+            "startDate": null,
+            "endDate": null,
+            "state": "active",
+            "condition": "카카오페이 굿딜 바코드 결제 시 최소금액 조건 없음",
+            "limit": "횟수/한도 무제한",
+            "howToUse": [
+              "카카오페이 앱 또는 카카오톡 페이 탭에서 [굿딜] 선택",
+              "빽다방 선택 후 생성된 바코드로 결제",
+              "아메리카노 1잔(2,000원)만 사도 4% 즉시 할인"
             ],
-            notice: '최소 결제금액 조건이 없어 커피 1잔만 구매할 때 가장 편리합니다.'
+            "notice": "최소 결제금액 조건이 없어 커피 1잔만 구매할 때 가장 편리합니다.",
+            "estSaving": 120
           },
           {
-            id: 'oozy',
-            name: '우지커피',
-            category: '저가커피',
-            emoji: '🟤',
-            highlight: '굿딜 상시 5% 즉시 할인',
-            discountTag: '상시 5%↓',
-            isBestToday: false,
-            period: '상시 운영',
-            condition: '카카오페이 굿딜 바코드 결제 시',
-            limit: '횟수/한도 무제한',
-            howToUse: [
-              '카카오페이 [굿딜]에서 우지커피 브랜드 선택',
-              '매장 카운터 또는 키오스크에서 바코드 스캔',
-              '결제 금액의 5%가 즉시 할인되어 출금'
+            "id": "oozy",
+            "name": "우지커피",
+            "category": "저가커피",
+            "emoji": "🟤",
+            "highlight": "굿딜 상시 5% 즉시 할인",
+            "discountTag": "상시 5%↓",
+            "isBestToday": false,
+            "period": "상시 운영",
+            "startDate": null,
+            "endDate": null,
+            "state": "active",
+            "condition": "카카오페이 굿딜 바코드 결제 시",
+            "limit": "횟수/한도 무제한",
+            "howToUse": [
+              "카카오페이 [굿딜]에서 우지커피 브랜드 선택",
+              "매장 카운터 또는 키오스크에서 바코드 스캔",
+              "결제 금액의 5%가 즉시 할인되어 출금"
             ],
-            notice: '스탬프 적립과 중복 적용 가능합니다.'
+            "notice": "우지커피 자체 스탬프 적립과의 중복 여부는 확인되지 않았습니다. 매장에 문의하세요.",
+            "estSaving": 200
           },
           {
-            id: 'tenpercent',
-            name: '텐퍼센트커피',
-            category: '저가커피',
-            emoji: '⚫',
-            highlight: '굿딜 상시 4.5% 즉시 할인',
-            discountTag: '상시 4.5%↓',
-            isBestToday: false,
-            period: '상시 운영',
-            condition: '카카오페이 굿딜 바코드 결제 시',
-            limit: '횟수/한도 무제한',
-            howToUse: [
-              '카카오페이 [굿딜]에서 텐퍼센트커피 선택',
-              '전용 바코드로 결제 시 4.5% 즉시 할인',
-              '잔액 부족 시 연결 계좌에서 자동 충전 결제'
+            "id": "tenpercent",
+            "name": "텐퍼센트커피",
+            "category": "저가커피",
+            "emoji": "⚫",
+            "highlight": "굿딜 상시 5% 즉시 할인 (키오스크 불가 · 직원 결제 시 적용)",
+            "discountTag": "상시 5%↓",
+            "isBestToday": false,
+            "period": "상시 운영",
+            "startDate": null,
+            "endDate": null,
+            "state": "active",
+            "condition": "카카오페이 굿딜 바코드를 매장 직원에게 제시해 결제 (키오스크 결제 불가)",
+            "limit": "횟수/한도 무제한",
+            "howToUse": [
+              "카카오페이 [굿딜]에서 텐퍼센트커피 선택",
+              "키오스크가 아닌 카운터에서 직원에게 바코드 제시",
+              "5% 즉시 할인된 금액으로 결제"
             ],
-            notice: '일부 백화점 및 쇼핑몰 입점 매장은 굿딜 바코드 스캔이 불가할 수 있습니다.'
+            "notice": "텐퍼센트커피는 키오스크 결제 시 굿딜 할인이 적용되지 않습니다. 일부 백화점·쇼핑몰 입점 매장도 제외될 수 있습니다.",
+            "estSaving": 200
           },
           {
-            id: 'paris',
-            name: '파리바게뜨',
-            category: '베이커리',
-            emoji: '🥖',
-            highlight: '굿딜 상시 5% 할인 + 해피포인트 자동적립',
-            discountTag: '상시 5%↓',
-            isBestToday: false,
-            period: '상시 운영',
-            condition: '카카오페이 굿딜 바코드 결제 시',
-            limit: '일 최대 5,000원 할인 한도',
-            howToUse: [
-              '카카오페이 [굿딜]에서 파리바게뜨 선택',
-              '바코드 스캔 한 번으로 할인과 적립 동시 처리',
-              '결제 금액의 5% 즉시 할인 적용'
+            "id": "paris",
+            "name": "파리바게뜨",
+            "category": "베이커리",
+            "emoji": "🥖",
+            "highlight": "굿딜 상시 4.5% 즉시 할인",
+            "discountTag": "상시 4.5%↓",
+            "isBestToday": false,
+            "period": "상시 운영",
+            "startDate": null,
+            "endDate": null,
+            "state": "active",
+            "condition": "카카오페이 굿딜 바코드 결제 시",
+            "limit": "횟수/한도 없이 적용",
+            "howToUse": [
+              "카카오페이 [굿딜]에서 파리바게뜨 선택",
+              "매장에서 생성된 바코드로 결제",
+              "결제 금액의 4.5% 즉시 할인 적용"
             ],
-            notice: '금액대 상관없이 5% 상시 할인이 들어가 소액 빵 구매 시 유리합니다.'
+            "notice": "12/1~7 20% 할인은 12/7 종료되었습니다. 해피포인트 자동적립은 확인되지 않아 삭제했습니다.",
+            "estSaving": 450
           },
           {
-            id: 'tlj',
-            name: '뚜레쥬르',
-            category: '베이커리',
-            emoji: '🥐',
-            highlight: '굿딜 상시 5% 즉시 할인',
-            discountTag: '상시 5%↓',
-            isBestToday: false,
-            period: '상시 운영',
-            condition: '카카오페이 굿딜 바코드 결제 시',
-            limit: '일 최대 5,000원 할인 한도',
-            howToUse: [
-              '카카오페이 [굿딜]에서 뚜레쥬르 선택',
-              '매장 포스기에서 바코드 스캔 후 결제',
-              '5% 할인된 금액으로 즉시 결제 완료'
+            "id": "tlj",
+            "name": "뚜레쥬르",
+            "category": "베이커리",
+            "emoji": "🥐",
+            "highlight": "굿딜 상시 4% 즉시 할인",
+            "discountTag": "상시 4%↓",
+            "isBestToday": false,
+            "period": "상시 운영",
+            "startDate": null,
+            "endDate": null,
+            "state": "active",
+            "condition": "카카오페이 굿딜 바코드 결제 시",
+            "limit": "횟수/한도 무제한",
+            "howToUse": [
+              "카카오페이 [굿딜]에서 뚜레쥬르 선택",
+              "매장 포스기에서 바코드 스캔 후 결제",
+              "4% 할인된 금액으로 즉시 결제 완료"
             ],
-            notice: '기프티콘 차액 결제 시에는 굿딜 할인이 적용되지 않습니다.'
+            "notice": "일 최대 5,000원 할인 한도는 확인되지 않아 삭제했습니다. 기프티콘 차액 결제 시에는 굿딜 할인이 적용되지 않습니다.",
+            "estSaving": 400
           }
         ]
       }
-    };
+    }
+
+    // promotions.json 을 읽기 전·실패 시 표시할 기준 시각 (내장 데이터와 함께 관리)
+    const LAST_UPDATED_FALLBACK = "2026.12.10 오후 5:15 업데이트";
+    let LAST_UPDATED = LAST_UPDATED_FALLBACK;
 /**
  * 외부 promotions.json 에서 매일 갱신된 최신 프로모션 데이터를 불러옵니다.
  */
@@ -636,8 +712,7 @@ async function loadLatestPromotions() {
       PAY_DATA = remoteData.payData;
     }
     if (remoteData && remoteData.updatedAt) {
-      const tsEl = document.getElementById('crawl-timestamp');
-      if (tsEl) tsEl.textContent = remoteData.updatedAt;
+      LAST_UPDATED = remoteData.updatedAt;
     }
     render();
   } catch (err) {
@@ -673,7 +748,12 @@ async function loadLatestPromotions() {
       // 브라우저 히스토리 연동 (모바일 뒤로가기 제스처 지원)
       const hash = view === 'home' ? '#home' : view === 'payList' ? `#${payId}` : `#${payId}/${brandId}`;
       if (window.location.hash !== hash) {
-        history.pushState({ ...state }, '', hash);
+        // 일부 인앱 브라우저·샌드박스 환경에서는 pushState가 막히므로 화면 전환은 계속 진행한다.
+        try {
+          history.pushState({ ...state }, '', hash);
+        } catch (err) {
+          // 히스토리만 건너뛰고 렌더링은 그대로 수행
+        }
       }
 
       render();
@@ -713,11 +793,23 @@ async function loadLatestPromotions() {
       const backBtn = document.getElementById('btn-back');
       const headerTitle = document.getElementById('header-title');
 
+      // 데이터에서 사라진 페이·브랜드 해시로 들어온 경우 홈으로 되돌린다.
+      if (state.view !== 'home') {
+        const selectedPay = PAY_DATA[state.selectedPay];
+        const brandGone = state.view === 'brandDetail'
+          && !brandListOf(selectedPay).find(b => b.id === state.selectedBrand);
+        if (!selectedPay || brandGone) {
+          state.view = 'home';
+          state.selectedPay = null;
+          state.selectedBrand = null;
+        }
+      }
+
       if (state.view === 'home') {
         backBtn.classList.add('hidden');
         headerTitle.textContent = '페이잉 : 가장 맛있게, 가장 저렴하게';
         mainEl.innerHTML = renderHomeView();
-      } else if (state.view === 'payList') {
+      } else if (state.view === 'payList' && PAY_DATA[state.selectedPay]) {
         backBtn.classList.remove('hidden');
         const pay = PAY_DATA[state.selectedPay];
         headerTitle.textContent = `${pay.name} 혜택 목록`;
@@ -725,17 +817,147 @@ async function loadLatestPromotions() {
       } else if (state.view === 'brandDetail') {
         backBtn.classList.remove('hidden');
         const pay = PAY_DATA[state.selectedPay];
-        const brand = pay.brands.find(b => b.id === state.selectedBrand);
+        const brand = brandListOf(pay).find(b => b.id === state.selectedBrand);
         headerTitle.textContent = `${brand.name} 상세혜택`;
         mainEl.innerHTML = renderBrandDetailView(pay, brand);
+      }
+
+      updateChrome();
+    }
+
+
+    /* =========================================================================
+       기간·상태 계산 (KST 기준)
+       - promotions.json 의 startDate / endDate 로 오늘 적용 가능 여부를 매번 다시 계산한다.
+       - 워크플로가 하루 한 번 상태를 갱신하지만, 화면은 열리는 순간의 날짜로 판단해
+         기간이 지난 혜택이 '오늘 추천'으로 남지 않게 한다.
+       ========================================================================= */
+    const KST_MS = 9 * 60 * 60 * 1000;
+    const PAY_ORDER = ['naver', 'toss', 'kakao'];
+    const STATE_LABEL = {
+      active: '오늘 적용 가능',
+      upcoming: '기간 전',
+      ended: '기간 종료',
+      none: '행사 없음'
+    };
+
+    function todayKstMs() {
+      const now = new Date(Date.now() + KST_MS);
+      return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    }
+
+    function parseDateMs(value) {
+      if (!value) return null;
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));
+      if (!m) return null;
+      return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    }
+
+    function brandState(brand) {
+      if (!brand) return 'none';
+      if (brand.state === 'none') return 'none';
+      const start = parseDateMs(brand.startDate);
+      const end = parseDateMs(brand.endDate);
+      const today = todayKstMs();
+      if (end !== null && today > end) return 'ended';
+      if (start !== null && today < start) return 'upcoming';
+      return 'active';
+    }
+
+    function brandBadgeClass(brand) {
+      const state = brandState(brand);
+      if (state === 'ended') return 'bg-gray-100 text-gray-400';
+      if (state === 'upcoming') return 'bg-amber-50 text-amber-700';
+      if (state === 'none') return 'bg-gray-100 text-gray-500';
+      return brand.isBestToday ? 'bg-rose-50 text-rose-600' : 'bg-gray-100 text-gray-600';
+    }
+
+    function brandBadgeText(brand) {
+      const state = brandState(brand);
+      if (state === 'ended') return '기간 종료';
+      if (state === 'upcoming') return '예정 · ' + brand.discountTag;
+      return brand.discountTag;
+    }
+
+    function brandDisplayName(name) {
+      return String(name || '').replace('MGC', '');
+    }
+
+    function payBadgeStyle(pay) {
+      return pay && pay.id === 'kakao'
+        ? 'background-color: #FEE500; color: #191919;'
+        : `background-color: ${pay ? pay.themeColor : '#111827'}; color: #FFFFFF;`;
+    }
+
+    function brandListOf(pay) {
+      return (pay && Array.isArray(pay.brands)) ? pay.brands : [];
+    }
+
+    /** 브랜드별로 오늘(또는 곧 시작하는) 가장 유리한 결제수단 한 곳을 계산한다. */
+    function buildBrandSummary() {
+      const payList = PAY_ORDER.map(k => PAY_DATA[k]).filter(Boolean);
+      const ids = [];
+      payList.forEach(pay => brandListOf(pay).forEach(b => {
+        if (ids.indexOf(b.id) === -1) ids.push(b.id);
+      }));
+
+      return ids.map(id => {
+        let best = null;
+        let name = id;
+        payList.forEach(pay => {
+          const brand = brandListOf(pay).find(b => b.id === id);
+          if (!brand) return;
+          name = brandDisplayName(brand.name);
+          const state = brandState(brand);
+          if (state !== 'active' && state !== 'upcoming') return;
+          const score = (state === 'active' ? 1000000 : 0) + (Number(brand.estSaving) || 0);
+          if (!best || score > best.score) best = { pay, brand, state, score };
+        });
+        return { id, name, best };
+      });
+    }
+
+    /** "2026.12.10 오전 17:03 업데이트" 처럼 오전/오후가 잘못 적힌 문구를 화면에서는 바로잡는다. */
+    function formatUpdatedLabel(raw) {
+      const text = String(raw || '');
+      const m = /(\d{4})\.(\d{1,2})\.(\d{1,2})[^\d]*(\d{1,2}):(\d{2})/.exec(text);
+      if (!m) return text;
+      const hour = Number(m[4]);
+      if (hour > 23) return text;
+
+      const written = /오전|오후/.exec(text);
+      let ampm;
+      if (written && written[0] === '오후') {
+        ampm = '오후';                       // "오후 17:03" 처럼 24시간 표기여도 오후는 유지
+      } else if (written && written[0] === '오전' && hour >= 12) {
+        ampm = '오후';                       // 17:03을 '오전'으로 찍은 잘못된 표기 교정
+      } else if (written) {
+        ampm = '오전';
+      } else {
+        ampm = hour < 12 ? '오전' : '오후';
+      }
+
+      const hour12 = hour % 12 || 12;
+      return `${m[1]}.${m[2].padStart(2, '0')}.${m[3].padStart(2, '0')} ${ampm} ${hour12}:${m[5]} 업데이트`;
+    }
+
+    function updateChrome() {
+      const tsEl = document.getElementById('crawl-timestamp');
+      if (tsEl) tsEl.textContent = formatUpdatedLabel(LAST_UPDATED);
+      const countEl = document.getElementById('crawl-brand-count');
+      if (countEl) {
+        const rows = buildBrandSummary();
+        const active = rows.filter(r => r.best && r.best.state === 'active').length;
+        countEl.textContent = `${rows.length}개 브랜드 · 오늘 적용 ${active}곳`;
       }
     }
 
     /**
-     * [View 1] 메인 화면: 3대 페이 그룹화 카드 + 오늘의 점심 픽 요약
+     * [View 1] 메인 화면: 3대 페이 그룹화 카드 + 브랜드별 1등 결제수단 요약
      */
     function renderHomeView() {
-      const payList = [PAY_DATA.naver, PAY_DATA.toss, PAY_DATA.kakao];
+      const payList = PAY_ORDER.map(k => PAY_DATA[k]).filter(Boolean);
+      const brandRows = buildBrandSummary();
 
       return `
         <div class="animate-view space-y-6">
@@ -749,29 +971,29 @@ async function loadLatestPromotions() {
               <span class="text-blue-600">무슨 페이</span>로 결제할까요?
             </h1>
             <p class="text-[13px] text-gray-500 mt-1.5">
-              결제할 페이 앱을 선택하면 6대 브랜드별 오늘의 혜택을 바로 보여드려요.
+              결제할 페이 앱을 선택하면 ${brandRows.length}개 브랜드별 오늘의 혜택을 바로 보여드려요.
             </p>
           </section>
 
           <!-- 3대 페이 선택 카드 그룹 (핵심 네비게이션) -->
           <section class="space-y-3" aria-label="3대 페이 플랫폼 선택">
             ${payList.map(pay => {
-              const isKakao = pay.id === 'kakao';
-              const badgeStyle = isKakao
-                ? 'background-color: #FEE500; color: #191919;'
-                : `background-color: ${pay.themeColor}; color: #FFFFFF;`;
-
-              // 해당 페이의 오늘 최고 혜택 브랜드 2개 추출
-              const topBrands = pay.brands.slice(0, 3).map(b => b.name.replace('MGC', '')).join(' · ');
+              const activeBrands = brandListOf(pay).filter(b => brandState(b) === 'active');
+              const total = brandListOf(pay).length;
+              const names = activeBrands.slice(0, 3).map(b => brandDisplayName(b.name));
+              const remain = activeBrands.length - names.length;
+              const brandLine = activeBrands.length === 0
+                ? '오늘 확인된 행사 없음 · 앱에서 직접 확인'
+                : `${names.join(' · ')}${remain > 0 ? ` 외 ${remain}곳` : ''}`;
 
               return `
                 <button
                   onclick="navigateTo('payList', '${pay.id}')"
                   class="w-full text-left bg-white border border-gray-200/90 hover:border-gray-300 active:scale-[0.985] rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-all flex items-center justify-between group"
                 >
-                  <div class="space-y-2 pr-3">
+                  <div class="space-y-2 pr-3 min-w-0">
                     <div class="flex items-center gap-2">
-                      <span style="${badgeStyle}" class="text-[12px] font-extrabold px-2.5 py-1 rounded-lg tracking-tight">
+                      <span style="${payBadgeStyle(pay)}" class="text-[12px] font-extrabold px-2.5 py-1 rounded-lg tracking-tight">
                         ${pay.shortName}
                       </span>
                       <span class="text-[11px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md">
@@ -783,15 +1005,15 @@ async function loadLatestPromotions() {
                       <h2 class="text-[18px] font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
                         ${pay.name} 이벤트 보기
                       </h2>
-                      <p class="text-[13px] text-gray-600 mt-0.5 line-clamp-1">
+                      <p class="text-[13px] text-gray-600 mt-0.5 line-clamp-2">
                         ${pay.headline}
                       </p>
                     </div>
 
-                    <div class="pt-1 flex items-center gap-1.5 text-[11px] text-gray-400 font-medium">
-                      <span class="text-gray-700 font-semibold">대상 6곳</span>
-                      <span>|</span>
-                      <span>${topBrands} 외 3곳</span>
+                    <div class="pt-1 flex items-start gap-1.5 text-[11px] text-gray-400 font-medium">
+                      <span class="text-gray-700 font-semibold shrink-0">오늘 적용 ${activeBrands.length}곳</span>
+                      <span class="shrink-0">|</span>
+                      <span class="truncate">전체 ${total}곳 · ${brandLine}</span>
                     </div>
                   </div>
 
@@ -809,51 +1031,59 @@ async function loadLatestPromotions() {
           <section class="bg-gray-50 border border-gray-200/70 rounded-2xl p-4">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-[14px] font-bold text-gray-900 flex items-center gap-1.5">
-                <span>⚡</span> 오늘 브랜드별 1등 결제수단 요약
+                <span>⚡</span> 브랜드별 1등 결제수단
               </h3>
               <span class="text-[11px] text-gray-400">클릭 시 이동</span>
             </div>
 
             <div class="divide-y divide-gray-200/60 text-[13px]">
-              ${[
-                { brand: '메가커피', bestPay: 'naver', payLabel: '네이버페이', deal: '500원 적립 (2천원↑)', brandId: 'mega' },
-                { brand: '빽다방', bestPay: 'toss', payLabel: '토스페이', deal: '600원 캐시백 (2.5천원↑)', brandId: 'paik' },
-                { brand: '우지커피', bestPay: 'toss', payLabel: '토스페이', deal: '700원 할인 (3천원↑)', brandId: 'oozy' },
-                { brand: '텐퍼센트', bestPay: 'naver', payLabel: '네이버페이', deal: '700원 할인 (4천원↑)', brandId: 'tenpercent' },
-                { brand: '파리바게뜨', bestPay: 'naver', payLabel: '네이버페이', deal: '2,000원 적립 (1만원↑)', brandId: 'paris' },
-                { brand: '뚜레쥬르', bestPay: 'toss', payLabel: '토스페이', deal: '2,000원 캐시백 (1만원↑)', brandId: 'tlj' }
-              ].map(row => {
-                const badgeColor = row.bestPay === 'naver'
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-blue-100 text-blue-800';
+              ${brandRows.map(row => {
+                if (!row.best) {
+                  return `
+                    <div class="w-full py-2.5 flex items-center justify-between px-1.5">
+                      <span class="font-bold text-gray-800 w-20 truncate">${row.name}</span>
+                      <span class="text-[11px] font-semibold text-gray-400 flex-1 text-right pr-1">오늘 확인된 혜택 없음</span>
+                    </div>
+                  `;
+                }
+                const detail = row.best.state === 'upcoming'
+                  ? `예정 · ${row.best.brand.discountTag}`
+                  : row.best.brand.discountTag;
                 return `
                   <button
-                    onclick="navigateTo('brandDetail', '${row.bestPay}', '${row.brandId}')"
+                    onclick="navigateTo('brandDetail', '${row.best.pay.id}', '${row.best.brand.id}')"
                     class="w-full py-2.5 flex items-center justify-between text-left hover:bg-white/80 px-1.5 rounded-lg transition-colors"
                   >
-                    <span class="font-bold text-gray-800 w-20">${row.brand}</span>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${badgeColor}">${row.payLabel}</span>
-                    <span class="text-xs font-semibold text-gray-600 flex-1 text-right pr-1">${row.deal}</span>
+                    <span class="font-bold text-gray-800 w-20 truncate">${row.name}</span>
+                    <span style="${payBadgeStyle(row.best.pay)}" class="text-[11px] font-bold px-2 py-0.5 rounded-md shrink-0">${row.best.pay.name}</span>
+                    <span class="text-xs font-semibold text-gray-600 flex-1 text-right pr-1 truncate">${detail}</span>
                     <span class="text-gray-400 text-xs">›</span>
                   </button>
                 `;
               }).join('')}
             </div>
+
+            <p class="text-[11px] text-gray-400 mt-3 leading-relaxed">
+              * promotions.json 데이터에서 매번 다시 계산합니다. 기간이 지난 혜택은 '기간 종료'로 내려가고 1등에서 제외됩니다.
+            </p>
           </section>
         </div>
       `;
     }
 
     /**
-     * [View 2] 페이 선택 후 → 4대 저가 커피 & 2대 베이커리 브랜드 리스트 화면
+     * [View 2] 페이 선택 후 → 저가 커피 & 베이커리 브랜드 리스트 화면
      */
     function renderPayListView(pay) {
-      const coffeeBrands = pay.brands.filter(b => b.category === '저가커피');
-      const bakeryBrands = pay.brands.filter(b => b.category === '베이커리');
+      const brands = brandListOf(pay);
+      const coffeeBrands = brands.filter(b => b.category === '저가커피');
+      const bakeryBrands = brands.filter(b => b.category === '베이커리');
+      const otherBrands = brands.filter(b => b.category !== '저가커피' && b.category !== '베이커리');
+      const activeCount = brands.filter(b => brandState(b) === 'active').length;
 
-      const headerBadgeStyle = pay.id === 'kakao'
-        ? 'background-color: #FEE500; color: #191919;'
-        : `background-color: ${pay.themeColor}; color: #FFFFFF;`;
+      const stateRank = { active: 0, upcoming: 1, none: 2, ended: 3 };
+      const sortByState = list => list.slice().sort((a, b) => stateRank[brandState(a)] - stateRank[brandState(b)]);
+      const namesOf = list => list.map(b => brandDisplayName(b.name)).join(' · ');
 
       const renderBrandCard = (brand) => `
         <button
@@ -867,8 +1097,8 @@ async function loadLatestPromotions() {
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <h3 class="text-[16px] font-bold text-gray-900">${brand.name}</h3>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${brand.isBestToday ? 'bg-rose-50 text-rose-600' : 'bg-gray-100 text-gray-600'}">
-                  ${brand.discountTag}
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${brandBadgeClass(brand)}">
+                  ${brandBadgeText(brand)}
                 </span>
               </div>
               <p class="text-[13px] font-semibold text-gray-800 mt-1 leading-snug">
@@ -888,42 +1118,36 @@ async function loadLatestPromotions() {
         </button>
       `;
 
+      const renderSection = (title, list) => list.length === 0 ? '' : `
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between px-1 gap-2">
+              <h2 class="text-[14px] font-bold text-gray-800 shrink-0">${title} (${list.length})</h2>
+              <span class="text-[11px] text-gray-400 truncate">${namesOf(list)}</span>
+            </div>
+            <div class="space-y-2.5">
+              ${sortByState(list).map(renderBrandCard).join('')}
+            </div>
+          </section>
+      `;
+
       return `
         <div class="animate-view space-y-6">
           <!-- 선택한 페이 요약 헤더 카드 -->
           <section style="background-color: ${pay.bgLight};" class="rounded-2xl p-4 border border-black/5">
             <div class="flex items-center gap-2 mb-1.5">
-              <span style="${headerBadgeStyle}" class="text-xs font-extrabold px-2.5 py-0.5 rounded-md">
+              <span style="${payBadgeStyle(pay)}" class="text-xs font-extrabold px-2.5 py-0.5 rounded-md">
                 ${pay.name}
               </span>
-              <span class="text-xs font-semibold text-gray-600">오늘 적용 가능 6개 브랜드</span>
+              <span class="text-xs font-semibold text-gray-600">오늘 적용 가능 ${activeCount}개 · 전체 ${brands.length}개 브랜드</span>
             </div>
             <p class="text-[14px] font-bold text-gray-900 leading-snug">
               ${pay.headline}
             </p>
           </section>
 
-          <!-- 카테고리 1: 4대 저가 커피 브랜드 -->
-          <section class="space-y-2.5">
-            <div class="flex items-center justify-between px-1">
-              <h2 class="text-[14px] font-bold text-gray-800">☕ 4대 저가 커피 브랜드</h2>
-              <span class="text-[11px] text-gray-400">메가 · 빽다방 · 우지 · 텐퍼센트</span>
-            </div>
-            <div class="space-y-2.5">
-              ${coffeeBrands.map(renderBrandCard).join('')}
-            </div>
-          </section>
-
-          <!-- 카테고리 2: 2대 베이커리 브랜드 -->
-          <section class="space-y-2.5">
-            <div class="flex items-center justify-between px-1">
-              <h2 class="text-[14px] font-bold text-gray-800">🥐 2대 베이커리 브랜드</h2>
-              <span class="text-[11px] text-gray-400">파리바게뜨 · 뚜레쥬르</span>
-            </div>
-            <div class="space-y-2.5">
-              ${bakeryBrands.map(renderBrandCard).join('')}
-            </div>
-          </section>
+          ${renderSection('☕ 저가커피 브랜드', coffeeBrands)}
+          ${renderSection('🥐 베이커리 브랜드', bakeryBrands)}
+          ${renderSection('🛍 기타 브랜드', otherBrands)}
         </div>
       `;
     }
@@ -932,25 +1156,32 @@ async function loadLatestPromotions() {
      * [View 3] 브랜드 클릭 시 → 상세 이벤트 설명 페이지
      */
     function renderBrandDetailView(pay, brand) {
-      const badgeStyle = pay.id === 'kakao'
-        ? 'background-color: #FEE500; color: #191919;'
-        : `background-color: ${pay.themeColor}; color: #FFFFFF;`;
+      const badgeStyle = payBadgeStyle(pay);
+      const state = brandState(brand);
+      const stateChip = {
+        active: 'text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg',
+        upcoming: 'text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg',
+        ended: 'text-xs font-bold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-lg',
+        none: 'text-xs font-bold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-lg'
+      }[state];
+      const isRecommended = state === 'active' && brand.isBestToday;
 
-      // 동일 브랜드에 대한 다른 2개 페이 혜택 비교 버튼 제공
+      // 동일 브랜드에 대한 다른 페이 혜택 비교 버튼 제공
       const otherPays = Object.values(PAY_DATA).filter(p => p.id !== pay.id);
 
       return `
         <div class="animate-view space-y-5">
           <!-- 상단 브랜드 & 페이 타이틀 카드 -->
           <section class="bg-white border border-gray-200 rounded-3xl p-5 shadow-xs">
-            <div class="flex items-center gap-2 mb-3">
+            <div class="flex items-center gap-2 mb-3 flex-wrap">
               <span style="${badgeStyle}" class="text-xs font-extrabold px-2.5 py-1 rounded-lg">
                 ${pay.name}
               </span>
               <span class="text-xs font-semibold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-lg">
                 ${brand.category}
               </span>
-              ${brand.isBestToday ? `<span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">오늘 추천</span>` : ''}
+              <span class="${stateChip}">${STATE_LABEL[state]}</span>
+              ${isRecommended ? `<span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">오늘 추천</span>` : ''}
             </div>
 
             <div class="flex items-center gap-3 mb-2">
@@ -959,7 +1190,7 @@ async function loadLatestPromotions() {
             </div>
 
             <div style="background-color: ${pay.bgLight};" class="rounded-2xl p-4 mt-3">
-              <p class="text-[11px] font-bold text-gray-500 mb-1">오늘의 핵심 혜택</p>
+              <p class="text-[11px] font-bold text-gray-500 mb-1">${state === 'none' ? '현재 확인된 혜택' : '오늘의 핵심 혜택'}</p>
               <p class="text-[17px] font-extrabold text-gray-900 leading-snug">
                 ${brand.highlight}
               </p>
@@ -990,9 +1221,9 @@ async function loadLatestPromotions() {
 
           <!-- 매장 결제 방법 스텝 가이드 -->
           <section class="bg-white border border-gray-200 rounded-3xl p-5 space-y-3.5">
-            <h2 class="text-[15px] font-bold text-gray-900">💳 매장에서 혜택받는 순서</h2>
+            <h2 class="text-[15px] font-bold text-gray-900">💳 매장에서 확인하는 순서</h2>
             <ol class="space-y-2.5">
-              ${brand.howToUse.map((step, idx) => `
+              ${(brand.howToUse || []).map((step, idx) => `
                 <li class="flex items-start gap-3 text-[13px] text-gray-700 leading-relaxed">
                   <span class="w-5 h-5 rounded-full bg-gray-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                     ${idx + 1}
@@ -1014,7 +1245,12 @@ async function loadLatestPromotions() {
             </p>
             <div class="grid grid-cols-2 gap-2">
               ${otherPays.map(other => {
-                const otherBrand = other.brands.find(b => b.id === brand.id);
+                const otherBrand = brandListOf(other).find(b => b.id === brand.id);
+                if (!otherBrand) return '';
+                const otherStateLabel = STATE_LABEL[brandState(otherBrand)];
+                const stateLine = otherStateLabel === otherBrand.discountTag
+                  ? ''
+                  : `<p class="text-[10px] text-gray-400 mt-0.5">${otherStateLabel}</p>`;
                 return `
                   <button
                     onclick="navigateTo('brandDetail', '${other.id}', '${brand.id}')"
@@ -1022,6 +1258,7 @@ async function loadLatestPromotions() {
                   >
                     <span class="text-[11px] font-bold text-gray-500">${other.name}</span>
                     <p class="text-[13px] font-extrabold text-gray-900 mt-0.5 truncate">${otherBrand.discountTag}</p>
+                    ${stateLine}
                     <p class="text-[11px] text-blue-600 font-semibold mt-1">자세히 보기 ›</p>
                   </button>
                 `;
@@ -1047,7 +1284,6 @@ async function loadLatestPromotions() {
         </div>
       `;
     }
-
     /**
      * =========================================================================
      * 4. 모달 및 공유/클립보드 유틸리티 (alert 미사용)
@@ -1075,8 +1311,9 @@ async function loadLatestPromotions() {
       modal.classList.remove('flex');
     }
 
-    // ★ 본인의 실제 이메일 주소로 변경하세요 (접수된 광고 문의가 이 이메일로 즉시 전송됩니다)
-    const PARTNER_EMAIL = "leejs5190601@gmail.com";
+    // 광고 문의는 FormSubmit 해시 엔드포인트로 전송합니다.
+    // (개인 이메일 주소를 페이지 소스에 노출하지 않기 위한 값 — 변경 시 FormSubmit에서 새 토큰 발급)
+    const PARTNER_ENDPOINT = "https://formsubmit.co/ajax/fb8518aa9a8deda704d38624323a277d";
 
     async function submitAdForm(e) {
       e.preventDefault();
@@ -1094,7 +1331,7 @@ async function loadLatestPromotions() {
 
       try {
         // 별도 백엔드 없이 개인 이메일로 즉시 발송 (FormSubmit AJAX 연동)
-        const response = await fetch(`https://formsubmit.co/ajax/${PARTNER_EMAIL}`, {
+        const response = await fetch(PARTNER_ENDPOINT, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -1117,12 +1354,9 @@ async function loadLatestPromotions() {
           throw new Error('전송 실패');
         }
       } catch (err) {
-        // 네트워크 제한 시 기본 메일 앱으로 백업 전송 유도
-        const subject = encodeURIComponent(`[페이잉 광고문의] ${company}`);
-        const body = encodeURIComponent(`회사/브랜드명: ${company}\n연락처: ${contact}\n문의유형: ${inquiryType}\n\n문의내용:\n${message}`);
-        window.location.href = `mailto:${PARTNER_EMAIL}?subject=${subject}&body=${body}`;
-        closeAdModal();
-        showToast('📧 메일 앱으로 연결됩니다.');
+        // 전송 실패 시 입력 내용을 잃지 않도록 복사할 수 있게 안내한다.
+        copyTextFallback(`[페이잉 광고문의] ${company}\n연락처: ${contact}\n문의유형: ${inquiryType}\n\n${message}`);
+        showToast('전송이 지연되고 있어요. 내용을 복사했으니 잠시 후 다시 시도해 주세요.');
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = '광고 문의 접수하기';
