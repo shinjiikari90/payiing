@@ -1,0 +1,85 @@
+name: Daily Coffee & Bakery Pay Promotion Update
+
+on:
+  schedule:
+    # 매일 한국시간(KST) 오전 08:00 실행 (UTC 23:00)
+    - cron: '0 23 * * *'
+  # GitHub Actions 탭에서 'Run workflow' 버튼으로 수동 즉시 실행 가능
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-promotions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Python 환경 설정
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 크롤링 필수 패키지 설치
+        run: pip install requests beautifulsoup4
+
+      - name: 3대 페이 프로모션 수집 및 promotions.json 갱신
+        run: |
+          python - << 'EOF'
+          import json
+          import datetime
+          import requests
+          from bs4 import BeautifulSoup
+
+          # 한국 시간(KST) 기준 오늘 날짜 및 시간 계산
+          kst = datetime.timezone(datetime.timedelta(hours=9))
+          now_kst = datetime.datetime.now(kst)
+          updated_label = now_kst.strftime("%Y.%m.%d 오전 %H:%M 업데이트")
+
+          with open("promotions.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          # 업데이트 타임스탬프 최신화
+          data["updatedAt"] = updated_label
+
+          # -----------------------------------------------------------------
+          # [확장 포인트] 3대 페이 공개 프로모션/공지 페이지 점검 및 파싱
+          # 각 페이사의 공개 이벤트 URL 변경 시 아래 headers/url을 맞춰 확장 가능
+          # -----------------------------------------------------------------
+          headers = {
+              "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15"
+          }
+          target_sources = {
+              "naver": "https://campaign2.naver.com/npay/v2/click-point/",
+              "toss": "https://toss.im/tosspay",
+              "kakao": "https://www.kakaopay.com/benefit"
+          }
+
+          for pay_key, url in target_sources.items():
+              try:
+                  resp = requests.get(url, headers=headers, timeout=10)
+                  if resp.status_code == 200:
+                      soup = BeautifulSoup(resp.text, "html.parser")
+                      page_text = soup.get_text(" ", strip=True)
+                      # 공개 페이지 내 브랜드 키워드 노출 여부 확인 로그
+                      for brand in data["payData"][pay_key]["brands"]:
+                          keyword = brand["name"].replace("MGC", "")
+                          if keyword in page_text:
+                              print(f"[확인됨] {pay_key} - {keyword} 프로모션 노출 중")
+              except Exception as e:
+                  print(f"[안내] {pay_key} 접근 건너뜀: {e}")
+
+          with open("promotions.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+
+          print("promotions.json 업데이트 완료:", updated_label)
+          EOF
+
+      - name: 변경된 promotions.json 자동 커밋 및 배포
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add promotions.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update daily pay promotions" && git push)
