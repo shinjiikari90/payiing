@@ -6,8 +6,9 @@
   2. startDate / endDate 가 없으면 period 문구에서 날짜를 파싱해 보완한다.
   3. 오늘(KST)이 종료일보다 지난 항목, 아직 시작 전인 항목의 state 를 다시 계산하고
      '오늘 추천'(isBestToday) 배지를 자동으로 내린다.
-  4. summaryCount 를 실제 브랜드 수로 맞춘다.
-  5. 프로모션 변동이 없더라도 updatedAt 을 현재 KST 시각으로 갱신해 저장한다.
+  4. 단기 스팟 혜택(spotEvents)의 날짜를 검증하고 state(active/upcoming/expired)를 다시 계산한다.
+  5. summaryCount 를 실제 브랜드 수로 맞춘다.
+  6. 프로모션 변동이 없더라도 updatedAt 을 현재 KST 시각으로 갱신해 저장한다.
      (방문자에게 '오늘 아침 새로 정리했다'는 사실이 보이도록 매일 시각을 새로 찍는다)
 
 종료 코드 1 = 검증 실패. 워크플로가 실패로 표시되고 원인이 로그에 남는다.
@@ -22,6 +23,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, "promotions.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
 REQUIRED_BRAND_KEYS = ("id", "name", "highlight", "discountTag", "period")
+REQUIRED_SPOT_KEYS = (
+    "id", "title", "brands", "payLabel", "payType",
+    "discountText", "condition", "startDate", "endDate", "state",
+)
+SPOT_PAY_TYPES = ("kakao", "naver", "toss", "etc")
 DATE_RE = re.compile(r"(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})")
 
 
@@ -64,6 +70,66 @@ def dates_from_period(period):
     if not found:
         return None, None
     return min(found), max(found)
+
+
+def spot_state(start, end, today):
+    """단기 스팟 혜택의 상태: 종료 지남 → expired, 시작 전 → upcoming, 그 외 → active."""
+    if end < today:
+        return "expired"
+    if start > today:
+        return "upcoming"
+    return "active"
+
+
+def validate_spot_events(data, today, changes):
+    """spotEvents 를 검증하고 state 를 오늘 기준으로 다시 계산한다."""
+    events = data.get("spotEvents")
+    if not isinstance(events, list) or not events:
+        fail("promotions.json 구조 오류: spotEvents 배열이 없습니다.")
+
+    seen_ids = set()
+    for idx, ev in enumerate(events):
+        if not isinstance(ev, dict):
+            fail(f"spotEvents[{idx}]: 객체가 아닙니다.")
+        missing = [k for k in REQUIRED_SPOT_KEYS if k not in ev]
+        if missing:
+            fail(f"spotEvents[{idx}]: 필수 필드 누락 {missing}")
+
+        ev_id = ev.get("id")
+        if not isinstance(ev_id, str) or not ev_id.strip():
+            fail(f"spotEvents[{idx}]: id 가 비어 있습니다.")
+        if ev_id in seen_ids:
+            fail(f"spotEvents: id 중복 '{ev_id}'")
+        seen_ids.add(ev_id)
+
+        label = f"spot/{ev_id}"
+        for key in ("title", "payLabel", "discountText", "condition"):
+            if not isinstance(ev.get(key), str) or not ev.get(key).strip():
+                fail(f"{label}: '{key}' 값이 비어 있습니다.")
+
+        brands = ev.get("brands")
+        if not isinstance(brands, list) or not brands:
+            fail(f"{label}: brands 배열이 비어 있습니다.")
+        if any(not isinstance(b, str) or not b.strip() for b in brands):
+            fail(f"{label}: brands 항목은 비어 있지 않은 문자열이어야 합니다.")
+
+        if ev.get("payType") not in SPOT_PAY_TYPES:
+            fail(f"{label}: payType '{ev.get('payType')}' 은(는) {SPOT_PAY_TYPES} 중 하나여야 합니다.")
+
+        start = parse_iso(ev.get("startDate"))
+        end = parse_iso(ev.get("endDate"))
+        if start is None or end is None:
+            fail(f"{label}: startDate/endDate 가 YYYY-MM-DD 형식이 아닙니다.")
+        if start > end:
+            fail(f"{label}: startDate({start}) 가 endDate({end}) 보다 늦습니다.")
+
+        new_state = spot_state(start, end, today)
+        if ev.get("state") != new_state:
+            old_state = ev.get("state")
+            ev["state"] = new_state
+            changes.append(f"{label}: state {old_state} -> {new_state}")
+
+    return events
 
 
 def main():
@@ -135,6 +201,8 @@ def main():
                 brand["isBestToday"] = False
                 changes.append(f"{label}: 오늘 추천 배지 해제({new_state})")
 
+    spot_events = validate_spot_events(data, today, changes)
+
     # 변동이 없어도 매일 아침 '오늘 날짜·시각'으로 갱신한다.
     data["updatedAt"] = updated_label(now)
 
@@ -147,7 +215,7 @@ def main():
 
     if new_text == original_text:
         # 같은 분에 다시 돌아 갱신 시각까지 같아진 경우에만 저장을 건너뛴다.
-        print(f"변경 없음 (기준일 {today}, 항목 {sum(len(p['brands']) for p in pay_data.values())}건)")
+        print(f"변경 없음 (기준일 {today}, 브랜드 {sum(len(p['brands']) for p in pay_data.values())}건 · 스팟 {len(spot_events)}건)")
         return
 
     try:
@@ -162,6 +230,8 @@ def main():
             print(f"  - {line}")
     else:
         print("  - 프로모션 변동 없음 · 갱신 시각만 새로 기록")
+    active_spots = [e for e in spot_events if e.get("state") == "active"]
+    print(f"  - 스팟 혜택 {len(spot_events)}건 (오늘 적용 {len(active_spots)}건)")
 
 
 if __name__ == "__main__":

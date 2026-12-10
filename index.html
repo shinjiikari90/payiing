@@ -108,6 +108,23 @@
       -ms-user-select: text;
       user-select: text;
     }
+
+    /* 단기 스팟 혜택 · 다가오는 일정 접이식 목록 */
+    summary.spot-summary {
+      list-style: none;
+    }
+    summary.spot-summary::-webkit-details-marker {
+      display: none;
+    }
+    .spot-toggle-close {
+      display: none;
+    }
+    details[open] .spot-toggle-open {
+      display: none;
+    }
+    details[open] .spot-toggle-close {
+      display: inline;
+    }
   </style>
 </head>
 <body oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
@@ -264,6 +281,10 @@
         <div class="flex justify-between">
           <span class="text-gray-400">챙겨본 브랜드</span>
           <span id="crawl-brand-count" class="font-semibold text-gray-800">6개 브랜드</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-400">오늘 챙길 스팟 혜택</span>
+          <span id="crawl-spot-count" class="font-semibold text-rose-600">확인 중</span>
         </div>
       </div>
       <p class="text-[11px] text-gray-400 leading-relaxed mb-4">
@@ -855,6 +876,322 @@
     // promotions.json 을 읽기 전·실패 시 표시할 기준 시각 (내장 데이터와 함께 관리)
     const LAST_UPDATED_FALLBACK = "2026.12.10 오후 5:15 업데이트";
     let LAST_UPDATED = LAST_UPDATED_FALLBACK;
+
+    /**
+     * =========================================================================
+     * 1-B. 오늘만 · 단기 스팟 혜택 (spotEvents)
+     *  - promotions.json 의 spotEvents 를 읽어, 접속한 날짜(KST) 기준으로
+     *    '오늘 마감' · '마감 D-1' · '내일 오픈' 배지를 실시간으로 계산한다.
+     *  - 날짜가 지난 혜택은 숨기고, 내일 이후 시작하는 혜택은 접이식 일정으로만 보여준다.
+     * =========================================================================
+     */
+    const SPOT_EVENTS_FALLBACK = [
+      {
+        id: 'kakao-100won-coffee',
+        title: '카카오페이 선착순 커피 100원 쿠폰',
+        brands: ['메가MGC커피', '더벤티', '컴포즈커피'],
+        payLabel: '카카오페이',
+        payType: 'kakao',
+        discountText: '최대 1,800원 할인',
+        condition: '08:00 오픈 · 굿딜 바코드 결제 · 기간 내 1회',
+        startDate: '2026-12-09',
+        endDate: '2026-12-11',
+        state: 'active'
+      },
+      {
+        id: 'twosome-tday-35',
+        title: '투썸플레이스 T day 35% 할인',
+        brands: ['투썸플레이스'],
+        payLabel: 'SKT 멤버십',
+        payType: 'etc',
+        discountText: '35% 할인',
+        condition: 'SKT 멤버십 · 10,000원 이상 구매 시',
+        startDate: '2026-12-11',
+        endDate: '2026-12-11',
+        state: 'active'
+      },
+      {
+        id: 'paulbassett-friday-dt',
+        title: '폴바셋 금요일 드라이브스루 쿠폰',
+        brands: ['폴바셋'],
+        payLabel: '폴바셋 앱',
+        payType: 'etc',
+        discountText: '드라이브스루 쿠폰',
+        condition: '앱 쿠폰 다운로드 · 07:00~22:00',
+        startDate: '2026-12-11',
+        endDate: '2026-12-11',
+        state: 'active'
+      },
+      {
+        id: 'megacoffee-shinhan-sol',
+        title: '메가커피 신한 SOL페이 적립',
+        brands: ['메가MGC커피'],
+        payLabel: '신한 SOL페이',
+        payType: 'etc',
+        discountText: '500P 적립',
+        condition: '신한 슈퍼SOL·SOL페이 1,000원 이상 결제(1회)',
+        startDate: '2026-12-01',
+        endDate: '2026-12-31',
+        state: 'active'
+      },
+      {
+        id: 'naver-dunkin-1214',
+        title: '네이버페이 던킨 현장결제 혜택',
+        brands: ['던킨'],
+        payLabel: '네이버페이',
+        payType: 'naver',
+        discountText: '네이버페이 현장결제',
+        condition: '12/14 예정 · 포인트·머니 조건 확인',
+        startDate: '2026-12-14',
+        endDate: '2026-12-14',
+        state: 'upcoming'
+      },
+      {
+        id: 'naver-sulbing-1216',
+        title: '네이버페이 설빙 현장결제 혜택',
+        brands: ['설빙'],
+        payLabel: '네이버페이',
+        payType: 'naver',
+        discountText: '네이버페이 현장결제',
+        condition: '12/16~20 예정 · 포인트·머니 전용',
+        startDate: '2026-12-16',
+        endDate: '2026-12-20',
+        state: 'upcoming'
+      },
+      {
+        id: 'naver-paris-1221',
+        title: '네이버페이 파리바게뜨 현장결제 혜택',
+        brands: ['파리바게뜨'],
+        payLabel: '네이버페이',
+        payType: 'naver',
+        discountText: '네이버페이 현장결제',
+        condition: '12/21~25 예정',
+        startDate: '2026-12-21',
+        endDate: '2026-12-25',
+        state: 'upcoming'
+      },
+      {
+        id: 'naver-tlj-1224',
+        title: '네이버페이 뚜레쥬르 현장결제 혜택',
+        brands: ['뚜레쥬르'],
+        payLabel: '네이버페이',
+        payType: 'naver',
+        discountText: '네이버페이 현장결제',
+        condition: '12/24 예정 · 포인트·머니 전용',
+        startDate: '2026-12-24',
+        endDate: '2026-12-24',
+        state: 'upcoming'
+      }
+    ];
+    let SPOT_EVENTS = SPOT_EVENTS_FALLBACK;
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const SPOT_BADGE_TEXT = { today_end: '오늘 마감', d1: '마감 D-1', tomorrow_open: '내일 오픈', ongoing: '진행중' };
+    const SPOT_BADGE_STYLE = {
+      today_end: 'bg-rose-500 text-white',
+      d1: 'bg-orange-100 text-orange-700',
+      tomorrow_open: 'bg-indigo-50 text-indigo-600 border border-indigo-100',
+      ongoing: 'bg-gray-100 text-gray-600'
+    };
+    const SPOT_RANK = { today_end: 0, d1: 1, ongoing: 2 };
+
+    /** 스팟 혜택 상태 — 오늘이 마지막 날이면 '오늘 마감'이 최우선 */
+    function spotStatus(ev) {
+      const start = parseDateMs(ev && ev.startDate);
+      const end = parseDateMs(ev && ev.endDate);
+      if (start === null || end === null) return 'hidden';
+      const today = todayKstMs();
+      const tomorrow = today + DAY_MS;
+      if (end < today) return 'hidden';              // 이미 끝난 혜택은 숨김
+      if (end === today) return 'today_end';         // 오늘 마감
+      if (start === tomorrow) return 'tomorrow_open'; // 내일 시작 (하루짜리여도 '내일 오픈' 우선)
+      if (end === tomorrow) return 'd1';             // 마감 D-1
+      if (start > tomorrow) return 'future';         // 내일 이후 시작 → 접이식 일정
+      return 'ongoing';
+    }
+
+    /** 브랜드 카드용 마감 배지 — 날짜가 있는 브랜드에만 '오늘 마감 / 마감 D-1 / 내일 오픈' */
+    function deadlineBadge(startValue, endValue) {
+      const start = parseDateMs(startValue);
+      const end = parseDateMs(endValue);
+      if (start === null && end === null) return null;
+      const today = todayKstMs();
+      const tomorrow = today + DAY_MS;
+      if (end !== null && end < today) return null;
+      if (end !== null && end === today) return { text: '오늘 마감', cls: SPOT_BADGE_STYLE.today_end };
+      if (start !== null && start === tomorrow) return { text: '내일 오픈', cls: SPOT_BADGE_STYLE.tomorrow_open };
+      if (end !== null && end === tomorrow) return { text: '마감 D-1', cls: SPOT_BADGE_STYLE.d1 };
+      return null;
+    }
+
+    function deadlineBadgeHtml(startValue, endValue) {
+      const badge = deadlineBadge(startValue, endValue);
+      if (!badge) return '';
+      return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${badge.cls}">${badge.text}</span>`;
+    }
+
+    function monthDayLabel(ms) {
+      const d = new Date(ms);
+      return `${d.getUTCMonth() + 1}.${String(d.getUTCDate()).padStart(2, '0')}`;
+    }
+
+    function spotPayStyle(payType) {
+      if (payType === 'kakao') return 'background-color: #FEE500; color: #191919;';
+      if (payType === 'naver') return 'background-color: #03C75A; color: #FFFFFF;';
+      if (payType === 'toss') return 'background-color: #0064FF; color: #FFFFFF;';
+      return 'background-color: #F3F4F6; color: #374151;';
+    }
+
+    /** 스팟 혜택을 오늘/내일/다가오는 일정으로 나눈다. */
+    function spotSummary() {
+      const items = (SPOT_EVENTS || [])
+        .map(ev => ({ ev, status: spotStatus(ev) }))
+        .filter(item => item.status !== 'hidden');
+
+      const boxItems = items
+        .filter(item => item.status !== 'future' && item.status !== 'tomorrow_open')
+        .sort((a, b) => (SPOT_RANK[a.status] - SPOT_RANK[b.status])
+          || (parseDateMs(a.ev.endDate) - parseDateMs(b.ev.endDate))
+          || String(a.ev.title).localeCompare(String(b.ev.title)));
+      const tomorrowOpeners = items.filter(item => item.status === 'tomorrow_open');
+      const future = items
+        .filter(item => item.status === 'future')
+        .sort((a, b) => parseDateMs(a.ev.startDate) - parseDateMs(b.ev.startDate));
+      const todayEndCount = items.filter(item => item.status === 'today_end').length;
+
+      return { boxItems, tomorrowOpeners, future, todayEndCount };
+    }
+
+    /** 스팟 섹션 노출 1회 기록 (GA4) */
+    function trackSpotViewOnce() {
+      if (trackSpotViewOnce.done) return;
+      const { boxItems, tomorrowOpeners, todayEndCount } = spotSummary();
+      if (!boxItems.length && !tomorrowOpeners.length) return;
+      trackSpotViewOnce.done = true;
+      trackEvent('view_spot_event', {
+        spot_count: boxItems.length + tomorrowOpeners.length,
+        today_end_count: todayEndCount
+      });
+    }
+
+    function onSpotEvent(evId) {
+      const ev = (SPOT_EVENTS || []).find(item => item.id === evId);
+      if (!ev) return;
+      trackEvent('select_spot_event', { spot_id: ev.id, spot_status: spotStatus(ev), pay_type: ev.payType });
+      if (PAY_DATA[ev.payType]) {
+        onSelectPay(ev.payType);
+        return;
+      }
+      showToast(`${ev.payLabel}에서 확인 · ${ev.condition}`);
+    }
+
+    function renderSpotCard(item) {
+      const ev = item.ev;
+      const status = item.status;
+      const isHot = status === 'today_end';
+      const end = parseDateMs(ev.endDate);
+      const brandLine = (ev.brands || []).join(' · ');
+      return `
+        <button
+          onclick="onSpotEvent('${ev.id}')"
+          class="w-full text-left rounded-2xl border p-3.5 transition-all active:scale-[0.985] ${isHot
+            ? 'border-rose-200 bg-gradient-to-br from-rose-50/90 to-white shadow-[0_2px_10px_rgba(244,63,94,0.08)]'
+            : 'border-gray-200/90 bg-white hover:border-gray-300 shadow-[0_2px_8px_rgba(0,0,0,0.02)]'}"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+              <span style="${spotPayStyle(ev.payType)}" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md">${ev.payLabel}</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${SPOT_BADGE_STYLE[status] || ''}">${SPOT_BADGE_TEXT[status] || ''}</span>
+            </div>
+            <span class="shrink-0 text-[10px] font-semibold text-gray-400 pt-0.5">~${monthDayLabel(end)}까지</span>
+          </div>
+          <h3 class="text-[14px] font-bold text-gray-900 leading-snug mt-1.5">${ev.title}</h3>
+          <p class="text-[13px] font-extrabold mt-1 ${isHot ? 'text-rose-600' : 'text-gray-800'}">${ev.discountText}</p>
+          <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">${brandLine} · ${ev.condition}</p>
+        </button>
+      `;
+    }
+
+    function renderFutureSpotRow(item) {
+      const ev = item.ev;
+      const start = parseDateMs(ev.startDate);
+      const end = parseDateMs(ev.endDate);
+      const range = start === end ? monthDayLabel(start) : `${monthDayLabel(start)}~${monthDayLabel(end)}`;
+      return `
+        <button onclick="onSpotEvent('${ev.id}')" class="w-full text-left flex items-center justify-between gap-2 py-2 active:opacity-70 transition-opacity">
+          <span class="min-w-0">
+            <span class="block text-[12px] font-bold text-gray-800 truncate">${ev.title}</span>
+            <span class="block text-[10.5px] text-gray-400 truncate">${(ev.brands || []).join(' · ')} · ${ev.condition}</span>
+          </span>
+          <span class="shrink-0 text-[11px] font-semibold text-gray-500">${range}</span>
+        </button>
+      `;
+    }
+
+    /** 상단 '오늘만 · 단기 스팟 혜택' 섹션 */
+    function renderSpotSection() {
+      trackSpotViewOnce();
+      const { boxItems, tomorrowOpeners, future, todayEndCount } = spotSummary();
+      if (boxItems.length === 0 && tomorrowOpeners.length === 0 && future.length === 0) return '';
+
+      const tomorrowStrip = tomorrowOpeners.length === 0 ? '' : `
+        <div class="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-3">
+          <div class="flex items-center gap-1.5 mb-1">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${SPOT_BADGE_STYLE.tomorrow_open}">내일 오픈</span>
+            <span class="text-[11px] font-bold text-indigo-700">내일 시작하는 혜택</span>
+          </div>
+          <div class="divide-y divide-indigo-100/70">
+            ${tomorrowOpeners.map(({ ev }) => `
+              <button onclick="onSpotEvent('${ev.id}')" class="w-full py-1.5 flex items-center justify-between gap-2 text-left active:opacity-70 transition-opacity">
+                <span class="min-w-0">
+                  <span class="block text-[12px] font-bold text-gray-900 truncate">${ev.title}</span>
+                  <span class="block text-[10.5px] text-gray-500 truncate">${(ev.brands || []).join(' · ')} · ${ev.discountText}</span>
+                </span>
+                <span class="shrink-0 text-[12px] text-indigo-500">›</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      const futureBlock = future.length === 0 ? '' : `
+        <details class="rounded-2xl border border-gray-200/80 bg-white px-3.5 py-2.5">
+          <summary class="spot-summary flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-[12px] font-bold text-gray-700">다가오는 스팟 일정 ${future.length}건</span>
+            <span class="text-[11px] font-semibold text-gray-400">
+              <span class="spot-toggle-open">펼치기</span><span class="spot-toggle-close">접기</span>
+            </span>
+          </summary>
+          <div class="mt-1 divide-y divide-gray-100">
+            ${future.map(renderFutureSpotRow).join('')}
+          </div>
+        </details>
+      `;
+
+      return `
+        <section class="space-y-2.5" aria-label="오늘만 단기 스팟 혜택">
+          <div class="flex items-end justify-between gap-2 px-0.5">
+            <div class="min-w-0">
+              <h2 class="text-[15px] font-extrabold text-gray-900 flex items-center gap-1.5">
+                <span>⚡</span> 오늘만 · 단기 스팟 혜택
+              </h2>
+              <p class="text-[11px] text-gray-400 mt-0.5">하루이틀짜리 혜택은 여기서 먼저 챙기세요</p>
+            </div>
+            ${todayEndCount === 0 ? '' : `
+              <span class="shrink-0 flex items-center gap-1 text-[11px] font-extrabold text-rose-600 bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>오늘 마감 ${todayEndCount}건
+              </span>
+            `}
+          </div>
+          ${boxItems.length === 0 ? '' : `<div class="space-y-2">${boxItems.map(renderSpotCard).join('')}</div>`}
+          ${tomorrowStrip}
+          ${futureBlock}
+          <p class="text-[10.5px] text-gray-400 px-0.5 leading-relaxed">
+            * 배지는 접속한 날짜 기준으로 자동 계산돼요. 기간이 지나면 목록에서 자동으로 빠집니다.
+          </p>
+        </section>
+      `;
+    }
 /**
  * 외부 promotions.json 에서 매일 갱신된 최신 프로모션 데이터를 불러옵니다.
  */
@@ -867,6 +1204,9 @@ async function loadLatestPromotions() {
     const remoteData = await res.json();
     if (remoteData && remoteData.payData) {
       PAY_DATA = remoteData.payData;
+    }
+    if (remoteData && Array.isArray(remoteData.spotEvents) && remoteData.spotEvents.length) {
+      SPOT_EVENTS = remoteData.spotEvents;
     }
     if (remoteData && remoteData.updatedAt) {
       LAST_UPDATED = remoteData.updatedAt;
@@ -1119,6 +1459,14 @@ async function loadLatestPromotions() {
         const active = rows.filter(r => r.best && r.best.state === 'active').length;
         countEl.textContent = `${rows.length}개 브랜드 · 오늘 적용 ${active}곳`;
       }
+      const spotEl = document.getElementById('crawl-spot-count');
+      if (spotEl) {
+        const { boxItems, tomorrowOpeners, todayEndCount } = spotSummary();
+        const liveCount = boxItems.length + tomorrowOpeners.length;
+        spotEl.textContent = liveCount === 0
+          ? '오늘 챙길 스팟 없음'
+          : `오늘 마감 ${todayEndCount}건 · 진행 ${liveCount - todayEndCount}건`;
+      }
     }
 
     /**
@@ -1143,6 +1491,9 @@ async function loadLatestPromotions() {
               결제할 페이 앱을 선택하면 ${brandRows.length}개 브랜드별 오늘의 혜택을 바로 보여드려요.
             </p>
           </section>
+
+          <!-- ⚡ 오늘만 · 단기 스팟 혜택 (오늘 마감 / 내일 오픈 배지) -->
+          ${renderSpotSection()}
 
           <!-- 3대 페이 선택 카드 그룹 (핵심 네비게이션) -->
           <section class="space-y-3" aria-label="3대 페이 플랫폼 선택">
@@ -1269,6 +1620,7 @@ async function loadLatestPromotions() {
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${brandBadgeClass(brand)}">
                   ${brandBadgeText(brand)}
                 </span>
+                ${deadlineBadgeHtml(brand.startDate, brand.endDate)}
               </div>
               <p class="text-[13px] font-semibold text-gray-800 mt-1 leading-snug">
                 ${brand.highlight}
@@ -1350,6 +1702,7 @@ async function loadLatestPromotions() {
                 ${brand.category}
               </span>
               <span class="${stateChip}">${STATE_LABEL[state]}</span>
+              ${deadlineBadgeHtml(brand.startDate, brand.endDate)}
               ${isRecommended ? `<span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">오늘 추천</span>` : ''}
             </div>
 
