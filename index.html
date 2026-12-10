@@ -162,6 +162,18 @@
         <div data-ad-mount class="overflow-hidden rounded-xl"></div>
       </div>
 
+      <!-- 방문자 브랜드·혜택 제보 카드 -->
+      <div class="bg-white border border-gray-200/80 rounded-2xl p-4 mb-3 flex items-center justify-between shadow-sm">
+        <div>
+          <span class="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md mb-1">FEEDBACK · 요청·제보</span>
+          <p class="font-bold text-gray-800 text-[13px]">찾는 브랜드·페이가 없나요?</p>
+          <p class="text-[11px] text-gray-400 mt-0.5">추가 희망 브랜드나 새 할인 혜택을 제보해 주세요</p>
+        </div>
+        <button onclick="openAdModal('feedback')" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl transition-all">
+          요청하기
+        </button>
+      </div>
+
       <!-- 수익화/광고 문의 배너 카드 -->
       <div class="bg-white border border-gray-200/80 rounded-2xl p-4 mb-5 flex items-center justify-between shadow-sm">
         <div>
@@ -169,7 +181,7 @@
           <p class="font-bold text-gray-800 text-[13px]">카페,베이커리,핀테크 광고 문의 환영</p>
           <p class="text-[11px] text-gray-400 mt-0.5">카페·베이커리·핀테크 프로모션 배너 입점</p>
         </div>
-        <button onclick="openAdModal()" class="shrink-0 bg-gray-900 hover:bg-gray-800 active:scale-95 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl transition-all">
+        <button onclick="openAdModal('ad')" class="shrink-0 bg-gray-900 hover:bg-gray-800 active:scale-95 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl transition-all">
           문의하기
         </button>
       </div>
@@ -188,8 +200,8 @@
     <div class="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-6 pb-safe shadow-2xl animate-view">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <span class="text-xs font-bold text-blue-600">PARTNERSHIP</span>
-          <h3 class="text-lg font-bold text-gray-900">광고 및 제휴 문의</h3>
+          <span id="ad-modal-badge" class="text-xs font-bold text-blue-600">PARTNERSHIP</span>
+          <h3 id="ad-modal-title" class="text-lg font-bold text-gray-900">광고 및 제휴 문의</h3>
         </div>
         <button onclick="closeAdModal()" class="p-2 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -198,33 +210,35 @@
         </button>
       </div>
 
-      <p class="text-xs text-gray-500 mb-4 leading-relaxed">
+      <p id="ad-modal-desc" class="text-xs text-gray-500 mb-4 leading-relaxed">
         매일 점심시간 결제 직전 방문하는 고효율 트래픽에 브랜드와 이벤트를 노출해 보세요. 아래 양식을 남겨주시면 24시간 내 회신드립니다.
       </p>
 
       <form id="ad-form" onsubmit="submitAdForm(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-gray-700 mb-1">회사 / 브랜드명 *</label>
-          <input type="text" name="company" required placeholder="예: (주)커피컴퍼니 / 마케팅팀" class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-gray-900" />
+          <label id="ad-company-label" class="block text-xs font-semibold text-gray-700 mb-1">회사 / 브랜드명 *</label>
+          <input id="ad-company-input" type="text" name="company" required placeholder="예: (주)커피컴퍼니 / 마케팅팀" class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-gray-900" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-gray-700 mb-1">연락받을 이메일 또는 연락처 *</label>
-          <input type="text" name="contact" required placeholder="예: partner@company.com / 010-0000-0000" class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-gray-900" />
+          <label id="ad-contact-label" class="block text-xs font-semibold text-gray-700 mb-1">연락받을 이메일 또는 연락처 *</label>
+          <input id="ad-contact-input" type="text" name="contact" required placeholder="예: partner@company.com / 010-0000-0000" class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-gray-900" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">문의 유형</label>
-          <select name="inquiry_type" class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:border-gray-900">
-            <option>메인 상단 스폰서 배너 광고</option>
-            <option>신규 카페/베이커리 브랜드 프로모션 등록</option>
-            <option>기타 제휴 및 협업 문의</option>
+          <select id="ad-type-select" name="inquiry_type" class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:border-gray-900">
+            <option value="브랜드·페이 추가 요청">브랜드·페이 추가 요청</option>
+            <option value="혜택 정보 제보·오류 수정">혜택 정보 제보·오류 수정</option>
+            <option value="메인 상단 스폰서 배너 광고">메인 상단 스폰서 배너 광고</option>
+            <option value="신규 카페/베이커리 브랜드 프로모션 등록">신규 카페/베이커리 브랜드 프로모션 등록</option>
+            <option value="기타 제휴 및 협업 문의">기타 제휴 및 협업 문의</option>
           </select>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-gray-700 mb-1">문의 내용</label>
-          <textarea name="message" rows="3" placeholder="희망 일정 및 간단한 내용을 적어주세요." class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-gray-900"></textarea>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">내용</label>
+          <textarea id="ad-message-input" name="message" rows="3" placeholder="희망 일정 및 간단한 내용을 적어주세요." class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-gray-900"></textarea>
         </div>
         <button id="ad-submit-btn" type="submit" class="w-full py-3.5 bg-gray-900 hover:bg-gray-800 active:scale-[0.99] text-white font-bold text-sm rounded-2xl transition-all mt-2">
-          광고 문의 접수하기
+          문의 접수하기
         </button>
       </form>
     </div>
@@ -1454,8 +1468,50 @@ async function loadLatestPromotions() {
       }, 2400);
     }
 
-    function openAdModal() {
+    let adModalMode = 'ad';
+
+    function openAdModal(mode = 'ad') {
+      adModalMode = mode === 'feedback' ? 'feedback' : 'ad';
       const modal = document.getElementById('ad-modal');
+      const badge = document.getElementById('ad-modal-badge');
+      const title = document.getElementById('ad-modal-title');
+      const desc = document.getElementById('ad-modal-desc');
+      const companyLabel = document.getElementById('ad-company-label');
+      const companyInput = document.getElementById('ad-company-input');
+      const contactLabel = document.getElementById('ad-contact-label');
+      const contactInput = document.getElementById('ad-contact-input');
+      const typeSelect = document.getElementById('ad-type-select');
+      const messageInput = document.getElementById('ad-message-input');
+      const submitBtn = document.getElementById('ad-submit-btn');
+
+      if (adModalMode === 'feedback') {
+        badge.textContent = 'FEEDBACK';
+        badge.className = 'text-xs font-bold text-emerald-600';
+        title.textContent = '브랜드 요청 · 혜택 제보';
+        desc.textContent = '추가를 원하는 카페·브랜드·페이나, 새로 나온 할인 혜택·수정할 내용이 있으면 가볍게 남겨주세요!';
+        companyLabel.textContent = '희망 브랜드 / 페이명 *';
+        companyInput.placeholder = '예: 컴포즈커피, 스타벅스, 삼성페이 등';
+        contactLabel.textContent = '답변받을 연락처 (선택)';
+        contactInput.required = false;
+        contactInput.placeholder = '선택 입력 (비워두셔도 접수됩니다)';
+        typeSelect.value = '브랜드·페이 추가 요청';
+        messageInput.placeholder = '예: 컴포즈커피 카카오페이 할인도 넣어주세요 / 행사 내용이 바뀌었어요';
+        submitBtn.textContent = '요청 · 제보 보내기';
+      } else {
+        badge.textContent = 'PARTNERSHIP';
+        badge.className = 'text-xs font-bold text-blue-600';
+        title.textContent = '광고 및 제휴 문의';
+        desc.textContent = '매일 점심시간 결제 직전 방문하는 고효율 트래픽에 브랜드와 이벤트를 노출해 보세요. 아래 양식을 남겨주시면 24시간 내 회신드립니다.';
+        companyLabel.textContent = '회사 / 브랜드명 *';
+        companyInput.placeholder = '예: (주)커피컴퍼니 / 마케팅팀';
+        contactLabel.textContent = '연락받을 이메일 또는 연락처 *';
+        contactInput.required = true;
+        contactInput.placeholder = '예: partner@company.com / 010-0000-0000';
+        typeSelect.value = '메인 상단 스폰서 배너 광고';
+        messageInput.placeholder = '희망 일정 및 간단한 내용을 적어주세요.';
+        submitBtn.textContent = '광고 문의 접수하기';
+      }
+
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
@@ -1477,12 +1533,14 @@ async function loadLatestPromotions() {
       const formData = new FormData(form);
 
       const company = formData.get('company');
-      const contact = formData.get('contact');
+      const contact = formData.get('contact') || '(미입력)';
       const inquiryType = formData.get('inquiry_type');
       const message = formData.get('message') || '(내용 없음)';
+      const isFeedback = adModalMode === 'feedback' || inquiryType === '브랜드·페이 추가 요청' || inquiryType === '혜택 정보 제보·오류 수정';
+      const subjectPrefix = isFeedback ? '[페이잉 브랜드·혜택 제보]' : '[페이잉 광고문의]';
 
       submitBtn.disabled = true;
-      submitBtn.textContent = '이메일로 전송 중...';
+      submitBtn.textContent = '전송 중...';
 
       try {
         // 별도 백엔드 없이 개인 이메일로 즉시 발송 (FormSubmit AJAX 연동)
@@ -1493,8 +1551,8 @@ async function loadLatestPromotions() {
             'Accept': 'application/json'
           },
           body: JSON.stringify({
-            _subject: `[페이잉 광고문의] ${company} (${inquiryType})`,
-            회사_브랜드명: company,
+            _subject: `${subjectPrefix} ${company} (${inquiryType})`,
+            회사_또는_희망브랜드: company,
             연락처_이메일: contact,
             문의유형: inquiryType,
             문의내용: message
@@ -1502,20 +1560,20 @@ async function loadLatestPromotions() {
         });
 
         if (response.ok) {
-          trackEvent('submit_ad_inquiry', { inquiry_type: inquiryType });
+          trackEvent('submit_ad_inquiry', { inquiry_type: inquiryType, mode: adModalMode });
           form.reset();
           closeAdModal();
-          showToast('✅ 담당자 이메일로 문의가 즉시 발송되었습니다.');
+          showToast(isFeedback ? '✅ 요청·제보가 접수되었습니다. 감사합니다!' : '✅ 담당자 이메일로 문의가 즉시 발송되었습니다.');
         } else {
           throw new Error('전송 실패');
         }
       } catch (err) {
         // 전송 실패 시 입력 내용을 잃지 않도록 복사할 수 있게 안내한다.
-        copyTextFallback(`[페이잉 광고문의] ${company}\n연락처: ${contact}\n문의유형: ${inquiryType}\n\n${message}`);
+        copyTextFallback(`${subjectPrefix} ${company}\n연락처: ${contact}\n유형: ${inquiryType}\n\n${message}`);
         showToast('전송이 지연되고 있어요. 내용을 복사했으니 잠시 후 다시 시도해 주세요.');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = '광고 문의 접수하기';
+        submitBtn.textContent = adModalMode === 'feedback' ? '요청 · 제보 보내기' : '광고 문의 접수하기';
       }
     }
 
