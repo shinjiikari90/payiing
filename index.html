@@ -1009,6 +1009,8 @@
       }
     ];
     let EXTRA_BENEFITS = EXTRA_BENEFITS_FALLBACK;
+    // 추가 혜택 목록 접기/펼치기 상태 (기본값: 접힘). 화면을 다시 그려도 상태를 유지한다.
+    let extraSectionOpen = false;
 
     const DAY_MS = 24 * 60 * 60 * 1000;
     const SPOT_BADGE_TEXT = { today_end: '오늘 마감', d1: '마감 D-1', tomorrow_open: '내일 오픈', ongoing: '진행중' };
@@ -1358,6 +1360,23 @@
       });
     }
 
+    /** 추가 혜택 카드 헤더를 누르면 목록을 접고 펼친다 (기본값: 접힘). */
+    function toggleExtraSection() {
+      const body = document.getElementById('extra-section-body');
+      const btn = document.getElementById('extra-section-toggle');
+      if (!body || !btn) return;
+      extraSectionOpen = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !extraSectionOpen);
+      btn.setAttribute('aria-expanded', extraSectionOpen ? 'true' : 'false');
+      const chevron = document.getElementById('extra-section-chevron');
+      if (chevron) chevron.classList.toggle('rotate-180', extraSectionOpen);
+      const label = document.getElementById('extra-section-toggle-label');
+      if (label) label.textContent = extraSectionOpen ? '접기' : (btn.dataset.openText || '보기');
+      trackEvent(extraSectionOpen ? 'open_extra_section' : 'close_extra_section', {
+        extra_count: visibleExtraBenefits().length
+      });
+    }
+
     /** "아쉬우시다면, 추가 혜택도 구경해보세요" 카드 */
     function renderExtraSection() {
       trackExtraViewOnce();
@@ -1401,14 +1420,32 @@
 
       return `
         <section id="extra-benefit-section" class="space-y-2.5" aria-label="통신사 카드사 추가 혜택">
-          <div class="px-0.5">
-            <h2 class="text-[15px] font-extrabold text-gray-900 flex items-center gap-1.5">
-              <span>🙌</span> 아쉬우시다면, 추가 혜택도 구경해보세요
-            </h2>
-            <p class="text-[11px] text-gray-400 mt-0.5">3대 페이 외 통신사 멤버십·카드사 앱에서 챙길 수 있는 12월 혜택이에요</p>
+          <button
+            type="button"
+            id="extra-section-toggle"
+            onclick="toggleExtraSection()"
+            aria-expanded="${extraSectionOpen ? 'true' : 'false'}"
+            aria-controls="extra-section-body"
+            data-open-text="${items.length}건 보기"
+            class="w-full text-left px-0.5 flex items-start gap-2 active:opacity-70 transition-opacity"
+          >
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center gap-1.5 text-[15px] font-extrabold text-gray-900">
+                <span>🙌</span> 아쉬우시다면, 추가 혜택도 구경해보세요
+              </span>
+              <span class="block text-[11px] text-gray-400 mt-0.5">3대 페이 외 통신사 멤버십·카드사 앱에서 챙길 수 있는 12월 혜택이에요</span>
+            </span>
+            <span class="shrink-0 flex items-center gap-1 mt-0.5 text-[11px] font-bold text-gray-400">
+              <span id="extra-section-toggle-label">${extraSectionOpen ? '접기' : items.length + '건 보기'}</span>
+              <svg id="extra-section-chevron" class="w-4 h-4 text-gray-300 transition-transform duration-200 ${extraSectionOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </span>
+          </button>
+          <div id="extra-section-body" class="space-y-2.5 ${extraSectionOpen ? '' : 'hidden'}">
+            <div class="space-y-2">${rows}</div>
+            <p class="text-[10.5px] text-gray-400 px-0.5 leading-relaxed">통신사 ${telecomCount}건 · 카드사 ${cardCount}건 · 항목을 누르면 조건과 기간이 펼쳐져요</p>
           </div>
-          <div class="space-y-2">${rows}</div>
-          <p class="text-[10.5px] text-gray-400 px-0.5 leading-relaxed">통신사 ${telecomCount}건 · 카드사 ${cardCount}건 · 항목을 누르면 조건과 기간이 펼쳐져요</p>
         </section>
       `;
     }
