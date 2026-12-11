@@ -1376,8 +1376,8 @@
       if (pill) {
         pill.classList.toggle('bg-slate-900', !extraSectionOpen);
         pill.classList.toggle('text-white', !extraSectionOpen);
-        pill.classList.toggle('bg-slate-100', extraSectionOpen);
-        pill.classList.toggle('text-slate-500', extraSectionOpen);
+        pill.classList.toggle('bg-slate-200', extraSectionOpen);
+        pill.classList.toggle('text-slate-600', extraSectionOpen);
       }
       trackEvent(extraSectionOpen ? 'open_extra_section' : 'close_extra_section', {
         extra_count: visibleExtraBenefits().length
@@ -1442,7 +1442,7 @@
               </span>
               <span class="block text-[11px] text-gray-400 mt-0.5">3대 페이 외 통신사 멤버십·카드사 앱에서 챙길 수 있는 12월 혜택이에요</span>
             </span>
-            <span id="extra-section-toggle-pill" class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors hover:brightness-95 ${extraSectionOpen ? 'bg-slate-100 text-slate-500' : 'bg-slate-900 text-white'}">
+            <span id="extra-section-toggle-pill" class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors hover:brightness-95 ${extraSectionOpen ? 'bg-slate-200 text-slate-600' : 'bg-slate-900 text-white'}">
               <span id="extra-section-toggle-label" class="whitespace-nowrap">${extraSectionOpen ? '접기' : items.length + '건 보기'}</span>
               <svg id="extra-section-chevron" class="w-3.5 h-3.5 transition-transform duration-200 ${extraSectionOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
