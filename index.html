@@ -2076,7 +2076,7 @@ async function loadLatestPromotions() {
       const cafeBrands = brands.filter(b => b.category === '카페');
       const coffeeBrands = brands.filter(b => b.category === '저가커피');
       const bakeryBrands = brands.filter(b => b.category === '베이커리');
-      const otherBrands = brands.filter(b => b.category !== '저가커피' && b.category !== '베이커리');
+      const otherBrands = brands.filter(b => b.category !== '카페' && b.category !== '저가커피' && b.category !== '베이커리');
       const activeCount = brands.filter(b => brandState(b) === 'active').length;
 
       const stateRank = { active: 0, upcoming: 1, none: 2, ended: 3 };
