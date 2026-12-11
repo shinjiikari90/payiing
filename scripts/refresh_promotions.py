@@ -7,8 +7,10 @@
   3. 오늘(KST)이 종료일보다 지난 항목, 아직 시작 전인 항목의 state 를 다시 계산하고
      '오늘 추천'(isBestToday) 배지를 자동으로 내린다.
   4. 단기 스팟 혜택(spotEvents)의 날짜를 검증하고 state(active/upcoming/expired)를 다시 계산한다.
-  5. summaryCount 를 실제 브랜드 수로 맞춘다.
-  6. 프로모션 변동이 없더라도 updatedAt 을 현재 KST 시각으로 갱신해 저장한다.
+  5. 추가 혜택(extraBenefits — 통신사·카드사)의 구조를 검증하고, 종료일이 지난 항목은
+     목록에서 자동으로 정리(제거)한다. 상시 혜택은 날짜 없이 active 로 유지한다.
+  6. summaryCount 를 실제 브랜드 수로 맞춘다.
+  7. 프로모션 변동이 없더라도 updatedAt 을 현재 KST 시각으로 갱신해 저장한다.
      (방문자에게 '오늘 아침 새로 정리했다'는 사실이 보이도록 매일 시각을 새로 찍는다)
 
 종료 코드 1 = 검증 실패. 워크플로가 실패로 표시되고 원인이 로그에 남는다.
@@ -28,6 +30,11 @@ REQUIRED_SPOT_KEYS = (
     "discountText", "condition", "startDate", "endDate", "state",
 )
 SPOT_PAY_TYPES = ("kakao", "naver", "toss", "etc")
+REQUIRED_EXTRA_KEYS = (
+    "id", "provider", "providerType", "brands", "title", "benefitText",
+    "period", "condition", "startDate", "endDate", "state",
+)
+EXTRA_PROVIDER_TYPES = ("telecom", "card")
 DATE_RE = re.compile(r"(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})")
 
 
@@ -134,6 +141,81 @@ def validate_spot_events(data, today, changes):
     return events
 
 
+def validate_extra_benefits(data, today, changes):
+    """extraBenefits(통신사·카드사 추가 혜택)를 검증하고, 종료일이 지난 항목을 정리한다.
+
+    - 상시 혜택은 startDate/endDate 를 null 로 두고 state 는 'active' 로 유지한다.
+    - 종료일(endDate)이 오늘보다 이전이면 배열에서 제거한다(방문자에게 죽은 혜택을 보이지 않기 위함).
+    """
+    items = data.get("extraBenefits")
+    # 빈 배열([])도 허용한다. 챙길 추가 혜택이 없을 때 섹션을 숨기는 것이 정상 상태다.
+    if not isinstance(items, list):
+        fail("promotions.json 구조 오류: extraBenefits 배열이 없습니다.")
+
+    kept = []
+    seen_ids = set()
+    for idx, item in enumerate(items):
+        if not isinstance(item, dict):
+            fail(f"extraBenefits[{idx}]: 객체가 아닙니다.")
+        missing = [k for k in REQUIRED_EXTRA_KEYS if k not in item]
+        if missing:
+            fail(f"extraBenefits[{idx}]: 필수 필드 누락 {missing}")
+
+        item_id = item.get("id")
+        if not isinstance(item_id, str) or not item_id.strip():
+            fail(f"extraBenefits[{idx}]: id 가 비어 있습니다.")
+        if item_id in seen_ids:
+            fail(f"extraBenefits: id 중복 '{item_id}'")
+        seen_ids.add(item_id)
+
+        label = f"extra/{item_id}"
+        for key in ("provider", "title", "benefitText", "period", "condition"):
+            if not isinstance(item.get(key), str) or not item.get(key).strip():
+                fail(f"{label}: '{key}' 값이 비어 있습니다.")
+
+        if item.get("providerType") not in EXTRA_PROVIDER_TYPES:
+            fail(f"{label}: providerType '{item.get('providerType')}' 은(는) {EXTRA_PROVIDER_TYPES} 중 하나여야 합니다.")
+
+        brands = item.get("brands")
+        if not isinstance(brands, list) or not brands:
+            fail(f"{label}: brands 배열이 비어 있습니다.")
+        if any(not isinstance(b, str) or not b.strip() for b in brands):
+            fail(f"{label}: brands 항목은 비어 있지 않은 문자열이어야 합니다.")
+
+        start_raw = item.get("startDate")
+        end_raw = item.get("endDate")
+        start = parse_iso(start_raw)
+        end = parse_iso(end_raw)
+        if start_raw in (None, "") and end_raw in (None, ""):
+            start = end = None  # 상시 혜택
+        elif start is None or end is None:
+            fail(f"{label}: startDate/endDate 는 둘 다 null 이거나 YYYY-MM-DD 형식이어야 합니다.")
+        elif start > end:
+            fail(f"{label}: startDate({start}) 가 endDate({end}) 보다 늦습니다.")
+
+        # 종료일이 지난 추가 혜택은 목록에서 자동 정리한다.
+        if end is not None and today > end:
+            changes.append(f"{label}: 종료({end}) 지나 목록에서 제거")
+            continue
+
+        if end is None:
+            new_state = "active"
+        elif start is not None and today < start:
+            new_state = "upcoming"
+        else:
+            new_state = "active"
+        if item.get("state") != new_state:
+            old_state = item.get("state")
+            item["state"] = new_state
+            changes.append(f"{label}: state {old_state} -> {new_state}")
+
+        kept.append(item)
+
+    if len(kept) != len(items):
+        data["extraBenefits"] = kept
+    return kept
+
+
 def main():
     if not os.path.exists(PATH):
         fail("promotions.json 파일이 없습니다.")
@@ -204,6 +286,7 @@ def main():
                 changes.append(f"{label}: 오늘 추천 배지 해제({new_state})")
 
     spot_events = validate_spot_events(data, today, changes)
+    extra_benefits = validate_extra_benefits(data, today, changes)
 
     # 변동이 없어도 매일 아침 '오늘 날짜·시각'으로 갱신한다.
     data["updatedAt"] = updated_label(now)
@@ -217,7 +300,7 @@ def main():
 
     if new_text == original_text:
         # 같은 분에 다시 돌아 갱신 시각까지 같아진 경우에만 저장을 건너뛴다.
-        print(f"변경 없음 (기준일 {today}, 브랜드 {sum(len(p['brands']) for p in pay_data.values())}건 · 스팟 {len(spot_events)}건)")
+        print(f"변경 없음 (기준일 {today}, 브랜드 {sum(len(p['brands']) for p in pay_data.values())}건 · 스팟 {len(spot_events)}건 · 추가 혜택 {len(extra_benefits)}건)")
         return
 
     try:
@@ -234,6 +317,8 @@ def main():
         print("  - 프로모션 변동 없음 · 갱신 시각만 새로 기록")
     active_spots = [e for e in spot_events if e.get("state") == "active"]
     print(f"  - 스팟 혜택 {len(spot_events)}건 (오늘 적용 {len(active_spots)}건)")
+    active_extra = [e for e in extra_benefits if e.get("state") == "active"]
+    print(f"  - 추가 혜택 {len(extra_benefits)}건 (오늘 적용 {len(active_extra)}건)")
 
 
 if __name__ == "__main__":

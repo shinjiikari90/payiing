@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026.12.11 오전 9:17 업데이트",
-  "schemaVersion": 3,
+  "updatedAt": "2026.12.11 오전 9:29 업데이트",
+  "schemaVersion": 4,
   "payData": {
     "naver": {
       "id": "naver",
@@ -457,6 +457,111 @@
       "startDate": "2026-12-09",
       "endDate": "2026-12-11",
       "state": "active"
+    }
+  ],
+  "extraBenefits": [
+    {
+      "id": "kt-daldal-bakery",
+      "provider": "KT",
+      "providerType": "telecom",
+      "brands": [
+        "파리바게뜨",
+        "뚜레쥬르"
+      ],
+      "title": "KT 멤버십 달.달.혜택 4,000원 할인",
+      "benefitText": "1만원 이상 구매 시 4,000원 할인 (최대 40%)",
+      "period": "2026.12.01 ~ 12.31 (전 등급·평일/주말)",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "state": "active",
+      "condition": "KT멤버십 앱에서 달.달.혜택 쿠폰을 받아 파리바게뜨·뚜레쥬르 중 한 곳에서 1만원 이상 결제. 두 곳에서 각각 받는 것이 아니라 통합 월 1회이며, 타 할인·쿠폰과 중복되지 않습니다.",
+      "sourceLabel": "파리바게뜨 공지·KT 멤버십",
+      "sourceUrl": "https://www.paris.co.kr/promotion/kt-membership-dec-2026/"
+    },
+    {
+      "id": "shinhan-mega-500p",
+      "provider": "신한카드",
+      "providerType": "card",
+      "brands": [
+        "메가MGC커피"
+      ],
+      "title": "신한 슈퍼SOL·SOL페이로 결제하면 500P 적립",
+      "benefitText": "1,000원 이상 결제 시 500P",
+      "period": "2026.12.01 ~ 12.31 (1인 1회)",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "state": "active",
+      "condition": "메가MGC커피 매장에서 신한 슈퍼SOL/SOL페이 터치·바코드·QR로 1,000원 이상 결제. 삼성페이·네이버페이·카카오페이 등 간편결제와 메가오더·배달 등 온라인 주문은 제외됩니다. 포인트는 2027.1.13 지급.",
+      "sourceLabel": "신한카드 이벤트",
+      "sourceUrl": "https://www.shinhancard.com/pconts/html/benefit/event/2015002_2239.html"
+    },
+    {
+      "id": "telecom-tlj-always",
+      "provider": "통신사 3사",
+      "providerType": "telecom",
+      "brands": [
+        "뚜레쥬르"
+      ],
+      "title": "통신사 멤버십 상시 할인 (뚜레쥬르)",
+      "benefitText": "1,000원당 최대 150원 · 하루 1회",
+      "period": "상시 운영 (2026.12 확인)",
+      "startDate": null,
+      "endDate": null,
+      "state": "active",
+      "condition": "결제 전 멤버십 앱 바코드를 제시하세요. SKT VIP·GOLD 1,000원당 150원 / SILVER 50원, KT VVIP·VIP·GOLD 150원 / SILVER·WHITE·일반 100원, LG U+ VVIP 150원 / VIP 100원 / 우수 50원. 1일 1회, 일부 특수 매장 제외.",
+      "sourceLabel": "뚜레쥬르 제휴 혜택",
+      "sourceUrl": "https://www.tlj.co.kr/membership/partner.asp"
+    },
+    {
+      "id": "skt-paris-always",
+      "provider": "SKT",
+      "providerType": "telecom",
+      "brands": [
+        "파리바게뜨"
+      ],
+      "title": "T멤버십 상시 할인 (파리바게뜨)",
+      "benefitText": "1,000원당 50~100원 (등급별)",
+      "period": "상시 운영 (2026.12 확인)",
+      "startDate": null,
+      "endDate": null,
+      "state": "active",
+      "condition": "결제 전 T멤버십 앱 일회용 바코드(20분마다 갱신)를 제시하세요. VIP·GOLD 모바일카드 1,000원당 100원, SILVER·플라스틱카드 50원. 1일 1회, 1,000원 이상 결제, 휴게소·역사 등 특수 매장 제외.",
+      "sourceLabel": "T멤버십 제휴 브랜드",
+      "sourceUrl": "https://sktmembership.tworld.co.kr/mps/pc-bff/benefitbrand/detail.do?brandId=1053"
+    },
+    {
+      "id": "shinhan-happyorder-paris",
+      "provider": "신한카드",
+      "providerType": "card",
+      "brands": [
+        "파리바게뜨"
+      ],
+      "title": "해피오더 X-MAS 예약 2,000원 즉시할인",
+      "benefitText": "1만5천원 이상 결제 시 2,000원",
+      "period": "2026.11.11 ~ 12.23 (일 200명 선착순)",
+      "startDate": "2026-11-11",
+      "endDate": "2026-12-23",
+      "state": "active",
+      "condition": "해피오더 앱에서 X-MAS 사전예약 제품을 1만5천원 이상 신한 슈퍼SOL/SOL페이로 결제하세요. 매일 오전 9시30분부터 선착순 200명이며, 간편결제는 제외됩니다.",
+      "sourceLabel": "신한카드 이벤트",
+      "sourceUrl": "https://www.shinhancard.com/pconts/html/benefit/event/2014837_2239.html"
+    },
+    {
+      "id": "skt-tday-paris-christmas",
+      "provider": "SKT",
+      "providerType": "telecom",
+      "brands": [
+        "파리바게뜨"
+      ],
+      "title": "T day Week, 크리스마스 선물 6종 할인",
+      "benefitText": "일반 20% (최대 6,000원) · VIP 40% (최대 8,000원)",
+      "period": "2026.12.14 ~ 12.18",
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-18",
+      "state": "upcoming",
+      "condition": "T멤버십 앱 T day에서 쿠폰을 받아 매장 직원에게 바코드를 제시하세요. 대상은 윈터 롤케익 등 크리스마스 선물 6종이며, 파리바게뜨 앱·QR 결제와 타 행사·쿠폰은 중복되지 않습니다.",
+      "sourceLabel": "SKT T day",
+      "sourceUrl": "https://sktmembership.tworld.co.kr/mps/pc-bff/program/tday.do"
     }
   ]
 }

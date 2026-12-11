@@ -114,6 +114,11 @@
       display: none !important;
     }
 
+    /* 추가 혜택(통신사·카드사) 카드 — 0건이면 빈 박스 없이 숨김 */
+    #extra-benefit-section[hidden] {
+      display: none !important;
+    }
+
     /* 단기 스팟 혜택 · 다가오는 일정 접이식 목록 */
     summary.spot-summary {
       list-style: none;
@@ -903,6 +908,107 @@
     ];
     let SPOT_EVENTS = SPOT_EVENTS_FALLBACK;
 
+    /**
+     * =========================================================================
+     * 1-C. 추가 혜택 (통신사 멤버십 · 카드사 앱)
+     *  - promotions.json 의 extraBenefits 와 동일한 구조. 3대 페이 밖에서 12월에 챙길 수 있는 혜택.
+     *  - 날짜가 지난 항목은 refresh_promotions.py 가 정리하고, 화면에서도 한 번 더 걸러낸다.
+     * =========================================================================
+     */
+    const EXTRA_BENEFITS_FALLBACK = [
+      {
+        id: 'kt-daldal-bakery',
+        provider: 'KT',
+        providerType: 'telecom',
+        brands: ['파리바게뜨', '뚜레쥬르'],
+        title: 'KT 멤버십 달.달.혜택 4,000원 할인',
+        benefitText: '1만원 이상 구매 시 4,000원 할인 (최대 40%)',
+        period: '2026.12.01 ~ 12.31 (전 등급·평일/주말)',
+        startDate: '2026-12-01',
+        endDate: '2026-12-31',
+        state: 'active',
+        condition: 'KT멤버십 앱에서 달.달.혜택 쿠폰을 받아 파리바게뜨·뚜레쥬르 중 한 곳에서 1만원 이상 결제. 두 곳에서 각각 받는 것이 아니라 통합 월 1회이며, 타 할인·쿠폰과 중복되지 않습니다.',
+        sourceLabel: '파리바게뜨 공지·KT 멤버십',
+        sourceUrl: 'https://www.paris.co.kr/promotion/kt-membership-dec-2026/'
+      },
+      {
+        id: 'shinhan-mega-500p',
+        provider: '신한카드',
+        providerType: 'card',
+        brands: ['메가MGC커피'],
+        title: '신한 슈퍼SOL·SOL페이로 결제하면 500P 적립',
+        benefitText: '1,000원 이상 결제 시 500P',
+        period: '2026.12.01 ~ 12.31 (1인 1회)',
+        startDate: '2026-12-01',
+        endDate: '2026-12-31',
+        state: 'active',
+        condition: '메가MGC커피 매장에서 신한 슈퍼SOL/SOL페이 터치·바코드·QR로 1,000원 이상 결제. 삼성페이·네이버페이·카카오페이 등 간편결제와 메가오더·배달 등 온라인 주문은 제외됩니다. 포인트는 2027.1.13 지급.',
+        sourceLabel: '신한카드 이벤트',
+        sourceUrl: 'https://www.shinhancard.com/pconts/html/benefit/event/2015002_2239.html'
+      },
+      {
+        id: 'telecom-tlj-always',
+        provider: '통신사 3사',
+        providerType: 'telecom',
+        brands: ['뚜레쥬르'],
+        title: '통신사 멤버십 상시 할인 (뚜레쥬르)',
+        benefitText: '1,000원당 최대 150원 · 하루 1회',
+        period: '상시 운영 (2026.12 확인)',
+        startDate: null,
+        endDate: null,
+        state: 'active',
+        condition: '결제 전 멤버십 앱 바코드를 제시하세요. SKT VIP·GOLD 1,000원당 150원 / SILVER 50원, KT VVIP·VIP·GOLD 150원 / SILVER·WHITE·일반 100원, LG U+ VVIP 150원 / VIP 100원 / 우수 50원. 1일 1회, 일부 특수 매장 제외.',
+        sourceLabel: '뚜레쥬르 제휴 혜택',
+        sourceUrl: 'https://www.tlj.co.kr/membership/partner.asp'
+      },
+      {
+        id: 'skt-paris-always',
+        provider: 'SKT',
+        providerType: 'telecom',
+        brands: ['파리바게뜨'],
+        title: 'T멤버십 상시 할인 (파리바게뜨)',
+        benefitText: '1,000원당 50~100원 (등급별)',
+        period: '상시 운영 (2026.12 확인)',
+        startDate: null,
+        endDate: null,
+        state: 'active',
+        condition: '결제 전 T멤버십 앱 일회용 바코드(20분마다 갱신)를 제시하세요. VIP·GOLD 모바일카드 1,000원당 100원, SILVER·플라스틱카드 50원. 1일 1회, 1,000원 이상 결제, 휴게소·역사 등 특수 매장 제외.',
+        sourceLabel: 'T멤버십 제휴 브랜드',
+        sourceUrl: 'https://sktmembership.tworld.co.kr/mps/pc-bff/benefitbrand/detail.do?brandId=1053'
+      },
+      {
+        id: 'shinhan-happyorder-paris',
+        provider: '신한카드',
+        providerType: 'card',
+        brands: ['파리바게뜨'],
+        title: '해피오더 X-MAS 예약 2,000원 즉시할인',
+        benefitText: '1만5천원 이상 결제 시 2,000원',
+        period: '2026.11.11 ~ 12.23 (일 200명 선착순)',
+        startDate: '2026-11-11',
+        endDate: '2026-12-23',
+        state: 'active',
+        condition: '해피오더 앱에서 X-MAS 사전예약 제품을 1만5천원 이상 신한 슈퍼SOL/SOL페이로 결제하세요. 매일 오전 9시30분부터 선착순 200명이며, 간편결제는 제외됩니다.',
+        sourceLabel: '신한카드 이벤트',
+        sourceUrl: 'https://www.shinhancard.com/pconts/html/benefit/event/2014837_2239.html'
+      },
+      {
+        id: 'skt-tday-paris-christmas',
+        provider: 'SKT',
+        providerType: 'telecom',
+        brands: ['파리바게뜨'],
+        title: 'T day Week, 크리스마스 선물 6종 할인',
+        benefitText: '일반 20% (최대 6,000원) · VIP 40% (최대 8,000원)',
+        period: '2026.12.14 ~ 12.18',
+        startDate: '2026-12-14',
+        endDate: '2026-12-18',
+        state: 'upcoming',
+        condition: 'T멤버십 앱 T day에서 쿠폰을 받아 매장 직원에게 바코드를 제시하세요. 대상은 윈터 롤케익 등 크리스마스 선물 6종이며, 파리바게뜨 앱·QR 결제와 타 행사·쿠폰은 중복되지 않습니다.',
+        sourceLabel: 'SKT T day',
+        sourceUrl: 'https://sktmembership.tworld.co.kr/mps/pc-bff/program/tday.do'
+      }
+    ];
+    let EXTRA_BENEFITS = EXTRA_BENEFITS_FALLBACK;
+
     const DAY_MS = 24 * 60 * 60 * 1000;
     const SPOT_BADGE_TEXT = { today_end: '오늘 마감', d1: '마감 D-1', tomorrow_open: '내일 오픈', ongoing: '진행중' };
     const SPOT_BADGE_STYLE = {
@@ -1108,6 +1214,204 @@
         </section>
       `;
     }
+    /* =========================================================================
+       1-C. 추가 혜택 · 12월 예정 큰 혜택 렌더링
+       ========================================================================= */
+
+    /** 12월 안에 꼭 다시 확인할 만한 예정 혜택 (3대 페이 큰 혜택) */
+    const UPCOMING_HIGHLIGHTS = [
+      {
+        id: 'naver-paris-cake',
+        payId: 'naver',
+        brandId: 'paris',
+        brand: '파리바게뜨',
+        pay: '네이버페이',
+        label: '행사 케이크 1만원 즉시 할인',
+        note: '포인트·머니 또는 카드 QR 현장결제',
+        startDate: '2026-12-21',
+        endDate: '2026-12-25'
+      },
+      {
+        id: 'naver-tlj-1224',
+        payId: 'naver',
+        brandId: 'tlj',
+        brand: '뚜레쥬르',
+        pay: '네이버페이',
+        label: '3만원 이상 결제 시 최대 50% 적립',
+        note: '12/24 하루 · 최대 15,000원',
+        startDate: '2026-12-24',
+        endDate: '2026-12-24'
+      }
+    ];
+
+    function ddayLabel(startMs, endMs) {
+      const today = todayKstMs();
+      if (startMs <= today && endMs >= today) return '오늘';
+      const days = Math.round((startMs - today) / DAY_MS);
+      return days > 0 ? `D-${days}` : `D+${-days}`;
+    }
+
+    function onUpcomingBenefit(id) {
+      const item = UPCOMING_HIGHLIGHTS.find(x => x.id === id);
+      if (!item) return;
+      trackEvent('select_upcoming_benefit', {
+        highlight_id: item.id,
+        brand_id: item.brandId,
+        pay_id: item.payId,
+        start_date: item.startDate
+      });
+      onViewBrand(item.payId, item.brandId);
+    }
+
+    /** 1등 비교표 아래 '이달 예정' 하이라이트 */
+    function renderUpcomingHighlights() {
+      const today = todayKstMs();
+      const items = UPCOMING_HIGHLIGHTS
+        .map(h => ({ h, start: parseDateMs(h.startDate), end: parseDateMs(h.endDate) }))
+        .filter(x => x.start !== null && x.end !== null && x.end >= today)
+        .sort((a, b) => a.start - b.start);
+      if (items.length === 0) return '';
+
+      const rows = items.map(({ h, start, end }) => {
+        const rangeLabel = start === end ? monthDayLabel(start) : `${monthDayLabel(start)}~${monthDayLabel(end)}`;
+        return `
+          <button
+            onclick="onUpcomingBenefit('${h.id}')"
+            class="w-full text-left flex items-start gap-2 rounded-xl bg-white/90 border border-amber-100 px-2.5 py-2 active:scale-[0.99] transition-transform"
+          >
+            <span class="shrink-0 mt-0.5 text-[10px] font-extrabold text-amber-700 bg-amber-100/80 rounded-md px-1.5 py-0.5">${rangeLabel}</span>
+            <span class="min-w-0 flex-1">
+              <span class="flex items-baseline gap-1.5">
+                <span class="text-[12.5px] font-extrabold text-gray-900">${h.brand}</span>
+                <span class="text-[10px] font-bold text-gray-400">${h.pay}</span>
+              </span>
+              <span class="block text-[12px] font-bold text-amber-900 leading-snug mt-0.5">${h.label}</span>
+              <span class="block text-[10.5px] text-gray-400 mt-0.5">${h.note}</span>
+            </span>
+            <span class="shrink-0 mt-0.5 text-[10px] font-extrabold text-amber-600 bg-amber-50 border border-amber-100 rounded-full px-1.5 py-0.5">${ddayLabel(start, end)}</span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="mt-3.5 rounded-2xl border border-amber-200/90 bg-gradient-to-br from-amber-50 via-orange-50/70 to-white p-3.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[14px]">🎁</span>
+            <h4 class="text-[13px] font-extrabold text-amber-900">이달 예정 · 연말에 다시 확인하세요</h4>
+          </div>
+          <p class="text-[11px] text-amber-800/70 mt-0.5 leading-relaxed">지금은 아니지만, 이 날만큼은 여기서 결제하면 제일 쌉니다.</p>
+          <div class="mt-2 space-y-1.5">${rows}</div>
+        </div>
+      `;
+    }
+
+    /** 추가 혜택 상태 — 종료된 항목은 화면에서 숨간다. */
+    function extraBenefitState(item) {
+      const start = parseDateMs(item && item.startDate);
+      const end = parseDateMs(item && item.endDate);
+      const today = todayKstMs();
+      if (end !== null && today > end) return 'ended';
+      if (start !== null && today < start) return 'upcoming';
+      return 'active';
+    }
+
+    function visibleExtraBenefits() {
+      return (EXTRA_BENEFITS || []).filter(item => extraBenefitState(item) !== 'ended');
+    }
+
+    function providerChipStyle(provider) {
+      const map = { '신한카드': '#0046FF', 'KT': '#E60012', 'SKT': '#EA002C', '통신사 3사': '#374151' };
+      return `background-color: ${map[provider] || '#374151'}; color: #FFFFFF;`;
+    }
+
+    function trackExtraViewOnce() {
+      if (trackExtraViewOnce.done) return;
+      const items = visibleExtraBenefits();
+      if (items.length === 0) return;
+      trackExtraViewOnce.done = true;
+      trackEvent('view_extra_benefit', {
+        extra_count: items.length,
+        telecom_count: items.filter(i => i.providerType === 'telecom').length,
+        card_count: items.filter(i => i.providerType === 'card').length
+      });
+    }
+
+    /** 항목을 누르면 조건·기간·출처가 펼쳐진다 (한 번에 하나만). */
+    function toggleExtraDetail(id) {
+      const box = document.getElementById('extra-detail-' + id);
+      if (!box) return;
+      const willOpen = box.classList.contains('hidden');
+      document.querySelectorAll('[data-extra-detail]').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('[data-extra-chevron]').forEach(el => el.classList.remove('rotate-180'));
+      if (willOpen) {
+        box.classList.remove('hidden');
+        const chevron = document.getElementById('extra-chevron-' + id);
+        if (chevron) chevron.classList.add('rotate-180');
+      }
+      const item = (EXTRA_BENEFITS || []).find(x => x.id === id);
+      trackEvent(willOpen ? 'open_extra_benefit' : 'close_extra_benefit', {
+        extra_id: id,
+        provider: item ? item.provider : '',
+        provider_type: item ? item.providerType : '',
+        brands: item ? (item.brands || []).join(',') : ''
+      });
+    }
+
+    /** "아쉬우시다면, 추가 혜택도 구경해보세요" 카드 */
+    function renderExtraSection() {
+      trackExtraViewOnce();
+      const items = visibleExtraBenefits();
+      if (items.length === 0) return '';
+
+      const rows = items.map(item => {
+        const state = extraBenefitState(item);
+        const brands = (item.brands || []).join(' · ');
+        return `
+          <div class="rounded-2xl border border-gray-200/90 bg-white overflow-hidden">
+            <button
+              onclick="toggleExtraDetail('${item.id}')"
+              class="w-full text-left px-3.5 py-3 flex items-start gap-2.5 active:bg-gray-50 transition-colors"
+              aria-expanded="false"
+            >
+              <span style="${providerChipStyle(item.provider)}" class="shrink-0 mt-0.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md">${item.provider}</span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-gray-500">${brands}</span>
+                  ${state === 'upcoming' ? '<span class="text-[10px] font-extrabold text-amber-600 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded">예정</span>' : ''}
+                </span>
+                <span class="block text-[13.5px] font-extrabold text-gray-900 leading-snug mt-0.5">${item.benefitText}</span>
+                <span class="block text-[11px] text-gray-400 mt-0.5">${item.period}</span>
+              </span>
+              <svg id="extra-chevron-${item.id}" data-extra-chevron class="shrink-0 w-4 h-4 text-gray-300 mt-1 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </button>
+            <div id="extra-detail-${item.id}" data-extra-detail class="hidden border-t border-gray-100 bg-gray-50/70 px-3.5 py-3 space-y-1.5">
+              <p class="text-[11.5px] text-gray-600 leading-relaxed"><span class="font-bold text-gray-700">조건</span> · ${item.condition}</p>
+              <p class="text-[11.5px] text-gray-600 leading-relaxed"><span class="font-bold text-gray-700">기간</span> · ${item.period}</p>
+              <a href="${item.sourceUrl}" target="_blank" rel="noopener" onclick="trackEvent('click_extra_benefit_source', { extra_id: '${item.id}' })" class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 mt-0.5">${item.sourceLabel}에서 확인 <span>↗</span></a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const telecomCount = items.filter(i => i.providerType === 'telecom').length;
+      const cardCount = items.filter(i => i.providerType === 'card').length;
+
+      return `
+        <section id="extra-benefit-section" class="space-y-2.5" aria-label="통신사 카드사 추가 혜택">
+          <div class="px-0.5">
+            <h2 class="text-[15px] font-extrabold text-gray-900 flex items-center gap-1.5">
+              <span>🙌</span> 아쉬우시다면, 추가 혜택도 구경해보세요
+            </h2>
+            <p class="text-[11px] text-gray-400 mt-0.5">3대 페이 외 통신사 멤버십·카드사 앱에서 챙길 수 있는 12월 혜택이에요</p>
+          </div>
+          <div class="space-y-2">${rows}</div>
+          <p class="text-[10.5px] text-gray-400 px-0.5 leading-relaxed">통신사 ${telecomCount}건 · 카드사 ${cardCount}건 · 항목을 누르면 조건과 기간이 펼쳐져요</p>
+        </section>
+      `;
+    }
+
 /**
  * 외부 promotions.json 에서 매일 갱신된 최신 프로모션 데이터를 불러옵니다.
  */
@@ -1124,6 +1428,10 @@ async function loadLatestPromotions() {
     if (remoteData && Array.isArray(remoteData.spotEvents)) {
       // 빈 배열([])도 그대로 반영한다. 0건이면 스팟 섹션이 통째로 숨겨진다.
       SPOT_EVENTS = remoteData.spotEvents;
+    }
+    if (remoteData && Array.isArray(remoteData.extraBenefits)) {
+      // 빈 배열([])도 그대로 반영한다. 0건이면 추가 혜택 카드가 통째로 숨겨진다.
+      EXTRA_BENEFITS = remoteData.extraBenefits;
     }
     if (remoteData && remoteData.updatedAt) {
       LAST_UPDATED = remoteData.updatedAt;
@@ -1227,6 +1535,15 @@ async function loadLatestPromotions() {
       section.style.display = empty ? 'none' : '';
     }
 
+    /** 추가 혜택 카드도 0건이면 빈 박스를 남기지 않는다. */
+    function syncExtraSection() {
+      const section = document.getElementById('extra-benefit-section');
+      if (!section) return;
+      const empty = visibleExtraBenefits().length === 0;
+      section.hidden = empty;
+      section.style.display = empty ? 'none' : '';
+    }
+
     function render() {
       const mainEl = document.getElementById('main-content');
       const backBtn = document.getElementById('btn-back');
@@ -1263,6 +1580,7 @@ async function loadLatestPromotions() {
 
       updateChrome();
       syncSpotSection();
+      syncExtraSection();
     }
 
 
@@ -1407,6 +1725,18 @@ async function loadLatestPromotions() {
       const payList = PAY_ORDER.map(k => PAY_DATA[k]).filter(Boolean);
       const brandRows = buildBrandSummary();
 
+      // 오늘 1등이 많은 결제수단을 한 줄로 요약 — 비교표에서 시선이 먼저 가도록.
+      const bestCounts = {};
+      brandRows.forEach(row => {
+        if (!row.best) return;
+        bestCounts[row.best.pay.id] = (bestCounts[row.best.pay.id] || 0) + 1;
+      });
+      const bestPayLine = PAY_ORDER
+        .filter(id => bestCounts[id])
+        .sort((a, b) => bestCounts[b] - bestCounts[a])
+        .map(id => `${PAY_DATA[id].name} ${bestCounts[id]}곳`)
+        .join(' · ') || '오늘은 챙길 혜택이 없어요';
+
       return `
         <div class="animate-view space-y-6">
           <!-- 상단 히어로 배너 -->
@@ -1453,16 +1783,16 @@ async function loadLatestPromotions() {
                     </div>
 
                     <div>
-                      <h2 class="text-[18px] font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
+                      <h2 class="text-[18px] font-bold ${activeBrands.length === 0 ? 'text-gray-500' : 'text-gray-900'} group-hover:text-blue-600 transition-colors">
                         ${pay.name} 이벤트 보기
                       </h2>
-                      <p class="text-[13px] text-gray-600 mt-0.5 line-clamp-2">
+                      <p class="text-[13px] ${activeBrands.length === 0 ? 'text-gray-400' : 'text-gray-600'} mt-0.5 line-clamp-2">
                         ${pay.headline}
                       </p>
                     </div>
 
                     <div class="pt-1 flex items-start gap-1.5 text-[11px] text-gray-400 font-medium">
-                      <span class="text-gray-700 font-semibold shrink-0">오늘 적용 ${activeBrands.length}곳</span>
+                      <span class="${activeBrands.length === 0 ? 'text-gray-300' : 'text-gray-700'} font-semibold shrink-0">오늘 적용 ${activeBrands.length}곳</span>
                       <span class="shrink-0">|</span>
                       <span class="truncate">전체 ${total}곳 · ${brandLine}</span>
                     </div>
@@ -1480,44 +1810,55 @@ async function loadLatestPromotions() {
 
           <!-- 직장인·학생 점심시간 한눈에 비교 요약 테이블 -->
           <section class="bg-gray-50 border border-gray-200/70 rounded-2xl p-4">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-[14px] font-bold text-gray-900 flex items-center gap-1.5">
-                <span>⚡</span> 브랜드별 1등 결제수단
-              </h3>
-              <span class="text-[11px] text-gray-400">클릭 시 이동</span>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="min-w-0">
+                <h3 class="text-[14px] font-bold text-gray-900 flex items-center gap-1.5">
+                  <span>⚡</span> 브랜드별 1등 결제수단
+                </h3>
+                <p class="text-[11px] font-semibold text-gray-500 mt-0.5 truncate">오늘 1등 · ${bestPayLine}</p>
+              </div>
+              <span class="shrink-0 text-[10.5px] text-gray-400 pt-0.5">클릭 시 이동</span>
             </div>
 
-            <div class="divide-y divide-gray-200/60 text-[13px]">
+            <div class="space-y-1.5">
               ${brandRows.map(row => {
                 if (!row.best) {
                   return `
-                    <div class="w-full py-2.5 flex items-center justify-between px-1.5">
-                      <span class="font-bold text-gray-800 w-20 truncate">${row.name}</span>
-                      <span class="text-[11px] font-semibold text-gray-400 flex-1 text-right pr-1">오늘 확인된 혜택 없음</span>
+                    <div class="flex items-center gap-2 px-2.5 py-2">
+                      <span class="w-[62px] shrink-0 text-[12.5px] font-bold text-gray-400 truncate">${row.name}</span>
+                      <span class="text-[12px] font-bold text-gray-300">–</span>
+                      <span class="ml-auto text-[10.5px] text-gray-300">오늘 혜택 없음</span>
                     </div>
                   `;
                 }
-                const detail = row.best.state === 'upcoming'
-                  ? `예정 · ${row.best.brand.discountTag}`
-                  : row.best.brand.discountTag;
+                const upcoming = row.best.state === 'upcoming';
                 return `
                   <button
                     onclick="onViewBrand('${row.best.pay.id}', '${row.best.brand.id}')"
-                    class="w-full py-2.5 flex items-center justify-between text-left hover:bg-white/80 px-1.5 rounded-lg transition-colors"
+                    style="border-left-color: ${row.best.pay.themeColor};"
+                    class="w-full flex items-center gap-2 text-left bg-white border border-gray-100 border-l-[3px] rounded-xl px-2.5 py-2.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-gray-200 active:scale-[0.99] transition-all"
                   >
-                    <span class="font-bold text-gray-800 w-20 truncate">${row.name}</span>
-                    <span style="${payBadgeStyle(row.best.pay)}" class="text-[11px] font-bold px-2 py-0.5 rounded-md shrink-0">${row.best.pay.name}</span>
-                    <span class="text-xs font-semibold text-gray-600 flex-1 text-right pr-1 truncate">${detail}</span>
-                    <span class="text-gray-400 text-xs">›</span>
+                    <span class="w-[62px] shrink-0 text-[13px] font-extrabold text-gray-900 truncate">${row.name}</span>
+                    <span style="${payBadgeStyle(row.best.pay)}" class="shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md">${row.best.pay.shortName}</span>
+                    <span class="ml-auto min-w-0 text-right">
+                      <span class="block text-[13px] font-extrabold truncate" style="color:${row.best.pay.textColor}">${row.best.brand.discountTag}</span>
+                      ${upcoming ? '<span class="block text-[10px] font-bold text-amber-600 mt-0.5">12월 예정</span>' : ''}
+                    </span>
+                    <span class="shrink-0 text-gray-300 text-[12px]">›</span>
                   </button>
                 `;
               }).join('')}
             </div>
 
-            <p class="text-[11px] text-gray-400 mt-3 leading-relaxed">
-              * 오늘 날짜 기준으로 혜택 기간을 다시 확인해서, 지금 진행 중인 혜택만 1등으로 올려드려요. 기간이 지난 혜택은 '기간 종료'로 표시됩니다.
+            ${renderUpcomingHighlights()}
+
+            <p class="text-[10.5px] text-gray-400 mt-3 leading-relaxed">
+              * 오늘 날짜 기준으로 기간을 다시 확인해, 지금 할인되는 결제수단을 1등으로 올려요. 흐린 '–'는 오늘 확인된 혜택이 없다는 뜻입니다.
             </p>
           </section>
+
+          <!-- 🙌 3대 페이 외 추가 혜택 (통신사 멤버십 · 카드사 앱) -->
+          ${renderExtraSection()}
         </div>
       `;
     }
@@ -1586,39 +1927,45 @@ async function loadLatestPromotions() {
       const sortByState = list => list.slice().sort((a, b) => stateRank[brandState(a)] - stateRank[brandState(b)]);
       const namesOf = list => list.map(b => brandDisplayName(b.name)).join(' · ');
 
-      const renderBrandCard = (brand) => `
+      const renderBrandCard = (brand) => {
+        const bState = brandState(brand);
+        const isEmpty = bState === 'none';
+        return `
         <button
           onclick="onViewBrand('${pay.id}', '${brand.id}')"
-          class="w-full text-left bg-white border border-gray-200/90 hover:border-gray-300 active:scale-[0.985] rounded-2xl p-4 shadow-[0_2px_8px_rgba(0,0,0,0.02)] transition-all flex items-center justify-between gap-3"
+          class="w-full text-left bg-white border ${isEmpty ? 'border-gray-100' : 'border-gray-200/90'} hover:border-gray-300 active:scale-[0.985] rounded-2xl p-4 shadow-[0_2px_8px_rgba(0,0,0,0.02)] transition-all flex items-center justify-between gap-3"
         >
           <div class="flex items-start gap-3.5 min-w-0">
-            <div class="w-11 h-11 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center text-xl shrink-0">
+            <div class="w-11 h-11 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center text-xl shrink-0 ${isEmpty ? 'opacity-50' : ''}">
               ${brand.emoji}
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <h3 class="text-[16px] font-bold text-gray-900">${brand.name}</h3>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${brandBadgeClass(brand)}">
-                  ${brandBadgeText(brand)}
-                </span>
+                <h3 class="text-[15.5px] font-bold ${isEmpty ? 'text-gray-500' : 'text-gray-900'}">${brand.name}</h3>
+                ${isEmpty
+                  ? `<span class="text-[12px] font-bold text-gray-300">–</span>`
+                  : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${brandBadgeClass(brand)}">
+                      ${brandBadgeText(brand)}
+                    </span>`}
                 ${deadlineBadgeHtml(brand.startDate, brand.endDate)}
               </div>
-              <p class="text-[13px] font-semibold text-gray-800 mt-1 leading-snug">
+              <p class="${isEmpty ? 'text-[12px] font-medium text-gray-400' : 'text-[13px] font-semibold text-gray-800'} mt-1 leading-snug">
                 ${brand.highlight}
               </p>
-              <p class="text-[11px] text-gray-400 mt-1 truncate">
+              <p class="${isEmpty ? 'text-[10.5px] text-gray-300' : 'text-[11px] text-gray-400'} mt-1 truncate">
                 기간: ${brand.period}
               </p>
             </div>
           </div>
 
-          <div class="shrink-0 text-gray-400">
+          <div class="shrink-0 ${isEmpty ? 'text-gray-200' : 'text-gray-400'}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
             </svg>
           </div>
         </button>
       `;
+      };
 
       const renderSection = (title, list) => list.length === 0 ? '' : `
           <section class="space-y-2.5">
@@ -1753,6 +2100,7 @@ async function loadLatestPromotions() {
                 const otherBrand = brandListOf(other).find(b => b.id === brand.id);
                 if (!otherBrand) return '';
                 const otherStateLabel = STATE_LABEL[brandState(otherBrand)];
+                const otherEmpty = brandState(otherBrand) === 'none';
                 const stateLine = otherStateLabel === otherBrand.discountTag
                   ? ''
                   : `<p class="text-[10px] text-gray-400 mt-0.5">${otherStateLabel}</p>`;
@@ -1762,8 +2110,8 @@ async function loadLatestPromotions() {
                     class="bg-white border border-gray-200 hover:border-gray-300 active:scale-[0.98] rounded-2xl p-3 text-left transition-all"
                   >
                     <span class="text-[11px] font-bold text-gray-500">${other.name}</span>
-                    <p class="text-[13px] font-extrabold text-gray-900 mt-0.5 truncate">${otherBrand.discountTag}</p>
-                    ${stateLine}
+                    <p class="${otherEmpty ? 'text-[12px] font-bold text-gray-300' : 'text-[13px] font-extrabold text-gray-900'} mt-0.5 truncate">${otherEmpty ? '–' : otherBrand.discountTag}</p>
+                    ${otherEmpty ? '' : stateLine}
                     <p class="text-[11px] text-blue-600 font-semibold mt-1">자세히 보기 ›</p>
                   </button>
                 `;
