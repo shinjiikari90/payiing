@@ -948,7 +948,7 @@
     }
 
     // promotions.json 을 읽기 전·실패 시 표시할 기준 시각 (내장 데이터와 함께 관리)
-    const LAST_UPDATED_FALLBACK = "2026.12.11 오후 2:42 업데이트";
+    const LAST_UPDATED_FALLBACK = "2026.12.13 오전 8:47 업데이트";
     let LAST_UPDATED = LAST_UPDATED_FALLBACK;
 
     /**
@@ -969,6 +969,18 @@
         discountText: '2잔 중 1잔 무료 (1잔 값만 결제)',
         condition: '카카오페이 쿠폰 받고 매장 POS에서 동일 사이즈 2잔 주문 · 1인 1매 · 공항 등 특수매장 제외',
         startDate: '2026-12-10',
+        endDate: '2026-12-13',
+        state: 'active'
+      },
+      {
+        id: 'toss-tenpercent-facepay-1000',
+        title: '텐퍼센트커피 × 토스페이 페이스페이 1,000원 할인',
+        brands: ['텐퍼센트커피'],
+        payLabel: '토스페이',
+        payType: 'toss',
+        discountText: '페이스페이로 결제하면 1,000원 할인',
+        condition: '토스 앱 페이스페이로 1원 이상 현장결제 · 기간 중 1인 1회 · 1천원 미만 결제 시 주문금액만큼 할인 · 다른 결제수단과 복합결제 불가 · 일부 매장·상품 제외',
+        startDate: '2026-12-03',
         endDate: '2026-12-13',
         state: 'active'
       },
