@@ -961,16 +961,28 @@
      */
     const SPOT_EVENTS_FALLBACK = [
       {
-        id: 'kakao-100won-coffee',
-        title: '카카오페이 선착순 커피 100원 쿠폰',
-        brands: ['메가MGC커피', '더벤티', '컴포즈커피'],
+        id: 'kakao-starbucks-latte-1plus1-1st',
+        title: '스타벅스 × 카카오페이 블랙 글레이즈드 라떼 1+1',
+        brands: ['스타벅스'],
         payLabel: '카카오페이',
         payType: 'kakao',
-        discountText: '최대 1,800원 할인',
-        condition: '08:00 오픈 · 굿딜 바코드 결제 · 기간 내 1회',
-        startDate: '2026-12-09',
-        endDate: '2026-12-11',
+        discountText: '2잔 중 1잔 무료 (1잔 값만 결제)',
+        condition: '카카오페이 쿠폰 받고 매장 POS에서 동일 사이즈 2잔 주문 · 1인 1매 · 공항 등 특수매장 제외',
+        startDate: '2026-12-10',
+        endDate: '2026-12-13',
         state: 'active'
+      },
+      {
+        id: 'kakao-starbucks-1plus1-2nd',
+        title: '스타벅스 × 카카오페이 1+1 쿠폰 2차',
+        brands: ['스타벅스'],
+        payLabel: '카카오페이',
+        payType: 'kakao',
+        discountText: '2잔 중 1잔 무료 (차수 대상 음료는 공지 확인)',
+        condition: '12/21 오픈 · 카카오페이 쿠폰 1매 · 매장 POS에서 동일 사이즈 2잔 주문',
+        startDate: '2026-12-21',
+        endDate: '2026-12-30',
+        state: 'upcoming'
       }
     ];
     let SPOT_EVENTS = SPOT_EVENTS_FALLBACK;
