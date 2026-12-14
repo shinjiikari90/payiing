@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.14 오후 7:26 업데이트",
+  "updatedAt": "2026.12.15 오전 7:38 업데이트",
   "schemaVersion": 4,
   "payData": {
     "naver": {
@@ -535,6 +535,20 @@
       "startDate": "2026-12-03",
       "endDate": "2026-12-13",
       "state": "expired"
+    },
+    {
+      "id": "kakao-starbucks-gooddeal-2000",
+      "title": "스타벅스 × 카카오페이 굿딜 2,000원 할인 쿠폰",
+      "brands": [
+        "스타벅스"
+      ],
+      "payLabel": "카카오페이",
+      "payType": "kakao",
+      "discountText": "굿딜로 2,100원 이상 결제하면 2,000원 자동 할인",
+      "condition": "12/14 오전 10시 오픈 · 카카오페이 앱 결제 탭의 선착순 타임 쿠폰을 받은 뒤 굿딜 바코드로 매장 결제 · 쿠폰은 발급 후 2일 이내 사용 · 앱·온라인 주문 불가, 일부 매장 제외 · 선착순이라 조기 소진되거나 일부 대상에게만 제공될 수 있음",
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-16",
+      "state": "active"
     },
     {
       "id": "kakao-starbucks-1plus1-2nd",
