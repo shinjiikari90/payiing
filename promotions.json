@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.13 오후 6:53 업데이트",
+  "updatedAt": "2026.12.14 오후 7:26 업데이트",
   "schemaVersion": 4,
   "payData": {
     "naver": {
@@ -520,7 +520,7 @@
       "condition": "카카오페이 쿠폰 받고 매장 POS에서 동일 사이즈 2잔 주문 · 1인 1매 · 공항 등 특수매장 제외",
       "startDate": "2026-12-10",
       "endDate": "2026-12-13",
-      "state": "active"
+      "state": "expired"
     },
     {
       "id": "toss-tenpercent-facepay-1000",
@@ -534,7 +534,7 @@
       "condition": "토스 앱 페이스페이로 1원 이상 현장결제 · 기간 중 1인 1회 · 1천원 미만 결제 시 주문금액만큼 할인 · 다른 결제수단과 복합결제 불가 · 일부 매장·상품 제외",
       "startDate": "2026-12-03",
       "endDate": "2026-12-13",
-      "state": "active"
+      "state": "expired"
     },
     {
       "id": "kakao-starbucks-1plus1-2nd",
@@ -650,7 +650,7 @@
       "period": "2026.12.14 ~ 12.18",
       "startDate": "2026-12-14",
       "endDate": "2026-12-18",
-      "state": "upcoming",
+      "state": "active",
       "condition": "T멤버십 앱 T day에서 쿠폰을 받아 매장 직원에게 바코드를 제시하세요. 대상은 윈터 롤케익 등 크리스마스 선물 6종이며, 파리바게뜨 앱·QR 결제와 타 행사·쿠폰은 중복되지 않습니다.",
       "sourceLabel": "SKT T day",
       "sourceUrl": "https://sktmembership.tworld.co.kr/mps/pc-bff/program/tday.do"
