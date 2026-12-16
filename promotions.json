@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.16 오후 7:03 업데이트",
+  "updatedAt": "2026.12.17 오전 8:44 업데이트",
   "schemaVersion": 4,
   "payData": {
     "naver": {
@@ -548,7 +548,7 @@
       "condition": "12/14 오전 10시 오픈 · 카카오페이 앱 결제 탭의 선착순 타임 쿠폰을 받은 뒤 굿딜 바코드로 매장 결제 · 쿠폰은 발급 후 2일 이내 사용 · 앱·온라인 주문 불가, 일부 매장 제외 · 선착순이라 조기 소진되거나 일부 대상에게만 제공될 수 있음",
       "startDate": "2026-12-14",
       "endDate": "2026-12-16",
-      "state": "active"
+      "state": "expired"
     },
     {
       "id": "kakao-starbucks-1plus1-2nd",
@@ -584,6 +584,23 @@
       "sourceUrl": "https://m.hanacard.co.kr/MKEVT1010M.web?EVN_SEQ=60677"
     },
     {
+      "id": "hana-megapick-1000",
+      "provider": "하나카드",
+      "providerType": "card",
+      "brands": [
+        "메가MGC커피"
+      ],
+      "title": "하나Pick 신청하면 메가MGC커피 1,000원 청구할인",
+      "benefitText": "5,000원 이상 결제 시 1,000원 청구할인",
+      "period": "2026.12.18 ~ 12.31 (1인 1회)",
+      "startDate": "2026-12-18",
+      "endDate": "2026-12-31",
+      "state": "upcoming",
+      "condition": "하나카드 앱에서 하나Pick을 신청한 뒤 행사 기간에 메가MGC커피에서 하나카드로 5,000원 이상 결제하면 1,000원이 청구할인됩니다. 기간 중 1인 1회이고, 배달앱·선불카드·기프트카드·온누리상품권 결제는 제외되며 다른 청구할인과 중복되지 않습니다.",
+      "sourceLabel": "하나카드 이벤트",
+      "sourceUrl": "https://m.hanacard.co.kr/MKEVT1010M.web?EVN_SEQ=60677"
+    },
+    {
       "id": "kt-daldal-bakery",
       "provider": "KT",
       "providerType": "telecom",
@@ -600,6 +617,23 @@
       "condition": "KT멤버십 앱에서 달.달.혜택 쿠폰을 받아 파리바게뜨·뚜레쥬르 중 한 곳에서 1만원 이상 결제. 두 곳에서 각각 받는 것이 아니라 통합 월 1회이며, 타 할인·쿠폰과 중복되지 않습니다.",
       "sourceLabel": "파리바게뜨 공지·KT 멤버십",
       "sourceUrl": "https://www.paris.co.kr/promotion/kt-membership-dec-2026/"
+    },
+    {
+      "id": "kt-daldal-starbucks-1plus1",
+      "provider": "KT",
+      "providerType": "telecom",
+      "brands": [
+        "스타벅스"
+      ],
+      "title": "KT 멤버십 달.달.혜택 아메리카노 Tall 1+1",
+      "benefitText": "아메리카노 Tall 1잔 결제 시 1잔 무료",
+      "period": "2026.12.01 ~ 12.31 (기간 중 1회)",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "state": "active",
+      "condition": "KT멤버십 앱에서 달.달.혜택 쿠폰을 받아 스타벅스 앱에 등록한 뒤 매장에서 아메리카노 Tall을 주문하면 같은 음료 1잔을 더 받을 수 있습니다. 기간 중 1회, 선착순 20만명으로 수량이 소진되면 조기 마감되며, 미군부대·공항 입점 매장과 일부 리저브 매장은 제외됩니다.",
+      "sourceLabel": "KT 멤버십",
+      "sourceUrl": "https://app.membership.kt.com/eventpage/evn934670111/MYSBUK22.html?strCode=Web"
     },
     {
       "id": "shinhan-mega-500p",
