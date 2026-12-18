@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.17 오전 11:58 업데이트",
+  "updatedAt": "2026.12.18 오전 10:55 업데이트",
   "schemaVersion": 4,
   "payData": {
     "naver": {
@@ -595,7 +595,7 @@
       "period": "2026.12.18 ~ 12.31 (1인 1회)",
       "startDate": "2026-12-18",
       "endDate": "2026-12-31",
-      "state": "upcoming",
+      "state": "active",
       "condition": "하나카드 앱에서 하나Pick을 신청한 뒤 행사 기간에 메가MGC커피에서 하나카드로 5,000원 이상 결제하면 1,000원이 청구할인됩니다. 기간 중 1인 1회이고, 배달앱·선불카드·기프트카드·온누리상품권 결제는 제외되며 다른 청구할인과 중복되지 않습니다.",
       "sourceLabel": "하나카드 이벤트",
       "sourceUrl": "https://m.hanacard.co.kr/MKEVT1010M.web?EVN_SEQ=60677"
