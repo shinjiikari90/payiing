@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.18 오전 10:55 업데이트",
+  "updatedAt": "2026.12.19 오전 10:51 업데이트",
   "schemaVersion": 4,
   "payData": {
     "naver": {
@@ -567,23 +567,6 @@
   ],
   "extraBenefits": [
     {
-      "id": "hana-mega-americano-50",
-      "provider": "하나카드",
-      "providerType": "card",
-      "brands": [
-        "메가MGC커피"
-      ],
-      "title": "하나Pay 브랜드위크 아이스아메리카노 50% 할인",
-      "benefitText": "아이스아메리카노 50% 할인 쿠폰 (1,000원)",
-      "period": "2026.12.14 ~ 12.18 (매일 오후 1시 선착순 2,000매)",
-      "startDate": "2026-12-14",
-      "endDate": "2026-12-18",
-      "state": "active",
-      "condition": "하나Pay 앱에서 매일 오후 1시에 쿠폰을 받아 사용하는 행사예요. 행사 기간 1인 1매, 하루 2,000매 선착순이고 하나Pay 앱과 하나 개인 신용·체크카드 본인회원이 대상입니다. 받은 쿠폰은 메가MGC커피 앱 [메가월렛]에 모바일 교환권으로 등록한 뒤 메가오더나 매장 키오스크(쿠폰 스캔 또는 번호 입력)에서 쓸 수 있으며, 사용기한은 12/18까지입니다.",
-      "sourceLabel": "하나카드 이벤트",
-      "sourceUrl": "https://m.hanacard.co.kr/MKEVT1010M.web?EVN_SEQ=60677"
-    },
-    {
       "id": "hana-megapick-1000",
       "provider": "하나카드",
       "providerType": "card",
@@ -702,23 +685,6 @@
       "condition": "해피오더 앱에서 X-MAS 사전예약 제품을 1만5천원 이상 신한 슈퍼SOL/SOL페이로 결제하세요. 매일 오전 9시30분부터 선착순 200명이며, 간편결제는 제외됩니다.",
       "sourceLabel": "신한카드 이벤트",
       "sourceUrl": "https://www.shinhancard.com/pconts/html/benefit/event/2014837_2239.html"
-    },
-    {
-      "id": "skt-tday-paris-christmas",
-      "provider": "SKT",
-      "providerType": "telecom",
-      "brands": [
-        "파리바게뜨"
-      ],
-      "title": "T day Week, 크리스마스 선물 6종 할인",
-      "benefitText": "일반 20% (최대 6,000원) · VIP 40% (최대 8,000원)",
-      "period": "2026.12.14 ~ 12.18",
-      "startDate": "2026-12-14",
-      "endDate": "2026-12-18",
-      "state": "active",
-      "condition": "T멤버십 앱 T day에서 쿠폰을 받아 매장 직원에게 바코드를 제시하세요. 대상은 윈터 롤케익 등 크리스마스 선물 6종이며, 파리바게뜨 앱·QR 결제와 타 행사·쿠폰은 중복되지 않습니다.",
-      "sourceLabel": "SKT T day",
-      "sourceUrl": "https://sktmembership.tworld.co.kr/mps/pc-bff/program/tday.do"
     }
   ]
 }
