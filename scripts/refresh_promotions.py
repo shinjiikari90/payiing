@@ -7,7 +7,7 @@
   3. 오늘(KST)이 종료일보다 지난 항목, 아직 시작 전인 항목의 state 를 다시 계산하고
      '오늘 추천'(isBestToday) 배지를 자동으로 내린다.
   4. 단기 스팟 혜택(spotEvents)의 날짜를 검증하고 state(active/upcoming/expired)를 다시 계산한다.
-  5. 추가 혜택(extraBenefits — 통신사·카드사)의 구조를 검증하고, 종료일이 지난 항목은
+  5. 추가 혜택(extraBenefits — 통신사·카드사·제휴 멤버십)의 구조를 검증하고, 종료일이 지난 항목은
      목록에서 자동으로 정리(제거)한다. 상시 혜택은 날짜 없이 active 로 유지한다.
   6. summaryCount 를 실제 브랜드 수로 맞춘다.
   7. 프로모션 변동이 없더라도 updatedAt 을 현재 KST 시각으로 갱신해 저장한다.
@@ -34,7 +34,7 @@ REQUIRED_EXTRA_KEYS = (
     "id", "provider", "providerType", "brands", "title", "benefitText",
     "period", "condition", "startDate", "endDate", "state",
 )
-EXTRA_PROVIDER_TYPES = ("telecom", "card")
+EXTRA_PROVIDER_TYPES = ("telecom", "card", "membership")
 DATE_RE = re.compile(r"(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})")
 
 
@@ -142,7 +142,7 @@ def validate_spot_events(data, today, changes):
 
 
 def validate_extra_benefits(data, today, changes):
-    """extraBenefits(통신사·카드사 추가 혜택)를 검증하고, 종료일이 지난 항목을 정리한다.
+    """extraBenefits(통신사·카드사·제휴 멤버십 추가 혜택)를 검증하고, 종료일이 지난 항목을 정리한다.
 
     - 상시 혜택은 startDate/endDate 를 null 로 두고 state 는 'active' 로 유지한다.
     - 종료일(endDate)이 오늘보다 이전이면 배열에서 제거한다(방문자에게 죽은 혜택을 보이지 않기 위함).

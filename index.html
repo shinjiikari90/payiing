@@ -114,7 +114,7 @@
       display: none !important;
     }
 
-    /* 추가 혜택(통신사·카드사) 카드 — 0건이면 빈 박스 없이 숨김 */
+    /* 추가 혜택(통신사·카드사·제휴 멤버십) 카드 — 0건이면 빈 박스 없이 숨김 */
     #extra-benefit-section[hidden] {
       display: none !important;
     }
@@ -590,21 +590,21 @@
             "name": "뚜레쥬르",
             "category": "베이커리",
             "emoji": "🥐",
-            "highlight": "12/24 하루, 3만원 이상 결제 시 15,000원 적립 (최대 50%)",
-            "discountTag": "12/24 하루",
+            "highlight": "12/24~25 이틀, 3만원 이상 결제 시 15,000원 즉시 적립 (최대 50%)",
+            "discountTag": "12/24~25 이틀",
             "isBestToday": false,
-            "period": "2026.12.24 하루",
+            "period": "2026.12.24 ~ 12.25 이틀",
             "startDate": "2026-12-24",
-            "endDate": "2026-12-24",
+            "endDate": "2026-12-25",
             "state": "upcoming",
-            "condition": "네이버페이 현장결제로 3만원 이상 결제 (12/24 하루 한정)",
-            "limit": "최대 50% 한도",
+            "condition": "네이버페이 포인트·머니로 3만원 이상 전액 결제 (QR 또는 Npay×삼성페이, 카드 결제 불가)",
+            "limit": "기간 중 1인 1회 · 최대 15,000원 (최대 50%)",
             "howToUse": [
-              "12/24에 뚜레쥬르 매장에서 3만원 이상 상품 선택",
-              "네이버페이 앱 현장결제 바코드 제시",
-              "결제 후 15,000원 한도 내 적립 확인"
+              "12/24~25 뚜레쥬르 매장에서 3만원 이상 상품 선택",
+              "네이버페이 QR 또는 Npay×삼성페이로 포인트·머니 전액 결제",
+              "결제 후 15,000원 한도 내 즉시 적립 확인 (적립 포인트는 바로 사용 가능)"
             ],
-            "notice": "12/24 하루 한정 혜택이며, 네이버페이 앱 현장결제 바코드로 결제 시 적용됩니다. 세부 적용 조건은 네이버페이 앱에서 확인해 주세요.",
+            "notice": "12/24~25 이틀간 1인 1회 혜택이에요. 네이버페이 포인트·머니로 3만원 이상 전액 결제해야 하며 일반 카드 결제는 적용되지 않아요. 타 쿠폰·행사·통신사 할인 등 제휴 할인과는 중복되지 않고, 백화점·할인점·마트·병원·휴게소·공항 등 일부 특수 매장은 제외됩니다. 적립 포인트는 즉시 사용할 수 있고, 준비 수량이 소진되면 조기 종료될 수 있어요.",
             "estSaving": 15000
           }
         ]
@@ -1013,7 +1013,7 @@
 
     /**
      * =========================================================================
-     * 1-C. 추가 혜택 (통신사 멤버십 · 카드사 앱)
+     * 1-C. 추가 혜택 (통신사 멤버십 · 카드사 앱 · 제휴 멤버십)
      *  - promotions.json 의 extraBenefits 와 동일한 구조. 3대 페이 밖에서 12월에 챙길 수 있는 혜택.
      *  - 날짜가 지난 항목은 refresh_promotions.py 가 정리하고, 화면에서도 한 번 더 걸러낸다.
      * =========================================================================
@@ -1345,9 +1345,9 @@
         brand: '뚜레쥬르',
         pay: '네이버페이',
         label: '3만원 이상 결제 시 최대 50% 적립',
-        note: '12/24 하루 · 최대 15,000원',
+        note: '12/24~25 이틀 · 최대 15,000원',
         startDate: '2026-12-24',
-        endDate: '2026-12-24'
+        endDate: '2026-12-25'
       }
     ];
 
@@ -1473,7 +1473,7 @@
     }
 
     function providerChipStyle(provider) {
-      const map = { '신한카드': '#0046FF', '하나카드': '#008485', 'KT': '#E60012', 'SKT': '#EA002C', '통신사 3사': '#374151' };
+      const map = { '신한카드': '#0046FF', '하나카드': '#008485', '해피포인트': '#0B116C', 'KT': '#E60012', 'SKT': '#EA002C', '통신사 3사': '#374151' };
       return `background-color: ${map[provider] || '#374151'}; color: #FFFFFF;`;
     }
 
@@ -1485,7 +1485,8 @@
       trackEvent('view_extra_benefit', {
         extra_count: items.length,
         telecom_count: items.filter(i => i.providerType === 'telecom').length,
-        card_count: items.filter(i => i.providerType === 'card').length
+        card_count: items.filter(i => i.providerType === 'card').length,
+        membership_count: items.filter(i => i.providerType === 'membership').length
       });
     }
 
@@ -1574,9 +1575,15 @@
 
       const telecomCount = items.filter(i => i.providerType === 'telecom').length;
       const cardCount = items.filter(i => i.providerType === 'card').length;
+      const membershipCount = items.filter(i => i.providerType === 'membership').length;
+      const countLabel = [
+        telecomCount ? `통신사 ${telecomCount}건` : '',
+        cardCount ? `카드사 ${cardCount}건` : '',
+        membershipCount ? `제휴 멤버십 ${membershipCount}건` : ''
+      ].filter(Boolean).join(' · ');
 
       return `
-        <section id="extra-benefit-section" class="bg-white border border-gray-200/80 rounded-2xl p-4 shadow-sm space-y-3" aria-label="통신사 카드사 추가 혜택">
+        <section id="extra-benefit-section" class="bg-white border border-gray-200/80 rounded-2xl p-4 shadow-sm space-y-3" aria-label="통신사·카드사·제휴 멤버십 추가 혜택">
           <button
             type="button"
             id="extra-section-toggle"
@@ -1590,7 +1597,7 @@
               <span class="flex items-center gap-1.5 text-[15px] font-extrabold text-gray-900">
                 <span>🙌</span> 아쉬우시다면, 추가 혜택도 구경해보세요
               </span>
-              <span class="block text-[11px] text-gray-400 mt-0.5">3대 페이 외 통신사 멤버십·카드사 앱에서 챙길 수 있는 12월 혜택이에요</span>
+              <span class="block text-[11px] text-gray-400 mt-0.5">3대 페이 외 통신사·카드사·제휴 멤버십에서 챙길 수 있는 12월 혜택이에요</span>
             </span>
             <span id="extra-section-toggle-pill" class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors hover:brightness-95 ${extraSectionOpen ? 'bg-slate-200 text-slate-600' : 'bg-slate-900 text-white'}">
               <span id="extra-section-toggle-label" class="whitespace-nowrap">${extraSectionOpen ? '접기' : items.length + '건 보기'}</span>
@@ -1601,7 +1608,7 @@
           </button>
           <div id="extra-section-body" class="space-y-2.5 ${extraSectionOpen ? '' : 'hidden'}">
             <div class="space-y-2">${rows}</div>
-            <p class="text-[10.5px] text-gray-400 px-0 leading-relaxed">통신사 ${telecomCount}건 · 카드사 ${cardCount}건 · 항목을 누르면 조건과 기간이 펼쳐져요</p>
+            <p class="text-[10.5px] text-gray-400 px-0 leading-relaxed">${countLabel} · 항목을 누르면 조건과 기간이 펼쳐져요</p>
           </div>
         </section>
       `;
