@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.20 오전 10:39 업데이트",
+  "updatedAt": "2026.12.21 오전 10:47 업데이트",
   "schemaVersion": 4,
   "payData": {
     "naver": {
@@ -562,7 +562,7 @@
       "condition": "12/21 오픈 · 카카오페이 쿠폰 1매 · 매장 POS에서 동일 사이즈 2잔 주문",
       "startDate": "2026-12-21",
       "endDate": "2026-12-30",
-      "state": "upcoming"
+      "state": "active"
     }
   ],
   "extraBenefits": [
