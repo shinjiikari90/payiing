@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.22 오후 12:39 업데이트",
+  "updatedAt": "2026.12.23 오전 7:04 업데이트",
   "schemaVersion": 4,
   "payData": {
     "naver": {
@@ -566,6 +566,42 @@
     }
   ],
   "extraBenefits": [
+    {
+      "id": "skt-tday-tlj-300",
+      "provider": "SKT",
+      "providerType": "telecom",
+      "brands": [
+        "뚜레쥬르"
+      ],
+      "title": "SKT T day × 뚜레쥬르, 1,000원당 300원 할인 또는 300P 적립",
+      "benefitText": "1,000원당 300원 할인 또는 300P 적립 (정가 2만원까지, 최대 6,000원)",
+      "period": "2026.12.23 하루 (오전 9시 ~ 오후 11시 59분)",
+      "startDate": "2026-12-23",
+      "endDate": "2026-12-23",
+      "addedAt": "2026-12-23",
+      "state": "active",
+      "condition": "T멤버십 앱 T day 혜택 카드의 '매직 바코드'를 결제 전 매장 직원에게 제시하세요. 클럽 프리미엄 고객은 1,000원당 500원 할인 또는 500P 적립(최대 10,000원)이고, 클럽 프리미엄 찬스 매직 바코드를 제시해야 해요. 키오스크와 일반 바코드·캡처한 바코드로는 적용되지 않으며, 할인형·적립형 중 하나를 골라 기간 중 1회만 받을 수 있어요. 다른 할인·쿠폰·기프티콘과 중복되지 않고 휴게소·역사·숍인숍 등 일부 매장은 제외됩니다.",
+      "sourceLabel": "SKT T멤버십 T day",
+      "sourceUrl": "https://sktmembership.tworld.co.kr/mps/pc-bff/program/tday.do"
+    },
+    {
+      "id": "tenpercent-loopy-topping-free",
+      "provider": "텐퍼센트커피 앱",
+      "providerType": "brand",
+      "brands": [
+        "텐퍼센트커피"
+      ],
+      "title": "텐퍼센트커피 × 잔망루피, 딸기 치즈폼 라떼 토핑 무료 추가",
+      "benefitText": "공식 앱에서 딸기 치즈폼 라떼 주문 시 토핑 무료 추가",
+      "period": "2026.12.22 ~ 12.25",
+      "startDate": "2026-12-22",
+      "endDate": "2026-12-25",
+      "addedAt": "2026-12-23",
+      "state": "active",
+      "condition": "텐퍼센트커피 공식 앱으로 '잔망루피 딸기 치즈폼 라떼'를 주문하면 토핑(동결건조 딸기 다이스)을 무료로 추가할 수 있어요. 공식 앱 주문 전용 혜택이며, 같은 기간 잔망루피 리유저블 콜드컵도 12/22 오후 1시부터 한정 판매해요.",
+      "sourceLabel": "매일경제 보도",
+      "sourceUrl": "https://www.mk.co.kr/news/business/12239451"
+    },
     {
       "id": "happypointplus-paris-cake-50",
       "provider": "해피포인트",

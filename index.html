@@ -114,7 +114,7 @@
       display: none !important;
     }
 
-    /* 추가 혜택(통신사·카드사·제휴 멤버십) 카드 — 0건이면 빈 박스 없이 숨김 */
+    /* 추가 혜택(통신사·카드사·제휴 멤버십·브랜드 앱) 카드 — 0건이면 빈 박스 없이 숨김 */
     #extra-benefit-section[hidden] {
       display: none !important;
     }
@@ -967,7 +967,7 @@
     }
 
     // promotions.json 을 읽기 전·실패 시 표시할 기준 시각 (내장 데이터와 함께 관리)
-    const LAST_UPDATED_FALLBACK = "2026.12.13 오전 8:47 업데이트";
+    const LAST_UPDATED_FALLBACK = "2026.12.23 오전 7:04 업데이트";
     let LAST_UPDATED = LAST_UPDATED_FALLBACK;
 
     /**
@@ -980,179 +980,245 @@
      */
     const SPOT_EVENTS_FALLBACK = [
       {
-        id: 'kakao-starbucks-latte-1plus1-1st',
-        title: '스타벅스 × 카카오페이 블랙 글레이즈드 라떼 1+1',
-        brands: ['스타벅스'],
-        payLabel: '카카오페이',
-        payType: 'kakao',
-        discountText: '2잔 중 1잔 무료 (1잔 값만 결제)',
-        condition: '카카오페이 쿠폰 받고 매장 POS에서 동일 사이즈 2잔 주문 · 1인 1매 · 공항 등 특수매장 제외',
-        startDate: '2026-12-10',
-        endDate: '2026-12-13',
-        addedAt: null,
-        state: 'active'
+        "id": "kakao-starbucks-latte-1plus1-1st",
+        "title": "스타벅스 × 카카오페이 블랙 글레이즈드 라떼 1+1",
+        "brands": [
+          "스타벅스"
+        ],
+        "payLabel": "카카오페이",
+        "payType": "kakao",
+        "discountText": "2잔 중 1잔 무료 (1잔 값만 결제)",
+        "condition": "카카오페이 쿠폰 받고 매장 POS에서 동일 사이즈 2잔 주문 · 1인 1매 · 공항 등 특수매장 제외",
+        "startDate": "2026-12-10",
+        "endDate": "2026-12-13",
+        "state": "expired"
       },
       {
-        id: 'toss-tenpercent-facepay-1000',
-        title: '텐퍼센트커피 × 토스페이 페이스페이 1,000원 할인',
-        brands: ['텐퍼센트커피'],
-        payLabel: '토스페이',
-        payType: 'toss',
-        discountText: '페이스페이로 결제하면 1,000원 할인',
-        condition: '토스 앱 페이스페이로 1원 이상 현장결제 · 기간 중 1인 1회 · 1천원 미만 결제 시 주문금액만큼 할인 · 다른 결제수단과 복합결제 불가 · 일부 매장·상품 제외',
-        startDate: '2026-12-03',
-        endDate: '2026-12-13',
-        addedAt: null,
-        state: 'active'
+        "id": "toss-tenpercent-facepay-1000",
+        "title": "텐퍼센트커피 × 토스페이 페이스페이 1,000원 할인",
+        "brands": [
+          "텐퍼센트커피"
+        ],
+        "payLabel": "토스페이",
+        "payType": "toss",
+        "discountText": "페이스페이로 결제하면 1,000원 할인",
+        "condition": "토스 앱 페이스페이로 1원 이상 현장결제 · 기간 중 1인 1회 · 1천원 미만 결제 시 주문금액만큼 할인 · 다른 결제수단과 복합결제 불가 · 일부 매장·상품 제외",
+        "startDate": "2026-12-03",
+        "endDate": "2026-12-13",
+        "state": "expired"
       },
       {
-        id: 'kakao-starbucks-gooddeal-2000',
-        title: '스타벅스 × 카카오페이 굿딜 2,000원 할인 쿠폰',
-        brands: ['스타벅스'],
-        payLabel: '카카오페이',
-        payType: 'kakao',
-        discountText: '굿딜로 2,100원 이상 결제하면 2,000원 자동 할인',
-        condition: '12/14 오전 10시 오픈 · 카카오페이 앱 결제 탭의 선착순 타임 쿠폰을 받은 뒤 굿딜 바코드로 매장 결제 · 쿠폰은 발급 후 2일 이내 사용 · 앱·온라인 주문 불가, 일부 매장 제외 · 선착순이라 조기 소진되거나 일부 대상에게만 제공될 수 있음',
-        startDate: '2026-12-14',
-        endDate: '2026-12-16',
-        addedAt: null,
-        state: 'active'
+        "id": "kakao-starbucks-gooddeal-2000",
+        "title": "스타벅스 × 카카오페이 굿딜 2,000원 할인 쿠폰",
+        "brands": [
+          "스타벅스"
+        ],
+        "payLabel": "카카오페이",
+        "payType": "kakao",
+        "discountText": "굿딜로 2,100원 이상 결제하면 2,000원 자동 할인",
+        "condition": "12/14 오전 10시 오픈 · 카카오페이 앱 결제 탭의 선착순 타임 쿠폰을 받은 뒤 굿딜 바코드로 매장 결제 · 쿠폰은 발급 후 2일 이내 사용 · 앱·온라인 주문 불가, 일부 매장 제외 · 선착순이라 조기 소진되거나 일부 대상에게만 제공될 수 있음",
+        "startDate": "2026-12-14",
+        "endDate": "2026-12-16",
+        "state": "expired"
       },
       {
-        id: 'kakao-starbucks-1plus1-2nd',
-        title: '스타벅스 × 카카오페이 1+1 쿠폰 2차',
-        brands: ['스타벅스'],
-        payLabel: '카카오페이',
-        payType: 'kakao',
-        discountText: '2잔 중 1잔 무료 (차수 대상 음료는 공지 확인)',
-        condition: '12/21 오픈 · 카카오페이 쿠폰 1매 · 매장 POS에서 동일 사이즈 2잔 주문',
-        startDate: '2026-12-21',
-        endDate: '2026-12-30',
-        addedAt: null,
-        state: 'upcoming'
+        "id": "kakao-starbucks-1plus1-2nd",
+        "title": "스타벅스 × 카카오페이 1+1 쿠폰 2차",
+        "brands": [
+          "스타벅스"
+        ],
+        "payLabel": "카카오페이",
+        "payType": "kakao",
+        "discountText": "2잔 중 1잔 무료 (차수 대상 음료는 공지 확인)",
+        "condition": "12/21 오픈 · 카카오페이 쿠폰 1매 · 매장 POS에서 동일 사이즈 2잔 주문",
+        "startDate": "2026-12-21",
+        "endDate": "2026-12-30",
+        "state": "active"
       }
     ];
     let SPOT_EVENTS = SPOT_EVENTS_FALLBACK;
 
     /**
      * =========================================================================
-     * 1-C. 추가 혜택 (통신사 멤버십 · 카드사 앱 · 제휴 멤버십)
+     * 1-C. 추가 혜택 (통신사 멤버십 · 카드사 앱 · 제휴 멤버십 · 브랜드 앱)
      *  - promotions.json 의 extraBenefits 와 동일한 구조. 3대 페이 밖에서 12월에 챙길 수 있는 혜택.
      *  - 날짜가 지난 항목은 refresh_promotions.py 가 정리하고, 화면에서도 한 번 더 걸러낸다.
      * =========================================================================
      */
     const EXTRA_BENEFITS_FALLBACK = [
       {
-        id: 'happypointplus-paris-cake-50',
-        provider: '해피포인트',
-        providerType: 'membership',
-        brands: ['파리바게뜨'],
-        title: '파리바게뜨 홀케이크, 해피포인트 플러스 결제 시 선착순 최대 50%',
-        benefitText: '홀케이크 결제 시 선착순 최대 50% (최대 15,000원)',
-        period: '2026.12.22 ~ 12.25 (ID당 1회 선착순)',
-        startDate: '2026-12-22',
-        endDate: '2026-12-25',
-        addedAt: '2026-12-22',
-        state: 'active',
-        condition: '파리바게뜨 매장에서 홀케이크를 해피포인트 플러스로 단독 결제하면 ID당 1회 선착순으로 최대 50%(최대 15,000원) 혜택을 받을 수 있습니다. 홀케이크만 해당되고, 다른 할인·쿠폰과는 중복되지 않으며, 온라인 배달·픽업 주문(해피오더·배달앱)과 휴게소·공항·인샵 등 일부 매장은 제외됩니다. 준비된 수량이 소진되면 조기 종료될 수 있습니다.',
-        sourceLabel: '뉴스1 보도',
-        sourceUrl: 'https://www.news1.kr/industry/distribution/6393178'
+        "id": "skt-tday-tlj-300",
+        "provider": "SKT",
+        "providerType": "telecom",
+        "brands": [
+          "뚜레쥬르"
+        ],
+        "title": "SKT T day × 뚜레쥬르, 1,000원당 300원 할인 또는 300P 적립",
+        "benefitText": "1,000원당 300원 할인 또는 300P 적립 (정가 2만원까지, 최대 6,000원)",
+        "period": "2026.12.23 하루 (오전 9시 ~ 오후 11시 59분)",
+        "startDate": "2026-12-23",
+        "endDate": "2026-12-23",
+        "addedAt": "2026-12-23",
+        "state": "active",
+        "condition": "T멤버십 앱 T day 혜택 카드의 '매직 바코드'를 결제 전 매장 직원에게 제시하세요. 클럽 프리미엄 고객은 1,000원당 500원 할인 또는 500P 적립(최대 10,000원)이고, 클럽 프리미엄 찬스 매직 바코드를 제시해야 해요. 키오스크와 일반 바코드·캡처한 바코드로는 적용되지 않으며, 할인형·적립형 중 하나를 골라 기간 중 1회만 받을 수 있어요. 다른 할인·쿠폰·기프티콘과 중복되지 않고 휴게소·역사·숍인숍 등 일부 매장은 제외됩니다.",
+        "sourceLabel": "SKT T멤버십 T day",
+        "sourceUrl": "https://sktmembership.tworld.co.kr/mps/pc-bff/program/tday.do"
       },
       {
-        id: 'kt-daldal-bakery',
-        provider: 'KT',
-        providerType: 'telecom',
-        brands: ['파리바게뜨', '뚜레쥬르'],
-        title: 'KT 멤버십 달.달.혜택 4,000원 할인',
-        benefitText: '1만원 이상 구매 시 4,000원 할인 (최대 40%)',
-        period: '2026.12.01 ~ 12.31 (전 등급·평일/주말)',
-        startDate: '2026-12-01',
-        endDate: '2026-12-31',
-        addedAt: null,
-        state: 'active',
-        condition: 'KT멤버십 앱에서 달.달.혜택 쿠폰을 받아 파리바게뜨·뚜레쥬르 중 한 곳에서 1만원 이상 결제. 두 곳에서 각각 받는 것이 아니라 통합 월 1회이며, 타 할인·쿠폰과 중복되지 않습니다.',
-        sourceLabel: '파리바게뜨 공지·KT 멤버십',
-        sourceUrl: 'https://www.paris.co.kr/promotion/kt-membership-dec-2026/'
+        "id": "tenpercent-loopy-topping-free",
+        "provider": "텐퍼센트커피 앱",
+        "providerType": "brand",
+        "brands": [
+          "텐퍼센트커피"
+        ],
+        "title": "텐퍼센트커피 × 잔망루피, 딸기 치즈폼 라떼 토핑 무료 추가",
+        "benefitText": "공식 앱에서 딸기 치즈폼 라떼 주문 시 토핑 무료 추가",
+        "period": "2026.12.22 ~ 12.25",
+        "startDate": "2026-12-22",
+        "endDate": "2026-12-25",
+        "addedAt": "2026-12-23",
+        "state": "active",
+        "condition": "텐퍼센트커피 공식 앱으로 '잔망루피 딸기 치즈폼 라떼'를 주문하면 토핑(동결건조 딸기 다이스)을 무료로 추가할 수 있어요. 공식 앱 주문 전용 혜택이며, 같은 기간 잔망루피 리유저블 콜드컵도 12/22 오후 1시부터 한정 판매해요.",
+        "sourceLabel": "매일경제 보도",
+        "sourceUrl": "https://www.mk.co.kr/news/business/12239451"
       },
       {
-        id: 'shinhan-mega-500p',
-        provider: '신한카드',
-        providerType: 'card',
-        brands: ['메가MGC커피'],
-        title: '신한 슈퍼SOL·SOL페이로 결제하면 500P 적립',
-        benefitText: '1,000원 이상 결제 시 500P',
-        period: '2026.12.01 ~ 12.31 (1인 1회)',
-        startDate: '2026-12-01',
-        endDate: '2026-12-31',
-        addedAt: null,
-        state: 'active',
-        condition: '메가MGC커피 매장에서 신한 슈퍼SOL/SOL페이 터치·바코드·QR로 1,000원 이상 결제. 삼성페이·네이버페이·카카오페이 등 간편결제와 메가오더·배달 등 온라인 주문은 제외됩니다. 포인트는 2027.1.13 지급.',
-        sourceLabel: '신한카드 이벤트',
-        sourceUrl: 'https://www.shinhancard.com/pconts/html/benefit/event/2015002_2239.html'
+        "id": "happypointplus-paris-cake-50",
+        "provider": "해피포인트",
+        "providerType": "membership",
+        "brands": [
+          "파리바게뜨"
+        ],
+        "title": "파리바게뜨 홀케이크, 해피포인트 플러스 결제 시 선착순 최대 50%",
+        "benefitText": "홀케이크 결제 시 선착순 최대 50% (최대 15,000원)",
+        "period": "2026.12.22 ~ 12.25 (ID당 1회 선착순)",
+        "startDate": "2026-12-22",
+        "endDate": "2026-12-25",
+        "addedAt": "2026-12-22",
+        "state": "active",
+        "condition": "파리바게뜨 매장에서 홀케이크를 해피포인트 플러스로 단독 결제하면 ID당 1회 선착순으로 최대 50%(최대 15,000원) 혜택을 받을 수 있습니다. 홀케이크만 해당되고, 다른 할인·쿠폰과는 중복되지 않으며, 온라인 배달·픽업 주문(해피오더·배달앱)과 휴게소·공항·인샵 등 일부 매장은 제외됩니다. 준비된 수량이 소진되면 조기 종료될 수 있습니다.",
+        "sourceLabel": "뉴스1 보도",
+        "sourceUrl": "https://www.news1.kr/industry/distribution/6393178"
       },
       {
-        id: 'telecom-tlj-always',
-        provider: '통신사 3사',
-        providerType: 'telecom',
-        brands: ['뚜레쥬르'],
-        title: '통신사 멤버십 상시 할인 (뚜레쥬르)',
-        benefitText: '1,000원당 최대 150원 · 하루 1회',
-        period: '상시 운영 (2026.12 확인)',
-        startDate: null,
-        endDate: null,
-        addedAt: null,
-        state: 'active',
-        condition: '결제 전 멤버십 앱 바코드를 제시하세요. SKT VIP·GOLD 1,000원당 150원 / SILVER 50원, KT VVIP·VIP·GOLD 150원 / SILVER·WHITE·일반 100원, LG U+ VVIP 150원 / VIP 100원 / 우수 50원. 1일 1회, 일부 특수 매장 제외.',
-        sourceLabel: '뚜레쥬르 제휴 혜택',
-        sourceUrl: 'https://www.tlj.co.kr/membership/partner.asp'
+        "id": "hana-megapick-1000",
+        "provider": "하나카드",
+        "providerType": "card",
+        "brands": [
+          "메가MGC커피"
+        ],
+        "title": "하나Pick 신청하면 메가MGC커피 1,000원 청구할인",
+        "benefitText": "하나Pick 신청 후 5,000원 이상 결제 시 1,000원 청구할인",
+        "period": "2026.12.18 ~ 12.31 (1인 1회)",
+        "startDate": "2026-12-18",
+        "endDate": "2026-12-31",
+        "state": "active",
+        "condition": "하나카드 앱에서 하나Pick을 신청한 뒤 행사 기간에 메가MGC커피에서 하나카드로 5,000원 이상 결제하면 1,000원이 청구할인됩니다. 기간 중 1인 1회이고, 배달앱·선불카드·기프트카드·온누리상품권 결제는 제외되며 다른 청구할인과 중복되지 않습니다.",
+        "sourceLabel": "하나카드 이벤트",
+        "sourceUrl": "https://m.hanacard.co.kr/MKEVT1010M.web?EVN_SEQ=60677"
       },
       {
-        id: 'skt-paris-always',
-        provider: 'SKT',
-        providerType: 'telecom',
-        brands: ['파리바게뜨'],
-        title: 'T멤버십 상시 할인 (파리바게뜨)',
-        benefitText: '1,000원당 50~100원 (등급별)',
-        period: '상시 운영 (2026.12 확인)',
-        startDate: null,
-        endDate: null,
-        addedAt: null,
-        state: 'active',
-        condition: '결제 전 T멤버십 앱 일회용 바코드(20분마다 갱신)를 제시하세요. VIP·GOLD 모바일카드 1,000원당 100원, SILVER·플라스틱카드 50원. 1일 1회, 1,000원 이상 결제, 휴게소·역사 등 특수 매장 제외.',
-        sourceLabel: 'T멤버십 제휴 브랜드',
-        sourceUrl: 'https://sktmembership.tworld.co.kr/mps/pc-bff/benefitbrand/detail.do?brandId=1053'
+        "id": "kt-daldal-bakery",
+        "provider": "KT",
+        "providerType": "telecom",
+        "brands": [
+          "파리바게뜨",
+          "뚜레쥬르"
+        ],
+        "title": "KT 멤버십 달.달.혜택 4,000원 할인",
+        "benefitText": "1만원 이상 구매 시 4,000원 할인 (최대 40%)",
+        "period": "2026.12.01 ~ 12.31 (전 등급·평일/주말)",
+        "startDate": "2026-12-01",
+        "endDate": "2026-12-31",
+        "state": "active",
+        "condition": "KT멤버십 앱에서 달.달.혜택 쿠폰을 받아 파리바게뜨·뚜레쥬르 중 한 곳에서 1만원 이상 결제. 두 곳에서 각각 받는 것이 아니라 통합 월 1회이며, 타 할인·쿠폰과 중복되지 않습니다.",
+        "sourceLabel": "파리바게뜨 공지·KT 멤버십",
+        "sourceUrl": "https://www.paris.co.kr/promotion/kt-membership-dec-2026/"
       },
       {
-        id: 'shinhan-happyorder-paris',
-        provider: '신한카드',
-        providerType: 'card',
-        brands: ['파리바게뜨'],
-        title: '해피오더 X-MAS 예약 2,000원 즉시할인',
-        benefitText: '1만5천원 이상 결제 시 2,000원',
-        period: '2026.11.11 ~ 12.23 (일 200명 선착순)',
-        startDate: '2026-11-11',
-        endDate: '2026-12-23',
-        addedAt: null,
-        state: 'active',
-        condition: '해피오더 앱에서 X-MAS 사전예약 제품을 1만5천원 이상 신한 슈퍼SOL/SOL페이로 결제하세요. 매일 오전 9시30분부터 선착순 200명이며, 간편결제는 제외됩니다.',
-        sourceLabel: '신한카드 이벤트',
-        sourceUrl: 'https://www.shinhancard.com/pconts/html/benefit/event/2014837_2239.html'
+        "id": "kt-daldal-starbucks-1plus1",
+        "provider": "KT",
+        "providerType": "telecom",
+        "brands": [
+          "스타벅스"
+        ],
+        "title": "KT 멤버십 달.달.혜택 아메리카노 Tall 1+1",
+        "benefitText": "아메리카노 Tall 1잔 결제 시 1잔 무료",
+        "period": "2026.12.01 ~ 12.31 (기간 중 1회)",
+        "startDate": "2026-12-01",
+        "endDate": "2026-12-31",
+        "state": "active",
+        "condition": "KT멤버십 앱에서 달.달.혜택 쿠폰을 받아 스타벅스 앱에 등록한 뒤 매장에서 아메리카노 Tall을 주문하면 같은 음료 1잔을 더 받을 수 있습니다. 기간 중 1회, 선착순 20만명으로 수량이 소진되면 조기 마감되며, 미군부대·공항 입점 매장과 일부 리저브 매장은 제외됩니다.",
+        "sourceLabel": "KT 멤버십",
+        "sourceUrl": "https://app.membership.kt.com/eventpage/evn934670111/MYSBUK22.html?strCode=Web"
       },
       {
-        id: 'skt-tday-paris-christmas',
-        provider: 'SKT',
-        providerType: 'telecom',
-        brands: ['파리바게뜨'],
-        title: 'T day Week, 크리스마스 선물 6종 할인',
-        benefitText: '일반 20% (최대 6,000원) · VIP 40% (최대 8,000원)',
-        period: '2026.12.14 ~ 12.18',
-        startDate: '2026-12-14',
-        endDate: '2026-12-18',
-        addedAt: null,
-        state: 'upcoming',
-        condition: 'T멤버십 앱 T day에서 쿠폰을 받아 매장 직원에게 바코드를 제시하세요. 대상은 윈터 롤케익 등 크리스마스 선물 6종이며, 파리바게뜨 앱·QR 결제와 타 행사·쿠폰은 중복되지 않습니다.',
-        sourceLabel: 'SKT T day',
-        sourceUrl: 'https://sktmembership.tworld.co.kr/mps/pc-bff/program/tday.do'
+        "id": "shinhan-mega-500p",
+        "provider": "신한카드",
+        "providerType": "card",
+        "brands": [
+          "메가MGC커피"
+        ],
+        "title": "신한 슈퍼SOL·SOL페이로 결제하면 500P 적립",
+        "benefitText": "1,000원 이상 결제 시 500P",
+        "period": "2026.12.01 ~ 12.31 (1인 1회)",
+        "startDate": "2026-12-01",
+        "endDate": "2026-12-31",
+        "state": "active",
+        "condition": "메가MGC커피 매장에서 신한 슈퍼SOL/SOL페이 터치·바코드·QR로 1,000원 이상 결제. 삼성페이·네이버페이·카카오페이 등 간편결제와 메가오더·배달 등 온라인 주문은 제외됩니다. 포인트는 2027.1.13 지급.",
+        "sourceLabel": "신한카드 이벤트",
+        "sourceUrl": "https://www.shinhancard.com/pconts/html/benefit/event/2015002_2239.html"
+      },
+      {
+        "id": "telecom-tlj-always",
+        "provider": "통신사 3사",
+        "providerType": "telecom",
+        "brands": [
+          "뚜레쥬르"
+        ],
+        "title": "통신사 멤버십 상시 할인 (뚜레쥬르)",
+        "benefitText": "1,000원당 최대 150원 · 하루 1회",
+        "period": "상시 운영 (2026.12 확인)",
+        "startDate": null,
+        "endDate": null,
+        "state": "active",
+        "condition": "결제 전 멤버십 앱 바코드를 제시하세요. SKT VIP·GOLD 1,000원당 150원 / SILVER 50원, KT VVIP·VIP·GOLD 150원 / SILVER·WHITE·일반 100원, LG U+ VVIP 150원 / VIP 100원 / 우수 50원. 1일 1회, 일부 특수 매장 제외.",
+        "sourceLabel": "뚜레쥬르 제휴 혜택",
+        "sourceUrl": "https://www.tlj.co.kr/membership/partner.asp"
+      },
+      {
+        "id": "skt-paris-always",
+        "provider": "SKT",
+        "providerType": "telecom",
+        "brands": [
+          "파리바게뜨"
+        ],
+        "title": "T멤버십 상시 할인 (파리바게뜨)",
+        "benefitText": "1,000원당 50~100원 (등급별)",
+        "period": "상시 운영 (2026.12 확인)",
+        "startDate": null,
+        "endDate": null,
+        "state": "active",
+        "condition": "결제 전 T멤버십 앱 일회용 바코드(20분마다 갱신)를 제시하세요. VIP·GOLD 모바일카드 1,000원당 100원, SILVER·플라스틱카드 50원. 1일 1회, 1,000원 이상 결제, 휴게소·역사 등 특수 매장 제외.",
+        "sourceLabel": "T멤버십 제휴 브랜드",
+        "sourceUrl": "https://sktmembership.tworld.co.kr/mps/pc-bff/benefitbrand/detail.do?brandId=1053"
+      },
+      {
+        "id": "shinhan-happyorder-paris",
+        "provider": "신한카드",
+        "providerType": "card",
+        "brands": [
+          "파리바게뜨"
+        ],
+        "title": "해피오더 X-MAS 예약 2,000원 즉시할인",
+        "benefitText": "1만5천원 이상 결제 시 2,000원",
+        "period": "2026.11.11 ~ 12.23 (일 200명 선착순)",
+        "startDate": "2026-11-11",
+        "endDate": "2026-12-23",
+        "state": "active",
+        "condition": "해피오더 앱에서 X-MAS 사전예약 제품을 1만5천원 이상 신한 슈퍼SOL/SOL페이로 결제하세요. 매일 오전 9시30분부터 선착순 200명이며, 간편결제는 제외됩니다.",
+        "sourceLabel": "신한카드 이벤트",
+        "sourceUrl": "https://www.shinhancard.com/pconts/html/benefit/event/2014837_2239.html"
       }
     ];
     let EXTRA_BENEFITS = EXTRA_BENEFITS_FALLBACK;
@@ -1203,10 +1269,13 @@
       const brand = (item.brands || [])[0] || '';
       const text = `${item.benefitText || ''} ${item.title || ''}`;
       const pct = /(\d+(?:\.\d+)?%)/.exec(text);
+      const won = /(\d[\d,]*원)\s*(?:즉시|청구)?\s*(?:할인|적립)/.exec(text);
       const point = /(\d[\d,]*P)\b/i.exec(text);
-      const won = /(\d[\d,]*원)/.exec(text);
-      const short = pct ? pct[1] : (point ? `${point[1]} 적립` : (won ? `${won[1]} 할인` : ''));
-      const parts = [brand, item.provider, short].filter(Boolean);
+      const short = pct ? pct[1] : (won ? `${won[1]} 할인` : (point ? `${point[1]} 적립` : ''));
+      // 브랜드 자체 앱 혜택처럼 provider 가 브랜드명과 겹치면 한 번만 보여준다.
+      const provider = (item.provider && brand && (item.provider === brand || item.provider.startsWith(brand) || brand.startsWith(item.provider))) ? '' : item.provider;
+      const detail = short || item.benefitText || '';
+      const parts = [brand, provider, detail].filter(Boolean);
       return parts.length ? parts.join(' ') : String(item.title || '').trim();
     }
 
@@ -1635,7 +1704,7 @@
     }
 
     function providerChipStyle(provider) {
-      const map = { '신한카드': '#0046FF', '하나카드': '#008485', '해피포인트': '#0B116C', 'KT': '#E60012', 'SKT': '#EA002C', '통신사 3사': '#374151' };
+      const map = { '신한카드': '#0046FF', '하나카드': '#008485', '해피포인트': '#0B116C', 'KT': '#E60012', 'SKT': '#EA002C', '통신사 3사': '#374151', '텐퍼센트커피 앱': '#111827' };
       return `background-color: ${map[provider] || '#374151'}; color: #FFFFFF;`;
     }
 
@@ -1648,7 +1717,8 @@
         extra_count: items.length,
         telecom_count: items.filter(i => i.providerType === 'telecom').length,
         card_count: items.filter(i => i.providerType === 'card').length,
-        membership_count: items.filter(i => i.providerType === 'membership').length
+        membership_count: items.filter(i => i.providerType === 'membership').length,
+        brand_count: items.filter(i => i.providerType === 'brand').length
       });
     }
 
@@ -1745,14 +1815,16 @@
       const telecomCount = items.filter(i => i.providerType === 'telecom').length;
       const cardCount = items.filter(i => i.providerType === 'card').length;
       const membershipCount = items.filter(i => i.providerType === 'membership').length;
+      const brandCount = items.filter(i => i.providerType === 'brand').length;
       const countLabel = [
         telecomCount ? `통신사 ${telecomCount}건` : '',
         cardCount ? `카드사 ${cardCount}건` : '',
-        membershipCount ? `제휴 멤버십 ${membershipCount}건` : ''
+        membershipCount ? `제휴 멤버십 ${membershipCount}건` : '',
+        brandCount ? `브랜드 앱 ${brandCount}건` : ''
       ].filter(Boolean).join(' · ');
 
       return `
-        <section id="extra-benefit-section" class="bg-white border border-gray-200/80 rounded-2xl p-4 shadow-sm space-y-3" aria-label="통신사·카드사·제휴 멤버십 추가 혜택">
+        <section id="extra-benefit-section" class="bg-white border border-gray-200/80 rounded-2xl p-4 shadow-sm space-y-3" aria-label="통신사·카드사·제휴 멤버십·브랜드 앱 추가 혜택">
           <button
             type="button"
             id="extra-section-toggle"
@@ -1766,7 +1838,7 @@
               <span class="flex items-center gap-1.5 text-[15px] font-extrabold text-gray-900">
                 <span>🙌</span> 아쉬우시다면, 추가 혜택도 구경해보세요
               </span>
-              <span class="block text-[11px] text-gray-400 mt-0.5">3대 페이 외 통신사·카드사·제휴 멤버십에서 챙길 수 있는 12월 혜택이에요</span>
+              <span class="block text-[11px] text-gray-400 mt-0.5">3대 페이 외 통신사·카드사·제휴 멤버십·브랜드 앱에서 챙길 수 있는 12월 혜택이에요</span>
             </span>
             <span id="extra-section-toggle-pill" class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors hover:brightness-95 ${extraSectionOpen ? 'bg-slate-200 text-slate-600' : 'bg-slate-900 text-white'}">
               <span id="extra-section-toggle-label" class="whitespace-nowrap">${extraSectionOpen ? '접기' : items.length + '건 보기'}</span>
@@ -2225,7 +2297,7 @@ async function loadLatestPromotions() {
             ${renderUpcomingHighlights()}
           </section>
 
-          <!-- 🙌 3대 페이 외 추가 혜택 (통신사 멤버십 · 카드사 앱) -->
+          <!-- 🙌 3대 페이 외 추가 혜택 (통신사 멤버십 · 카드사 앱 · 브랜드 앱) -->
           ${renderExtraSection()}
         </div>
       `;
