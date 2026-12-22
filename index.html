@@ -135,6 +135,25 @@
     details[open] .spot-toggle-close {
       display: inline;
     }
+
+    /* 신규 추가 혜택 바로가기 클릭 시 대상 카드를 잠깐 강조 */
+    @keyframes newCardFlash {
+      0% {
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.22);
+        background-color: #F1F5F9;
+      }
+      70% {
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.12);
+        background-color: #F8FAFC;
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(15, 23, 42, 0);
+      }
+    }
+    .new-card-flash {
+      animation: newCardFlash 1.8s ease-out;
+      border-color: #94A3B8 !important;
+    }
   </style>
 </head>
 <body oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
@@ -970,6 +989,7 @@
         condition: '카카오페이 쿠폰 받고 매장 POS에서 동일 사이즈 2잔 주문 · 1인 1매 · 공항 등 특수매장 제외',
         startDate: '2026-12-10',
         endDate: '2026-12-13',
+        addedAt: null,
         state: 'active'
       },
       {
@@ -982,6 +1002,7 @@
         condition: '토스 앱 페이스페이로 1원 이상 현장결제 · 기간 중 1인 1회 · 1천원 미만 결제 시 주문금액만큼 할인 · 다른 결제수단과 복합결제 불가 · 일부 매장·상품 제외',
         startDate: '2026-12-03',
         endDate: '2026-12-13',
+        addedAt: null,
         state: 'active'
       },
       {
@@ -994,6 +1015,7 @@
         condition: '12/14 오전 10시 오픈 · 카카오페이 앱 결제 탭의 선착순 타임 쿠폰을 받은 뒤 굿딜 바코드로 매장 결제 · 쿠폰은 발급 후 2일 이내 사용 · 앱·온라인 주문 불가, 일부 매장 제외 · 선착순이라 조기 소진되거나 일부 대상에게만 제공될 수 있음',
         startDate: '2026-12-14',
         endDate: '2026-12-16',
+        addedAt: null,
         state: 'active'
       },
       {
@@ -1006,6 +1028,7 @@
         condition: '12/21 오픈 · 카카오페이 쿠폰 1매 · 매장 POS에서 동일 사이즈 2잔 주문',
         startDate: '2026-12-21',
         endDate: '2026-12-30',
+        addedAt: null,
         state: 'upcoming'
       }
     ];
@@ -1020,6 +1043,22 @@
      */
     const EXTRA_BENEFITS_FALLBACK = [
       {
+        id: 'happypointplus-paris-cake-50',
+        provider: '해피포인트',
+        providerType: 'membership',
+        brands: ['파리바게뜨'],
+        title: '파리바게뜨 홀케이크, 해피포인트 플러스 결제 시 선착순 최대 50%',
+        benefitText: '홀케이크 결제 시 선착순 최대 50% (최대 15,000원)',
+        period: '2026.12.22 ~ 12.25 (ID당 1회 선착순)',
+        startDate: '2026-12-22',
+        endDate: '2026-12-25',
+        addedAt: '2026-12-22',
+        state: 'active',
+        condition: '파리바게뜨 매장에서 홀케이크를 해피포인트 플러스로 단독 결제하면 ID당 1회 선착순으로 최대 50%(최대 15,000원) 혜택을 받을 수 있습니다. 홀케이크만 해당되고, 다른 할인·쿠폰과는 중복되지 않으며, 온라인 배달·픽업 주문(해피오더·배달앱)과 휴게소·공항·인샵 등 일부 매장은 제외됩니다. 준비된 수량이 소진되면 조기 종료될 수 있습니다.',
+        sourceLabel: '뉴스1 보도',
+        sourceUrl: 'https://www.news1.kr/industry/distribution/6393178'
+      },
+      {
         id: 'kt-daldal-bakery',
         provider: 'KT',
         providerType: 'telecom',
@@ -1029,6 +1068,7 @@
         period: '2026.12.01 ~ 12.31 (전 등급·평일/주말)',
         startDate: '2026-12-01',
         endDate: '2026-12-31',
+        addedAt: null,
         state: 'active',
         condition: 'KT멤버십 앱에서 달.달.혜택 쿠폰을 받아 파리바게뜨·뚜레쥬르 중 한 곳에서 1만원 이상 결제. 두 곳에서 각각 받는 것이 아니라 통합 월 1회이며, 타 할인·쿠폰과 중복되지 않습니다.',
         sourceLabel: '파리바게뜨 공지·KT 멤버십',
@@ -1044,6 +1084,7 @@
         period: '2026.12.01 ~ 12.31 (1인 1회)',
         startDate: '2026-12-01',
         endDate: '2026-12-31',
+        addedAt: null,
         state: 'active',
         condition: '메가MGC커피 매장에서 신한 슈퍼SOL/SOL페이 터치·바코드·QR로 1,000원 이상 결제. 삼성페이·네이버페이·카카오페이 등 간편결제와 메가오더·배달 등 온라인 주문은 제외됩니다. 포인트는 2027.1.13 지급.',
         sourceLabel: '신한카드 이벤트',
@@ -1059,6 +1100,7 @@
         period: '상시 운영 (2026.12 확인)',
         startDate: null,
         endDate: null,
+        addedAt: null,
         state: 'active',
         condition: '결제 전 멤버십 앱 바코드를 제시하세요. SKT VIP·GOLD 1,000원당 150원 / SILVER 50원, KT VVIP·VIP·GOLD 150원 / SILVER·WHITE·일반 100원, LG U+ VVIP 150원 / VIP 100원 / 우수 50원. 1일 1회, 일부 특수 매장 제외.',
         sourceLabel: '뚜레쥬르 제휴 혜택',
@@ -1074,6 +1116,7 @@
         period: '상시 운영 (2026.12 확인)',
         startDate: null,
         endDate: null,
+        addedAt: null,
         state: 'active',
         condition: '결제 전 T멤버십 앱 일회용 바코드(20분마다 갱신)를 제시하세요. VIP·GOLD 모바일카드 1,000원당 100원, SILVER·플라스틱카드 50원. 1일 1회, 1,000원 이상 결제, 휴게소·역사 등 특수 매장 제외.',
         sourceLabel: 'T멤버십 제휴 브랜드',
@@ -1089,6 +1132,7 @@
         period: '2026.11.11 ~ 12.23 (일 200명 선착순)',
         startDate: '2026-11-11',
         endDate: '2026-12-23',
+        addedAt: null,
         state: 'active',
         condition: '해피오더 앱에서 X-MAS 사전예약 제품을 1만5천원 이상 신한 슈퍼SOL/SOL페이로 결제하세요. 매일 오전 9시30분부터 선착순 200명이며, 간편결제는 제외됩니다.',
         sourceLabel: '신한카드 이벤트',
@@ -1104,6 +1148,7 @@
         period: '2026.12.14 ~ 12.18',
         startDate: '2026-12-14',
         endDate: '2026-12-18',
+        addedAt: null,
         state: 'upcoming',
         condition: 'T멤버십 앱 T day에서 쿠폰을 받아 매장 직원에게 바코드를 제시하세요. 대상은 윈터 롤케익 등 크리스마스 선물 6종이며, 파리바게뜨 앱·QR 결제와 타 행사·쿠폰은 중복되지 않습니다.',
         sourceLabel: 'SKT T day',
@@ -1125,6 +1170,64 @@
       ongoing: 'bg-gray-100 text-gray-600'
     };
     const SPOT_RANK = { today_end: 0, d1: 1, ongoing: 2 };
+
+    // 최근 추가된 혜택 표시 기간 (addedAt 기준, KST 오늘과의 일수 차이)
+    //  - 상단 한 줄 바: 오늘·어제 추가된 항목까지 (0~1일)
+    //  - 카드 NEW 배지 : 오늘·어제·그제 추가된 항목까지 (0~2일)
+    const NEW_BAR_MAX_DAYS = 1;
+    const NEW_BADGE_MAX_DAYS = 2;
+
+    /** addedAt(YYYY-MM-DD)이 오늘(KST)로부터 며칠 전인지 — 빈 값·형식 오류·미래 날짜는 null */
+    function addedDaysAgo(value) {
+      const added = parseDateMs(value);
+      if (added === null) return null;
+      const diff = Math.round((todayKstMs() - added) / DAY_MS);
+      return diff < 0 ? null : diff;
+    }
+
+    function isNewlyAdded(item, maxDays) {
+      const diff = addedDaysAgo(item && item.addedAt);
+      return diff !== null && diff <= maxDays;
+    }
+
+    /** 카드에 붙는 작은 NEW 배지 (기간이 지나면 자동으로 사라짐) */
+    function newBadgeHtml(item) {
+      if (!isNewlyAdded(item, NEW_BADGE_MAX_DAYS)) return '';
+      return '<span class="shrink-0 text-[9.5px] font-extrabold tracking-wide text-white bg-slate-900 px-1.5 py-[1px] rounded leading-[1.35]">NEW</span>';
+    }
+
+    /** 상단 한 줄 바에 쓸 짧은 제목 */
+    function newBarLabel(entry) {
+      const item = entry.item;
+      if (entry.kind === 'spot') return String(item.title || '').trim();
+      const brand = (item.brands || [])[0] || '';
+      const text = `${item.benefitText || ''} ${item.title || ''}`;
+      const pct = /(\d+(?:\.\d+)?%)/.exec(text);
+      const point = /(\d[\d,]*P)\b/i.exec(text);
+      const won = /(\d[\d,]*원)/.exec(text);
+      const short = pct ? pct[1] : (point ? `${point[1]} 적립` : (won ? `${won[1]} 할인` : ''));
+      const parts = [brand, item.provider, short].filter(Boolean);
+      return parts.length ? parts.join(' ') : String(item.title || '').trim();
+    }
+
+    /** 최근 1~2일 안에 추가된 (그리고 화면에 보이는) 항목 — 바 노출과 클릭 이동 대상 계산용 */
+    function recentNewItems() {
+      const list = [];
+      (SPOT_EVENTS || []).forEach(ev => {
+        if (spotStatus(ev) === 'hidden') return;
+        const diff = addedDaysAgo(ev.addedAt);
+        if (diff === null || diff > NEW_BAR_MAX_DAYS) return;
+        list.push({ kind: 'spot', id: ev.id, diff, addedAt: ev.addedAt, item: ev, label: newBarLabel({ kind: 'spot', item: ev }) });
+      });
+      visibleExtraBenefits().forEach(item => {
+        const diff = addedDaysAgo(item.addedAt);
+        if (diff === null || diff > NEW_BAR_MAX_DAYS) return;
+        list.push({ kind: 'extra', id: item.id, diff, addedAt: item.addedAt, item, label: newBarLabel({ kind: 'extra', item }) });
+      });
+      return list.sort((a, b) => (a.diff - b.diff)
+        || String(b.addedAt).localeCompare(String(a.addedAt))
+        || (a.kind === 'extra' ? -1 : 1));
+    }
 
     /** 스팟 혜택 상태 — 오늘이 마지막 날이면 '오늘 마감'이 최우선 */
     function spotStatus(ev) {
@@ -1233,6 +1336,7 @@
             <div class="flex items-center gap-1.5 flex-wrap min-w-0">
               <span style="${spotPayStyle(ev.payType)}" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md">${ev.payLabel}</span>
               <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${SPOT_BADGE_STYLE[status] || ''}">${SPOT_BADGE_TEXT[status] || ''}</span>
+              ${newBadgeHtml(ev)}
             </div>
             <span class="shrink-0 text-[10px] font-semibold text-gray-400 pt-0.5">~${monthDayLabel(end)}까지</span>
           </div>
@@ -1255,6 +1359,64 @@
             <span class="block text-[10.5px] text-gray-400 truncate">${(ev.brands || []).join(' · ')} · ${ev.condition}</span>
           </span>
           <span class="shrink-0 text-[11px] font-semibold text-gray-500">${range}</span>
+        </button>
+      `;
+    }
+
+    let newBarCursor = 0;
+
+    function flashNewCard(el) {
+      if (!el) return;
+      el.classList.remove('new-card-flash');
+      void el.offsetWidth;
+      el.classList.add('new-card-flash');
+      window.setTimeout(() => el.classList.remove('new-card-flash'), 1900);
+    }
+
+    /** 상단 한 줄 바 클릭 — 추가 혜택은 펼쳐서 그 카드로 이동, 스팟은 기존 스팟 상세로 이동 */
+    function onNewBarClick() {
+      const items = recentNewItems();
+      if (items.length === 0) return;
+      const entry = items[newBarCursor % items.length];
+      newBarCursor = (newBarCursor + 1) % items.length;
+      trackEvent('click_new_benefit', { item_id: entry.id, item_kind: entry.kind });
+      if (entry.kind === 'spot') {
+        onSpotEvent(entry.id);
+        return;
+      }
+      // 추가 혜택: 접혀 있으면 펌치고 해당 카드로 부드럽게 스크롤 + 잠깐 강조
+      const body = document.getElementById('extra-section-body');
+      if (body && body.classList.contains('hidden')) setExtraSectionOpen(true);
+      const card = document.getElementById('extra-card-' + entry.id);
+      if (!card) return;
+      try {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {
+        card.scrollIntoView();
+      }
+      flashNewCard(card);
+    }
+
+    /** 비교표 상단 '새로 추가된 혜택' 얇은 한 줄 바 — 최근 1~2일 안에 추가된 항목이 있을 때만 그린다. */
+    function renderNewBar() {
+      const items = recentNewItems();
+      if (items.length === 0) return '';
+      const first = items[0];
+      const more = items.length - 1;
+      return `
+        <button
+          type="button"
+          id="new-benefit-bar"
+          onclick="onNewBarClick()"
+          aria-label="새로 추가된 혜택 ${items.length}건 보기"
+          class="w-full mb-3 flex items-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.99] px-3 py-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all text-left"
+        >
+          <span class="shrink-0 text-[10px] font-extrabold tracking-wide text-white bg-slate-900 px-1.5 py-0.5 rounded-md leading-none">NEW</span>
+          <span class="min-w-0 flex-1 truncate text-[12.5px] font-bold text-slate-800">${first.label}</span>
+          ${more > 0 ? `<span class="shrink-0 text-[11px] font-bold text-slate-500">외 ${more}건</span>` : ''}
+          <svg class="shrink-0 w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
         </button>
       `;
     }
@@ -1512,11 +1674,11 @@
     }
 
     /** 추가 혜택 카드 헤더를 누르면 목록을 접고 펼친다 (기본값: 접힘). */
-    function toggleExtraSection() {
+    function setExtraSectionOpen(open) {
       const body = document.getElementById('extra-section-body');
       const btn = document.getElementById('extra-section-toggle');
       if (!body || !btn) return;
-      extraSectionOpen = body.classList.contains('hidden');
+      extraSectionOpen = !!open;
       body.classList.toggle('hidden', !extraSectionOpen);
       btn.setAttribute('aria-expanded', extraSectionOpen ? 'true' : 'false');
       const chevron = document.getElementById('extra-section-chevron');
@@ -1530,6 +1692,12 @@
         pill.classList.toggle('bg-slate-200', extraSectionOpen);
         pill.classList.toggle('text-slate-600', extraSectionOpen);
       }
+    }
+
+    function toggleExtraSection() {
+      const body = document.getElementById('extra-section-body');
+      if (!body) return;
+      setExtraSectionOpen(body.classList.contains('hidden'));
       trackEvent(extraSectionOpen ? 'open_extra_section' : 'close_extra_section', {
         extra_count: visibleExtraBenefits().length
       });
@@ -1545,7 +1713,7 @@
         const state = extraBenefitState(item);
         const brands = (item.brands || []).join(' · ');
         return `
-          <div class="rounded-xl border border-gray-200/80 bg-gray-50/60 overflow-hidden">
+          <div id="extra-card-${item.id}" class="rounded-xl border border-gray-200/80 bg-gray-50/60 overflow-hidden">
             <button
               onclick="toggleExtraDetail('${item.id}')"
               class="w-full text-left px-3.5 py-3 flex items-start gap-2.5 active:bg-gray-100/70 transition-colors"
@@ -1555,6 +1723,7 @@
               <span class="min-w-0 flex-1">
                 <span class="flex items-center gap-1.5">
                   <span class="text-[11px] font-bold text-gray-500">${brands}</span>
+                  ${newBadgeHtml(item)}
                   ${state === 'upcoming' ? '<span class="text-[10px] font-extrabold text-amber-600 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded">예정</span>' : ''}
                 </span>
                 <span class="block text-[13.5px] font-extrabold text-gray-900 leading-snug mt-0.5">${item.benefitText}</span>
@@ -2012,6 +2181,7 @@ async function loadLatestPromotions() {
 
           <!-- 직장인·학생 점심시간 한눈에 비교 요약 테이블 -->
           <section class="bg-gray-50 border border-gray-200/70 rounded-2xl p-4">
+            ${renderNewBar()}
             <div class="flex items-start justify-between gap-2 mb-3">
               <div class="min-w-0">
                 <h3 class="text-[14px] font-bold text-gray-900 flex items-center gap-1.5">
@@ -2099,6 +2269,7 @@ async function loadLatestPromotions() {
               : 'border-gray-200/90 bg-white shadow-[0_2px_8px_rgba(0,0,0,0.02)]'}">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${SPOT_BADGE_STYLE[status] || ''}">${SPOT_BADGE_TEXT[status] || ''}</span>
+                ${newBadgeHtml(ev)}
                 <span class="text-[10.5px] font-semibold text-gray-400">${spotRangeLabel(ev)}</span>
               </div>
               <h3 class="text-[15px] font-bold text-gray-900 leading-snug mt-1.5">${ev.title}</h3>

@@ -12,6 +12,7 @@
   6. summaryCount 를 실제 브랜드 수로 맞춘다.
   7. 프로모션 변동이 없더라도 updatedAt 을 현재 KST 시각으로 갱신해 저장한다.
      (방문자에게 '오늘 아침 새로 정리했다'는 사실이 보이도록 매일 시각을 새로 찍는다)
+     addedAt(신규 추가일, YYYY-MM-DD)은 지우지 않고 그대로 보존한다.
 
 종료 코드 1 = 검증 실패. 워크플로가 실패로 표시되고 원인이 로그에 남는다.
 """
@@ -64,6 +65,17 @@ def parse_iso(value):
         return datetime.date.fromisoformat(str(value)[:10])
     except ValueError:
         return None
+
+
+def validate_added_at(label, value):
+    """addedAt 은 선택 필드. 비어 있으면 통과, 있으면 YYYY-MM-DD 여야 한다.
+
+    값은 지우거나 바꾸지 않고 그대로 보존한다(화면의 NEW 바·배지 기간 계산에 쓰임).
+    """
+    if value in (None, ""):
+        return
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) or parse_iso(value) is None:
+        fail(f"{label}: addedAt 은 YYYY-MM-DD 형식이어야 합니다 (값: {value!r}).")
 
 
 def dates_from_period(period):
@@ -132,6 +144,8 @@ def validate_spot_events(data, today, changes):
         if start > end:
             fail(f"{label}: startDate({start}) 가 endDate({end}) 보다 늦습니다.")
 
+        validate_added_at(label, ev.get("addedAt"))
+
         new_state = spot_state(start, end, today)
         if ev.get("state") != new_state:
             old_state = ev.get("state")
@@ -192,6 +206,8 @@ def validate_extra_benefits(data, today, changes):
             fail(f"{label}: startDate/endDate 는 둘 다 null 이거나 YYYY-MM-DD 형식이어야 합니다.")
         elif start > end:
             fail(f"{label}: startDate({start}) 가 endDate({end}) 보다 늦습니다.")
+
+        validate_added_at(label, item.get("addedAt"))
 
         # 종료일이 지난 추가 혜택은 목록에서 자동 정리한다.
         if end is not None and today > end:
