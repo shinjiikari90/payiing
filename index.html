@@ -1295,7 +1295,7 @@
       });
       return list.sort((a, b) => (a.diff - b.diff)
         || String(b.addedAt).localeCompare(String(a.addedAt))
-        || (a.kind === 'extra' ? -1 : 1));
+        || (a.kind === b.kind ? 0 : (a.kind === 'extra' ? -1 : 1)));
     }
 
     /** 스팟 혜택 상태 — 오늘이 마지막 날이면 '오늘 마감'이 최우선 */
