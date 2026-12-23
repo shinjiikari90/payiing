@@ -1819,7 +1819,7 @@
         const state = extraBenefitState(item);
         const brands = (item.brands || []).join(' · ');
         return `
-          <div id="extra-card-${item.id}" class="rounded-xl border border-gray-200/80 bg-gray-50/60 overflow-hidden">
+          <div id="extra-card-${item.id}" class="rounded-2xl border border-gray-200/90 bg-white overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
             <button
               onclick="toggleExtraDetail('${item.id}')"
               class="w-full text-left px-3.5 py-3 flex items-start gap-2.5 active:bg-gray-100/70 transition-colors"
@@ -1839,7 +1839,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
               </svg>
             </button>
-            <div id="extra-detail-${item.id}" data-extra-detail class="hidden border-t border-gray-200/70 bg-white/70 px-3.5 py-3 space-y-1.5">
+            <div id="extra-detail-${item.id}" data-extra-detail class="hidden border-t border-gray-200/70 bg-gray-50/60 px-3.5 py-3 space-y-1.5">
               <p class="text-[11.5px] text-gray-600 leading-relaxed"><span class="font-bold text-gray-700">조건</span> · ${item.condition}</p>
               <p class="text-[11.5px] text-gray-600 leading-relaxed"><span class="font-bold text-gray-700">기간</span> · ${item.period}</p>
               <a href="${item.sourceUrl}" target="_blank" rel="noopener" onclick="trackEvent('click_extra_benefit_source', { extra_id: '${item.id}' })" class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 mt-0.5">${item.sourceLabel}에서 확인 <span>↗</span></a>
@@ -1860,8 +1860,8 @@
       ].filter(Boolean).join(' · ');
 
       return `
-        <section id="extra-benefit-section" class="bg-white border border-gray-200/80 rounded-2xl p-4 shadow-sm space-y-3" aria-label="통신사·카드사·제휴 멤버십·브랜드 앱 추가 혜택">
-          <div class="w-full px-0 flex items-center gap-2.5">
+        <section id="extra-benefit-section" class="space-y-2.5" aria-label="통신사·카드사·제휴 멤버십·브랜드 앱 추가 혜택">
+          <div class="w-full px-0.5 flex items-center gap-2.5">
             <span class="min-w-0 flex-1">
               <span class="flex items-center gap-1.5 text-[15px] font-extrabold text-gray-900">
                 <span>🙌</span> 아쉬우시다면, 추가 혜택도 구경해보세요
@@ -1869,10 +1869,8 @@
               <span class="block text-[11px] text-gray-400 mt-0.5">3대 페이 외 통신사·카드사·제휴 멤버십·브랜드 앱에서 챙길 수 있는 12월 혜택이에요</span>
             </span>
           </div>
-          <div class="space-y-2.5">
-            <div class="space-y-2">${rows}</div>
-            <p class="text-[10.5px] text-gray-400 px-0 leading-relaxed">${countLabel} · 항목을 누르면 조건과 기간이 펼쳐져요</p>
-          </div>
+          <div class="space-y-2">${rows}</div>
+          <p class="text-[10.5px] text-gray-400 px-0.5 leading-relaxed">${countLabel} · 항목을 누르면 조건과 기간이 펼쳐져요</p>
         </section>
       `;
     }
