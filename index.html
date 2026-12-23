@@ -136,6 +136,11 @@
       display: inline;
     }
 
+    /* 홈 화면 2탭 바 — 탭 전환 시 스티키 헤더 바로 아래로 정렬되도록 스크롤 여백 */
+    #home-tab-bar {
+      scroll-margin-top: 64px;
+    }
+
     /* 신규 추가 혜택 바로가기 클릭 시 대상 카드를 잠깐 강조 */
     @keyframes newCardFlash {
       0% {
@@ -1222,8 +1227,8 @@
       }
     ];
     let EXTRA_BENEFITS = EXTRA_BENEFITS_FALLBACK;
-    // 추가 혜택 목록 접기/펼치기 상태 (기본값: 접힘). 화면을 다시 그려도 상태를 유지한다.
-    let extraSectionOpen = false;
+    // 홈 화면 2탭 상태 ('pay' = 페이 혜택 / 'extra' = 추가 혜택). 기본값은 'pay', 화면을 다시 그려도 유지한다.
+    let homeTab = 'pay';
     // 이달 예정 하이라이트 접기/펼치기 상태 (기본값: 접힘). 화면을 다시 그려도 상태를 유지한다.
     let upcomingSectionOpen = false;
 
@@ -1442,7 +1447,7 @@
       window.setTimeout(() => el.classList.remove('new-card-flash'), 1900);
     }
 
-    /** 상단 한 줄 바 클릭 — 추가 혜택은 펼쳐서 그 카드로 이동, 스팟은 기존 스팟 상세로 이동 */
+    /** 상단 한 줄 바 클릭 — 추가 혜택은 2번 탭(추가 혜택)으로 전환해 그 카드로 이동, 스팟은 기존 스팟 상세로 이동 */
     function onNewBarClick() {
       const items = recentNewItems();
       if (items.length === 0) return;
@@ -1453,9 +1458,12 @@
         onSpotEvent(entry.id);
         return;
       }
-      // 추가 혜택: 접혀 있으면 펌치고 해당 카드로 부드럽게 스크롤 + 잠깐 강조
-      const body = document.getElementById('extra-section-body');
-      if (body && body.classList.contains('hidden')) setExtraSectionOpen(true);
+      // 추가 혜택: 아직 1번 탭이면 2번 탭(추가 혜택)으로 자동 전환한 뒤 해당 카드로 부드럽게 스크롤 + 잠깐 강조
+      if (homeTab !== 'extra') {
+        homeTab = 'extra';
+        trackEvent('switch_home_tab', { tab: 'extra', from: 'new_bar' });
+        render();
+      }
       const card = document.getElementById('extra-card-' + entry.id);
       if (!card) return;
       try {
@@ -1478,7 +1486,7 @@
           id="new-benefit-bar"
           onclick="onNewBarClick()"
           aria-label="새로 추가된 혜택 ${items.length}건 보기"
-          class="w-full mb-3 flex items-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.99] px-3 py-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all text-left"
+          class="w-full flex items-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.99] px-3 py-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all text-left"
         >
           <span class="shrink-0 text-[10px] font-extrabold tracking-wide text-white bg-slate-900 px-1.5 py-0.5 rounded-md leading-none">NEW</span>
           <span class="min-w-0 flex-1 truncate text-[12.5px] font-bold text-slate-800">${first.label}</span>
@@ -1743,34 +1751,62 @@
       });
     }
 
-    /** 추가 혜택 카드 헤더를 누르면 목록을 접고 펼친다 (기본값: 접힘). */
-    function setExtraSectionOpen(open) {
-      const body = document.getElementById('extra-section-body');
-      const btn = document.getElementById('extra-section-toggle');
-      if (!body || !btn) return;
-      extraSectionOpen = !!open;
-      body.classList.toggle('hidden', !extraSectionOpen);
-      btn.setAttribute('aria-expanded', extraSectionOpen ? 'true' : 'false');
-      const chevron = document.getElementById('extra-section-chevron');
-      if (chevron) chevron.classList.toggle('rotate-180', extraSectionOpen);
-      const label = document.getElementById('extra-section-toggle-label');
-      if (label) label.textContent = extraSectionOpen ? '접기' : (btn.dataset.openText || '보기');
-      const pill = document.getElementById('extra-section-toggle-pill');
-      if (pill) {
-        pill.classList.toggle('bg-slate-900', !extraSectionOpen);
-        pill.classList.toggle('text-white', !extraSectionOpen);
-        pill.classList.toggle('bg-slate-200', extraSectionOpen);
-        pill.classList.toggle('text-slate-600', extraSectionOpen);
+    /** 추가 혜택 탭에 NEW 표시가 필요한지 — addedAt 0~2일 이내 항목이 1건 이상 있는지 */
+    function hasNewExtraBenefit() {
+      return visibleExtraBenefits().some(item => isNewlyAdded(item, NEW_BADGE_MAX_DAYS));
+    }
+
+    /** 홈 화면 2탭 전환 — 상태를 저장하고 홈을 다시 그린 뒤 탭 바 위치로 스크롤한다 */
+    function setHomeTab(tab) {
+      const next = tab === 'extra' ? 'extra' : 'pay';
+      if (next === homeTab) return;
+      if (next === 'extra' && visibleExtraBenefits().length === 0) return;
+      homeTab = next;
+      trackEvent('switch_home_tab', { tab: homeTab });
+      render();
+      const bar = document.getElementById('home-tab-bar');
+      if (bar) {
+        try {
+          bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (err) {
+          bar.scrollIntoView();
+        }
       }
     }
 
-    function toggleExtraSection() {
-      const body = document.getElementById('extra-section-body');
-      if (!body) return;
-      setExtraSectionOpen(body.classList.contains('hidden'));
-      trackEvent(extraSectionOpen ? 'open_extra_section' : 'close_extra_section', {
-        extra_count: visibleExtraBenefits().length
-      });
+    /** 홈 인트로 바로 아래 알약형 세그먼트 컨트롤 탭 바 (페이 혜택 / 추가 혜택) */
+    function renderHomeTabs() {
+      const extraCount = visibleExtraBenefits().length;
+      const isExtraTab = homeTab === 'extra' && extraCount > 0;
+      const payActive = !isExtraTab;
+      const showNew = extraCount > 0 && hasNewExtraBenefit();
+      const tabBase = 'flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-[13px] font-extrabold transition-colors';
+      return `
+        <div id="home-tab-bar" role="tablist" aria-label="홈 화면 혜택 구분" class="flex items-center gap-1 rounded-full border border-gray-200/80 bg-white p-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+          <button
+            type="button"
+            role="tab"
+            id="home-tab-pay"
+            aria-selected="${payActive ? 'true' : 'false'}"
+            aria-controls="home-tab-panel"
+            onclick="setHomeTab('pay')"
+            class="${tabBase} ${payActive ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50'}">
+            <span>페이 혜택</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="home-tab-extra"
+            aria-selected="${payActive ? 'false' : 'true'}"
+            aria-controls="home-tab-panel"
+            onclick="setHomeTab('extra')"
+            class="${tabBase} ${payActive ? 'text-slate-500 hover:bg-slate-50' : 'bg-slate-900 text-white shadow-sm'}">
+            <span>추가 혜택</span>
+            <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-extrabold ${payActive ? 'bg-slate-100 text-slate-600' : 'bg-white/20 text-white'}">${extraCount}</span>
+            ${showNew ? '<span class="text-[9.5px] font-extrabold tracking-wide text-white bg-rose-500 px-1.5 py-[1px] rounded leading-[1.35]">NEW</span>' : ''}
+          </button>
+        </div>
+      `;
     }
 
     /** "아쉬우시다면, 추가 혜택도 구경해보세요" 카드 */
@@ -1825,29 +1861,15 @@
 
       return `
         <section id="extra-benefit-section" class="bg-white border border-gray-200/80 rounded-2xl p-4 shadow-sm space-y-3" aria-label="통신사·카드사·제휴 멤버십·브랜드 앱 추가 혜택">
-          <button
-            type="button"
-            id="extra-section-toggle"
-            onclick="toggleExtraSection()"
-            aria-expanded="${extraSectionOpen ? 'true' : 'false'}"
-            aria-controls="extra-section-body"
-            data-open-text="${items.length}건 보기"
-            class="w-full text-left px-0 flex items-center gap-2.5 active:opacity-70 transition-opacity"
-          >
+          <div class="w-full px-0 flex items-center gap-2.5">
             <span class="min-w-0 flex-1">
               <span class="flex items-center gap-1.5 text-[15px] font-extrabold text-gray-900">
                 <span>🙌</span> 아쉬우시다면, 추가 혜택도 구경해보세요
               </span>
               <span class="block text-[11px] text-gray-400 mt-0.5">3대 페이 외 통신사·카드사·제휴 멤버십·브랜드 앱에서 챙길 수 있는 12월 혜택이에요</span>
             </span>
-            <span id="extra-section-toggle-pill" class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors hover:brightness-95 ${extraSectionOpen ? 'bg-slate-200 text-slate-600' : 'bg-slate-900 text-white'}">
-              <span id="extra-section-toggle-label" class="whitespace-nowrap">${extraSectionOpen ? '접기' : items.length + '건 보기'}</span>
-              <svg id="extra-section-chevron" class="w-3.5 h-3.5 transition-transform duration-200 ${extraSectionOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-              </svg>
-            </span>
-          </button>
-          <div id="extra-section-body" class="space-y-2.5 ${extraSectionOpen ? '' : 'hidden'}">
+          </div>
+          <div class="space-y-2.5">
             <div class="space-y-2">${rows}</div>
             <p class="text-[10.5px] text-gray-400 px-0 leading-relaxed">${countLabel} · 항목을 누르면 조건과 기간이 펼쳐져요</p>
           </div>
@@ -2180,22 +2202,11 @@ async function loadLatestPromotions() {
         .map(id => `${PAY_DATA[id].name} ${bestCounts[id]}곳`)
         .join(' · ') || '오늘은 챙길 혜택이 없어요';
 
-      return `
-        <div class="animate-view space-y-6">
-          <!-- 상단 히어로 배너 -->
-          <section class="pt-1">
-            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full mb-2.5">
-              <span>📅 ${TODAY_STR} 기준</span>
-            </div>
-            <h1 class="text-[22px] font-extrabold text-gray-900 leading-[1.35] tracking-tight">
-              오늘 점심 커피·빵,<br/>
-              <span class="text-blue-600">무슨 페이</span>로 결제할까요?
-            </h1>
-            <p class="text-[13px] text-gray-500 mt-1.5">
-              결제할 페이 앱을 선택하면 ${brandRows.length}개 브랜드별 오늘의 혜택을 바로 보여드려요.
-            </p>
-          </section>
+      const extraCount = visibleExtraBenefits().length;
+      const isExtraTab = homeTab === 'extra' && extraCount > 0;
 
+      // 1번 탭(페이 혜택) 내용: 스팟 → 3대 페이 → NEW 한 줄 바 → 브랜드별 1등 → 이달 예정
+      const payTabContent = `
           <!-- ⚡ 오늘만 · 단기 스팟 혜택 (오늘 마감 / 내일 오픈 배지) -->
           ${renderSpotSection()}
 
@@ -2251,9 +2262,11 @@ async function loadLatestPromotions() {
             }).join('')}
           </section>
 
+          <!-- 🆕 최근 추가된 혜택 한 줄 바 (추가 혜택이면 2번 탭으로 자동 전환해 해당 카드로 이동) -->
+          ${renderNewBar()}
+
           <!-- 직장인·학생 점심시간 한눈에 비교 요약 테이블 -->
           <section class="bg-gray-50 border border-gray-200/70 rounded-2xl p-4">
-            ${renderNewBar()}
             <div class="flex items-start justify-between gap-2 mb-3">
               <div class="min-w-0">
                 <h3 class="text-[14px] font-bold text-gray-900 flex items-center gap-1.5">
@@ -2296,9 +2309,33 @@ async function loadLatestPromotions() {
 
             ${renderUpcomingHighlights()}
           </section>
+      `;
 
-          <!-- 🙌 3대 페이 외 추가 혜택 (통신사 멤버십 · 카드사 앱 · 브랜드 앱) -->
-          ${renderExtraSection()}
+      return `
+        <div class="animate-view space-y-5">
+          <div class="space-y-4">
+            <!-- 상단 히어로 배너 -->
+            <section class="pt-1">
+              <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full mb-2.5">
+                <span>📅 ${TODAY_STR} 기준</span>
+              </div>
+              <h1 class="text-[22px] font-extrabold text-gray-900 leading-[1.35] tracking-tight">
+                오늘 점심 커피·빵,<br/>
+                <span class="text-blue-600">무슨 페이</span>로 결제할까요?
+              </h1>
+              <p class="text-[13px] text-gray-500 mt-1.5">
+                결제할 페이 앱을 선택하면 ${brandRows.length}개 브랜드별 오늘의 혜택을 바로 보여드려요.
+              </p>
+            </section>
+
+            <!-- 홈 화면 2탭: 페이 혜택(1) / 추가 혜택(2) -->
+            ${renderHomeTabs()}
+          </div>
+
+          <!-- 2번 탭(추가 혜택)은 섹션 접기 없이 활성 카드 전체를 바로 펼쳐 보여준다 -->
+          <div id="home-tab-panel" role="tabpanel" aria-labelledby="${isExtraTab ? 'home-tab-extra' : 'home-tab-pay'}" class="space-y-6">
+            ${isExtraTab ? renderExtraSection() : payTabContent}
+          </div>
         </div>
       `;
     }
