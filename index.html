@@ -1875,7 +1875,7 @@
             aria-selected="${payActive ? 'true' : 'false'}"
             aria-controls="home-tab-panel"
             onclick="setHomeTab('pay')"
-            class="${tabBase} ${payActive ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50'}">
+            class="${tabBase} ${payActive ? 'bg-blue-600 text-white shadow-sm' : 'bg-blue-50 text-blue-700 hover:bg-blue-100'}">
             <span>페이별</span>
           </button>
           <button
@@ -1885,9 +1885,9 @@
             aria-selected="${extraActive ? 'true' : 'false'}"
             aria-controls="home-tab-panel"
             onclick="setHomeTab('extra')"
-            class="${tabBase} ${extraActive ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50'}">
+            class="${tabBase} ${extraActive ? 'bg-emerald-700 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}">
             <span>추가 혜택</span>
-            <span class="inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-extrabold leading-none ${extraActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${extraCount}</span>
+            <span class="inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-extrabold leading-none ${extraActive ? 'bg-white/25 text-white' : 'bg-emerald-100 text-emerald-800'}">${extraCount}</span>
             ${showNew ? '<span class="home-tab-new text-[8px] font-extrabold tracking-tight text-white bg-rose-500 px-1 py-[1px] rounded leading-[1.35]">NEW</span>' : ''}
           </button>
           <button
@@ -1897,7 +1897,7 @@
             aria-selected="${brandActive ? 'true' : 'false'}"
             aria-controls="home-tab-panel"
             onclick="setHomeTab('brand')"
-            class="${tabBase} ${brandActive ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50'}">
+            class="${tabBase} ${brandActive ? 'bg-amber-700 text-white shadow-sm' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}">
             <span>브랜드별</span>
           </button>
         </div>
@@ -1916,12 +1916,6 @@
       { id: 'bakery', label: '베이커리' }
     ];
     const BRAND_TAB_SPOT_RANK = { today_end: 0, d1: 1, ongoing: 2, tomorrow_open: 3 };
-    const BRAND_TAB_CATEGORY_CHIP = {
-      '저가커피': 'bg-amber-50 text-amber-700 border border-amber-100',
-      '카페': 'bg-emerald-50 text-emerald-700 border border-emerald-100',
-      '베이커리': 'bg-orange-50 text-orange-700 border border-orange-100'
-    };
-
     /** 브랜드명 비교용 키 — 공백과 'MGC' 표기를 걷어낸다(메가MGC커피 ↔ 메가커피) */
     function normalizeBrandKey(value) {
       return String(value || '').replace(/\s+/g, '').replace(/MGC/gi, '').toLowerCase();
@@ -2116,10 +2110,7 @@
           <div class="flex items-center gap-2 px-0.5 pb-1">
             <span class="w-9 h-9 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center text-[18px] shrink-0">${brand.emoji}</span>
             <span class="min-w-0 flex-1">
-              <span class="flex items-center gap-1.5">
-                <h3 class="text-[15px] font-extrabold text-gray-900 truncate">${row.displayName}</h3>
-                <span class="shrink-0 text-[9.5px] font-bold px-1.5 py-0.5 rounded-md ${BRAND_TAB_CATEGORY_CHIP[brand.category] || 'bg-gray-100 text-gray-600'}">${brand.category}</span>
-              </span>
+              <h3 class="text-[15px] font-extrabold text-gray-900 truncate">${row.displayName}</h3>
             </span>
             <span class="shrink-0 text-[10.5px] font-extrabold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">혜택 ${row.totalCount}건</span>
           </div>
