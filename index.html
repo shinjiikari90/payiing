@@ -136,12 +136,25 @@
       display: inline;
     }
 
-    /* 홈 화면 2탭 바 래퍼 — 상단 스티키 헤더(h-14 = 56px) 바로 아래에 고정 */
+    /* 홈 화면 3탭 바 래퍼 — 상단 스티키 헤더(h-14 = 56px) 바로 아래에 고정 */
     #home-tab-bar-wrap {
       position: sticky;
       top: 56px;
       z-index: 20;
       background-color: #FFFFFF;
+    }
+
+    /* 아주 좁은 화면(360px 미만)에서도 3개 탭이 한 줄에 들어가도록 살짝 줄인다 */
+    @media (max-width: 365px) {
+      .home-tab {
+        font-size: 11px !important;
+        letter-spacing: -0.02em;
+        padding-left: 3px;
+        padding-right: 3px;
+      }
+      .home-tab-new {
+        display: none;
+      }
     }
 
     /* 신규 추가 혜택 바로가기 클릭 시 대상 카드를 잠깐 강조 */
@@ -1296,8 +1309,10 @@
       }
     ];
     let EXTRA_BENEFITS = EXTRA_BENEFITS_FALLBACK;
-    // 홈 화면 2탭 상태 ('pay' = 페이 혜택 / 'extra' = 추가 혜택). 기본값은 'pay', 화면을 다시 그려도 유지한다.
+    // 홈 화면 3탭 상태 ('pay' = 페이별 / 'extra' = 추가 혜택 / 'brand' = 브랜드별). 기본값은 'pay', 화면을 다시 그려도 유지한다.
     let homeTab = 'pay';
+    // 3번 탭(브랜드별) 카테고리 필터 ('all' | 'coffee' | 'bakery')
+    let brandFilter = 'all';
     // 이달 예정 하이라이트 접기/펼치기 상태 (기본값: 접힘). 화면을 다시 그려도 상태를 유지한다.
     let upcomingSectionOpen = false;
 
@@ -1825,9 +1840,9 @@
       return visibleExtraBenefits().some(item => isNewlyAdded(item, NEW_BADGE_MAX_DAYS));
     }
 
-    /** 홈 화면 2탭 전환 — 상태를 저장하고 홈을 다시 그린 뒤 화면 최상단으로 올라간다 */
+    /** 홈 화면 3탭 전환 — 상태를 저장하고 홈을 다시 그린 뒤 화면 최상단으로 올라간다 */
     function setHomeTab(tab) {
-      const next = tab === 'extra' ? 'extra' : 'pay';
+      const next = tab === 'extra' ? 'extra' : (tab === 'brand' ? 'brand' : 'pay');
       if (next === homeTab) return;
       if (next === 'extra' && visibleExtraBenefits().length === 0) return;
       homeTab = next;
@@ -1840,13 +1855,17 @@
       }
     }
 
-    /** 홈 인트로 바로 아래 알약형 세그먼트 컨트롤 탭 바 (페이 혜택 / 추가 혜택) */
+    /** 홈 인트로 바로 아래 알약형 세그먼트 컨트롤 탭 바 (페이별 / 추가 혜택 / 브랜드별) */
     function renderHomeTabs() {
       const extraCount = visibleExtraBenefits().length;
-      const isExtraTab = homeTab === 'extra' && extraCount > 0;
-      const payActive = !isExtraTab;
-      const showNew = extraCount > 0 && hasNewExtraBenefit();
-      const tabBase = 'flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-[13px] font-extrabold transition-colors';
+      const extraEnabled = extraCount > 0;
+      const activeTab = homeTab === 'extra' && extraEnabled ? 'extra' : (homeTab === 'brand' ? 'brand' : 'pay');
+      const payActive = activeTab === 'pay';
+      const extraActive = activeTab === 'extra';
+      const brandActive = activeTab === 'brand';
+      const showNew = extraEnabled && hasNewExtraBenefit();
+      // 390px 폭에서 3개 탭이 줄바꿈 없이 한 줄에 들어가도록 패딩·폰트·배지를 촘촘하게 맞춘다.
+      const tabBase = 'home-tab flex-1 basis-0 min-w-0 inline-flex items-center justify-center gap-1 rounded-full px-1 py-2.5 text-[12.5px] font-extrabold whitespace-nowrap transition-colors';
       return `
         <div id="home-tab-bar" role="tablist" aria-label="홈 화면 혜택 구분" class="flex items-center gap-1 rounded-full border border-gray-200/80 bg-white p-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
           <button
@@ -1857,21 +1876,296 @@
             aria-controls="home-tab-panel"
             onclick="setHomeTab('pay')"
             class="${tabBase} ${payActive ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50'}">
-            <span>페이 혜택</span>
+            <span>페이별</span>
           </button>
           <button
             type="button"
             role="tab"
             id="home-tab-extra"
-            aria-selected="${payActive ? 'false' : 'true'}"
+            aria-selected="${extraActive ? 'true' : 'false'}"
             aria-controls="home-tab-panel"
             onclick="setHomeTab('extra')"
-            class="${tabBase} ${payActive ? 'text-slate-500 hover:bg-slate-50' : 'bg-slate-900 text-white shadow-sm'}">
+            class="${tabBase} ${extraActive ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50'}">
             <span>추가 혜택</span>
-            <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-extrabold ${payActive ? 'bg-slate-100 text-slate-600' : 'bg-white/20 text-white'}">${extraCount}</span>
-            ${showNew ? '<span class="text-[9.5px] font-extrabold tracking-wide text-white bg-rose-500 px-1.5 py-[1px] rounded leading-[1.35]">NEW</span>' : ''}
+            <span class="inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-extrabold leading-none ${extraActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${extraCount}</span>
+            ${showNew ? '<span class="home-tab-new text-[8px] font-extrabold tracking-tight text-white bg-rose-500 px-1 py-[1px] rounded leading-[1.35]">NEW</span>' : ''}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="home-tab-brand"
+            aria-selected="${brandActive ? 'true' : 'false'}"
+            aria-controls="home-tab-panel"
+            onclick="setHomeTab('brand')"
+            class="${tabBase} ${brandActive ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50'}">
+            <span>브랜드별</span>
           </button>
         </div>
+      `;
+    }
+
+    /* =========================================================================
+       1-D. 브랜드별 모아보기 (3번 탭)
+       - promotions.json 의 기존 데이터(payData · spotEvents · extraBenefits)를 그대로 읽어
+         브랜드 1곳당 3대 페이 · 스팟 혜택 · 추가 혜택을 한 카드에 모은다. 별도 데이터 없음.
+       ========================================================================= */
+    const BRAND_TAB_ORDER = ['mega', 'paik', 'oozy', 'tenpercent', 'mammoth', 'starbucks', 'paris', 'tlj'];
+    const BRAND_FILTERS = [
+      { id: 'all', label: '전체' },
+      { id: 'coffee', label: '커피' },
+      { id: 'bakery', label: '베이커리' }
+    ];
+    const BRAND_TAB_SPOT_RANK = { today_end: 0, d1: 1, ongoing: 2, tomorrow_open: 3 };
+    const BRAND_TAB_CATEGORY_CHIP = {
+      '저가커피': 'bg-amber-50 text-amber-700 border border-amber-100',
+      '카페': 'bg-emerald-50 text-emerald-700 border border-emerald-100',
+      '베이커리': 'bg-orange-50 text-orange-700 border border-orange-100'
+    };
+
+    /** 브랜드명 비교용 키 — 공백과 'MGC' 표기를 걷어낸다(메가MGC커피 ↔ 메가커피) */
+    function normalizeBrandKey(value) {
+      return String(value || '').replace(/\s+/g, '').replace(/MGC/gi, '').toLowerCase();
+    }
+
+    /** 브랜드 카테고리 필터 일치 여부 — '커피'는 저가커피·카페를 함께 묶는다 */
+    function brandMatchesFilter(brand, filter) {
+      if (filter === 'coffee') return !!brand && (brand.category === '저가커피' || brand.category === '카페');
+      if (filter === 'bakery') return !!brand && brand.category === '베이커리';
+      return true;
+    }
+
+    /** 스팟·추가 혜택 항목이 이 브랜드에 해당하는지 — brands 배열 우선, brands가 비어 있을 때만 제목·제공처로 보완 매칭 */
+    function brandMatchesItem(brand, item) {
+      const keys = [brand.name, brandDisplayName(brand.name)].map(normalizeBrandKey).filter(Boolean);
+      const list = Array.isArray(item && item.brands) ? item.brands : [];
+      if (list.some(name => keys.includes(normalizeBrandKey(name)))) return true;
+      if (list.length > 0) return false;
+      const hay = normalizeBrandKey(`${(item && item.title) || ''} ${(item && item.provider) || ''} ${(item && item.benefitText) || ''}`);
+      return keys.some(key => key.length >= 2 && hay.includes(key));
+    }
+
+    /** 브랜드별 카드 데이터 — [{ brand, displayName, pays, spots, extras, totalCount }] */
+    function brandTabRows() {
+      const payList = PAY_ORDER.map(k => PAY_DATA[k]).filter(Boolean);
+      const ids = [];
+      payList.forEach(pay => brandListOf(pay).forEach(b => {
+        if (ids.indexOf(b.id) === -1) ids.push(b.id);
+      }));
+      const orderedIds = BRAND_TAB_ORDER.filter(id => ids.indexOf(id) !== -1)
+        .concat(ids.filter(id => BRAND_TAB_ORDER.indexOf(id) === -1));
+
+      const spots = (SPOT_EVENTS || [])
+        .map(ev => ({ ev, status: spotStatus(ev) }))
+        .filter(x => BRAND_TAB_SPOT_RANK[x.status] !== undefined)
+        .sort((a, b) => (BRAND_TAB_SPOT_RANK[a.status] - BRAND_TAB_SPOT_RANK[b.status])
+          || (parseDateMs(a.ev.endDate) - parseDateMs(b.ev.endDate)));
+      const extras = visibleExtraBenefits().slice().sort((a, b) => {
+        const rank = item => extraBenefitState(item) === 'upcoming' ? 1 : 0;
+        return rank(a) - rank(b);
+      });
+
+      return orderedIds.map(id => {
+        let brand = null;
+        payList.forEach(pay => {
+          const found = brandListOf(pay).find(b => b.id === id);
+          if (found && !brand) brand = found;
+        });
+        const pays = [];
+        payList.forEach(pay => {
+          const candidate = brandListOf(pay).find(b => b.id === id);
+          if (!candidate) return;
+          const st = brandState(candidate);
+          if (st !== 'active' && st !== 'upcoming') return;
+          pays.push({ pay, brand: candidate, state: st });
+        });
+        const brandSpots = spots.filter(x => brandMatchesItem(brand, x.ev));
+        const brandExtras = extras.filter(item => brandMatchesItem(brand, item));
+        return {
+          brand,
+          displayName: brandDisplayName(brand.name),
+          pays,
+          spots: brandSpots,
+          extras: brandExtras,
+          totalCount: pays.length + brandSpots.length + brandExtras.length
+        };
+      });
+    }
+
+    function setBrandFilter(filter) {
+      const next = BRAND_FILTERS.some(f => f.id === filter) ? filter : 'all';
+      if (next === brandFilter) return;
+      brandFilter = next;
+      trackEvent('filter_brand_tab', { filter: brandFilter });
+      render();
+    }
+
+    /** 브랜드별 탭의 추가 혜택 줄 — 누르면 조건·출처가 펼쳐진다 (한 번에 하나만) */
+    function toggleBrandExtraDetail(id) {
+      const box = document.getElementById('brand-extra-detail-' + id);
+      if (!box) return;
+      const willOpen = box.classList.contains('hidden');
+      document.querySelectorAll('[data-brand-extra-detail]').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('[data-brand-extra-chevron]').forEach(el => el.classList.remove('rotate-180'));
+      if (willOpen) {
+        box.classList.remove('hidden');
+        const chevron = document.getElementById('brand-extra-chevron-' + id);
+        if (chevron) chevron.classList.add('rotate-180');
+      }
+      const item = (EXTRA_BENEFITS || []).find(x => x.id === id);
+      trackEvent(willOpen ? 'open_extra_benefit' : 'close_extra_benefit', {
+        extra_id: id,
+        provider: item ? item.provider : '',
+        provider_type: item ? item.providerType : '',
+        brands: item ? (item.brands || []).join(',') : '',
+        from: 'brand_tab'
+      });
+    }
+
+    function renderBrandPayRow(row) {
+      const pay = row.pay;
+      const brand = row.brand;
+      const upcoming = row.state === 'upcoming';
+      return `
+        <button
+          type="button"
+          onclick="onViewBrand('${pay.id}', '${brand.id}')"
+          class="w-full text-left flex items-start gap-2 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-gray-200 active:scale-[0.99] px-2.5 py-2 transition-all"
+        >
+          <span style="${payBadgeStyle(pay)}" class="shrink-0 mt-0.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md">${pay.shortName}</span>
+          <span class="min-w-0 flex-1">
+            <span class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[12.5px] font-extrabold leading-snug" style="color:${upcoming ? '#B45309' : pay.textColor}">${brand.discountTag}</span>
+              ${upcoming ? '<span class="text-[9.5px] font-extrabold text-amber-600 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded">예정</span>' : deadlineBadgeHtml(brand.startDate, brand.endDate)}
+            </span>
+            <span class="block text-[11.5px] text-gray-600 leading-relaxed mt-0.5">${brand.highlight}</span>
+          </span>
+          <span class="shrink-0 text-gray-300 text-[13px] leading-none mt-1">›</span>
+        </button>
+      `;
+    }
+
+    function renderBrandSpotRow(item) {
+      const ev = item.ev;
+      const status = item.status;
+      const isHot = status === 'today_end';
+      return `
+        <button
+          type="button"
+          onclick="onSpotEvent('${ev.id}')"
+          class="w-full text-left flex items-start gap-2 rounded-xl border ${isHot ? 'border-rose-200 bg-rose-50/60' : 'border-gray-100 bg-white'} hover:border-gray-200 active:scale-[0.99] px-2.5 py-2 transition-all"
+        >
+          <span style="${spotPayStyle(ev.payType)}" class="shrink-0 mt-0.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md">${ev.payLabel}</span>
+          <span class="min-w-0 flex-1">
+            <span class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded ${SPOT_BADGE_STYLE[status] || ''}">${SPOT_BADGE_TEXT[status] || ''}</span>
+              <span class="text-[10px] font-bold text-gray-400">⚡ 스팟 · ~${monthDayLabel(parseDateMs(ev.endDate))}까지</span>
+              ${newBadgeHtml(ev)}
+            </span>
+            <span class="block text-[12.5px] font-bold text-gray-900 leading-snug mt-0.5">${ev.title}</span>
+            <span class="block text-[11.5px] font-extrabold ${isHot ? 'text-rose-600' : 'text-gray-700'} mt-0.5">${ev.discountText}</span>
+          </span>
+          <span class="shrink-0 text-gray-300 text-[13px] leading-none mt-1">›</span>
+        </button>
+      `;
+    }
+
+    function renderBrandExtraRow(item) {
+      const state = extraBenefitState(item);
+      return `
+        <div class="rounded-xl border border-gray-100 bg-white overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleBrandExtraDetail('${item.id}')"
+            class="w-full text-left px-2.5 py-2 flex items-start gap-2 active:bg-gray-100/70 transition-colors"
+            aria-expanded="false"
+          >
+            <span style="${providerChipStyle(item.provider)}" class="shrink-0 mt-0.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md">${item.provider}</span>
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center gap-1.5 flex-wrap">
+                ${newBadgeHtml(item)}
+                ${state === 'upcoming' ? '<span class="text-[9.5px] font-extrabold text-amber-600 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded">예정</span>' : ''}
+                <span class="text-[10px] font-semibold text-gray-400">${item.period}</span>
+              </span>
+              <span class="block text-[12.5px] font-extrabold text-gray-900 leading-snug mt-0.5">${item.benefitText}</span>
+            </span>
+            <svg id="brand-extra-chevron-${item.id}" data-brand-extra-chevron class="shrink-0 w-3.5 h-3.5 text-gray-300 mt-1 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5 7.5" />
+            </svg>
+          </button>
+          <div id="brand-extra-detail-${item.id}" data-brand-extra-detail class="hidden border-t border-gray-100 bg-gray-50/60 px-2.5 py-2.5 space-y-1">
+            <p class="text-[11px] text-gray-600 leading-relaxed"><span class="font-bold text-gray-700">조건</span> · ${item.condition}</p>
+            <a href="${item.sourceUrl}" target="_blank" rel="noopener" onclick="trackEvent('click_extra_benefit_source', { extra_id: '${item.id}', from: 'brand_tab' })" class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 mt-0.5">${item.sourceLabel}에서 확인 <span>↗</span></a>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBrandTabCard(row) {
+      const brand = row.brand;
+      const payRows = row.pays.map(renderBrandPayRow).join('');
+      const spotRows = row.spots.map(renderBrandSpotRow).join('');
+      const extraRows = row.extras.map(renderBrandExtraRow).join('');
+      const noPayLine = row.pays.length === 0
+        ? '<p class="text-[10.5px] text-gray-400 px-1">3대 페이 공개 행사는 지금 쉬어가는 중이에요</p>'
+        : '';
+      const emptyBlock = row.totalCount === 0
+        ? '<p class="rounded-xl bg-gray-50 px-3 py-3 text-[11.5px] text-gray-400 text-center">현재 진행 중인 혜택이 없어요</p>'
+        : '';
+      return `
+        <article id="brand-tab-card-${brand.id}" class="rounded-2xl border border-gray-200/90 bg-white p-3 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-1.5">
+          <div class="flex items-center gap-2 px-0.5 pb-1">
+            <span class="w-9 h-9 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center text-[18px] shrink-0">${brand.emoji}</span>
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center gap-1.5">
+                <h3 class="text-[15px] font-extrabold text-gray-900 truncate">${row.displayName}</h3>
+                <span class="shrink-0 text-[9.5px] font-bold px-1.5 py-0.5 rounded-md ${BRAND_TAB_CATEGORY_CHIP[brand.category] || 'bg-gray-100 text-gray-600'}">${brand.category}</span>
+              </span>
+            </span>
+            <span class="shrink-0 text-[10.5px] font-extrabold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">혜택 ${row.totalCount}건</span>
+          </div>
+          ${noPayLine}
+          ${payRows}
+          ${spotRows}
+          ${extraRows}
+          ${emptyBlock}
+        </article>
+      `;
+    }
+
+    /** 3번 탭(브랜드별) 본문 — 상단 필터 칩(전체/커피/베이커리) + 브랜드 카드 리스트 */
+    function renderBrandSection() {
+      const rows = brandTabRows();
+      const filter = BRAND_FILTERS.some(f => f.id === brandFilter) ? brandFilter : 'all';
+      const countOf = id => rows.filter(r => brandMatchesFilter(r.brand, id)).length;
+      const filtered = rows.filter(r => brandMatchesFilter(r.brand, filter));
+      const chips = BRAND_FILTERS.map(f => {
+        const on = f.id === filter;
+        return `
+          <button
+            type="button"
+            aria-pressed="${on ? 'true' : 'false'}"
+            onclick="setBrandFilter('${f.id}')"
+            class="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-extrabold transition-colors ${on ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-500 hover:bg-gray-50'}">
+            <span>${f.label}</span>
+            <span class="${on ? 'text-white/70' : 'text-gray-400'} font-bold">${countOf(f.id)}</span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <section id="brand-benefit-section" class="space-y-2.5" aria-label="브랜드별 혜택 모아보기">
+          <div class="px-0.5">
+            <h2 class="text-[15px] font-extrabold text-gray-900 flex items-center gap-1.5"><span>🗂️</span> 브랜드별 혜택 모아보기</h2>
+            <p class="text-[11px] text-gray-400 mt-0.5">브랜드 하나에 3대 페이·스팟·추가 혜택을 한 번에 모았어요</p>
+          </div>
+          <div class="flex items-center gap-1.5" role="group" aria-label="브랜드 카테고리 필터">
+            ${chips}
+          </div>
+          <div class="space-y-2.5">
+            ${filtered.map(renderBrandTabCard).join('')}
+          </div>
+          <p class="text-[10.5px] text-gray-400 px-0.5 leading-relaxed">페이 혜택을 누르면 상세 화면으로, 추가 혜택을 누르면 조건이 펼쳐져요</p>
+        </section>
       `;
     }
 
@@ -2268,6 +2562,7 @@ async function loadLatestPromotions() {
 
       const extraCount = visibleExtraBenefits().length;
       const isExtraTab = homeTab === 'extra' && extraCount > 0;
+      const isBrandTab = homeTab === 'brand';
 
       // 1번 탭(페이 혜택) 내용: 스팟 → 3대 페이 → NEW 한 줄 바 → 브랜드별 1등 → 이달 예정
       const payTabContent = `
@@ -2393,14 +2688,14 @@ async function loadLatestPromotions() {
             </section>
           </div>
 
-          <!-- 홈 화면 2탭: 페이 혜택(1) / 추가 혜택(2) — 헤더 바로 아래에 상단 고정 -->
+          <!-- 홈 화면 3탭: 페이별(1) / 추가 혜택(2) / 브랜드별(3) — 헤더 바로 아래에 상단 고정 -->
           <div id="home-tab-bar-wrap" class="-mx-4 px-4 py-2 bg-white">
             ${renderHomeTabs()}
           </div>
 
           <!-- 2번 탭(추가 혜택)은 섹션 접기 없이 활성 카드 전체를 바로 펼쳐 보여준다 -->
-          <div id="home-tab-panel" role="tabpanel" aria-labelledby="${isExtraTab ? 'home-tab-extra' : 'home-tab-pay'}" class="space-y-6">
-            ${isExtraTab ? renderExtraSection() : payTabContent}
+          <div id="home-tab-panel" role="tabpanel" aria-labelledby="${isExtraTab ? 'home-tab-extra' : (isBrandTab ? 'home-tab-brand' : 'home-tab-pay')}" class="space-y-6">
+            ${isExtraTab ? renderExtraSection() : (isBrandTab ? renderBrandSection() : payTabContent)}
           </div>
         </div>
       `;
