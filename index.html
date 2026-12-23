@@ -136,9 +136,12 @@
       display: inline;
     }
 
-    /* 홈 화면 2탭 바 — 탭 전환 시 스티키 헤더 바로 아래로 정렬되도록 스크롤 여백 */
-    #home-tab-bar {
-      scroll-margin-top: 64px;
+    /* 홈 화면 2탭 바 래퍼 — 상단 스티키 헤더(h-14 = 56px) 바로 아래에 고정 */
+    #home-tab-bar-wrap {
+      position: sticky;
+      top: 56px;
+      z-index: 20;
+      background-color: #FFFFFF;
     }
 
     /* 신규 추가 혜택 바로가기 클릭 시 대상 카드를 잠깐 강조 */
@@ -1680,7 +1683,7 @@
             class="w-full text-left flex items-center justify-between gap-2.5 active:opacity-80 transition-opacity"
           >
             <span class="min-w-0 flex-1">
-              <span class="flex items-center gap-1.5 text-[13px] font-extrabold text-amber-900">
+              <span class="flex items-center gap-1.5 text-[12.5px] font-extrabold text-amber-900">
                 <span class="text-[14px]">🎁</span> 이달 예정 · 연말에 다시 확인하세요
               </span>
               <span class="block text-[11px] text-amber-800/70 mt-0.5 leading-relaxed">지금은 아니지만, 이 날만큼은 여기서 결제하면 제일 쌉니다.</span>
@@ -1756,7 +1759,7 @@
       return visibleExtraBenefits().some(item => isNewlyAdded(item, NEW_BADGE_MAX_DAYS));
     }
 
-    /** 홈 화면 2탭 전환 — 상태를 저장하고 홈을 다시 그린 뒤 탭 바 위치로 스크롤한다 */
+    /** 홈 화면 2탭 전환 — 상태를 저장하고 홈을 다시 그린 뒤 화면 최상단으로 올라간다 */
     function setHomeTab(tab) {
       const next = tab === 'extra' ? 'extra' : 'pay';
       if (next === homeTab) return;
@@ -1764,13 +1767,10 @@
       homeTab = next;
       trackEvent('switch_home_tab', { tab: homeTab });
       render();
-      const bar = document.getElementById('home-tab-bar');
-      if (bar) {
-        try {
-          bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } catch (err) {
-          bar.scrollIntoView();
-        }
+      if ('scrollBehavior' in document.documentElement.style) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        forceScrollTop();
       }
     }
 
@@ -2312,7 +2312,7 @@ async function loadLatestPromotions() {
       `;
 
       return `
-        <div class="animate-view space-y-5">
+        <div class="animate-view space-y-4">
           <div class="space-y-4">
             <!-- 상단 히어로 배너 -->
             <section class="pt-1">
@@ -2327,8 +2327,10 @@ async function loadLatestPromotions() {
                 결제할 페이 앱을 선택하면 ${brandRows.length}개 브랜드별 오늘의 혜택을 바로 보여드려요.
               </p>
             </section>
+          </div>
 
-            <!-- 홈 화면 2탭: 페이 혜택(1) / 추가 혜택(2) -->
+          <!-- 홈 화면 2탭: 페이 혜택(1) / 추가 혜택(2) — 헤더 바로 아래에 상단 고정 -->
+          <div id="home-tab-bar-wrap" class="-mx-4 px-4 py-2 bg-white">
             ${renderHomeTabs()}
           </div>
 
