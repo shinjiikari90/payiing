@@ -318,7 +318,7 @@
         </div>
         <div class="flex justify-between">
           <span class="text-gray-400">챙겨본 브랜드</span>
-          <span id="crawl-brand-count" class="font-semibold text-gray-800">7개 브랜드</span>
+          <span id="crawl-brand-count" class="font-semibold text-gray-800">8개 브랜드</span>
         </div>
         <div class="flex justify-between">
           <span class="text-gray-400">오늘 챙길 스팟 혜택</span>
@@ -460,7 +460,7 @@
 
     /**
      * =========================================================================
-     * 1. 매일 자동 크롤링 업데이트되는 3대 페이 × 7대 브랜드 혜택 데이터 구조
+     * 1. 매일 자동 크롤링 업데이트되는 3대 페이 × 8대 브랜드 혜택 데이터 구조
      * =========================================================================
      * 실제 운영 시 백엔드(Python/Node.js 크롤러)가 매일 아침 생성하는 JSON API와
      * 1:1로 매핑되는 데이터 스키마입니다.
@@ -478,7 +478,7 @@
         "bgLight": "#E6F9EE",
         "textColor": "#029E47",
         "appDeepLinkText": "네이버페이 현장결제 켜기",
-        "summaryCount": 7,
+        "summaryCount": 8,
         "brands": [
           {
             "id": "mega",
@@ -569,6 +569,28 @@
             "estSaving": 0
           },
           {
+            "id": "mammoth",
+            "name": "매머드커피",
+            "category": "저가커피",
+            "emoji": "🦣",
+            "highlight": "이번 달 매머드커피는 네이버페이 혜택이 쉬어가요",
+            "discountTag": "쉬어가는 중",
+            "isBestToday": false,
+            "period": "12월 현장결제 혜택 쉬어가는 중",
+            "startDate": null,
+            "endDate": null,
+            "state": "none",
+            "condition": "이번 달은 매머드커피 네이버페이 현장결제 행사가 아직 올라오지 않았어요",
+            "limit": "해당 없음",
+            "howToUse": [
+              "네이버페이 앱 하단 [혜택] 탭 열기",
+              "매머드커피 매장의 현장결제 혜택이 있는지 확인",
+              "표시된 혜택이 없으면 다른 결제수단과 비교"
+            ],
+            "notice": "매머드커피는 12월 네이버페이 현장결제 행사가 아직 없어요. 카카오페이 굿딜이나 아래 추가 혜택을 함께 살펴보세요!",
+            "estSaving": 0
+          },
+          {
             "id": "starbucks",
             "name": "스타벅스",
             "category": "카페",
@@ -646,7 +668,7 @@
         "bgLight": "#E8F3FF",
         "textColor": "#0050CC",
         "appDeepLinkText": "토스 앱 혜택 탭 열기",
-        "summaryCount": 7,
+        "summaryCount": 8,
         "brands": [
           {
             "id": "mega",
@@ -737,6 +759,28 @@
             "estSaving": 0
           },
           {
+            "id": "mammoth",
+            "name": "매머드커피",
+            "category": "저가커피",
+            "emoji": "🦣",
+            "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
+            "discountTag": "앱 확인 필요",
+            "isBestToday": false,
+            "period": "12월 자동할인은 쉬어가는 중",
+            "startDate": null,
+            "endDate": null,
+            "state": "none",
+            "condition": "공식 자동할인은 12월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
+            "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
+            "howToUse": [
+              "토스 앱 하단 [혜택] 탭 열기",
+              "브랜드 캐시백에서 매머드커피 선택 가능 여부 확인",
+              "캐시백이 걸린 경우에만 결제 시 자동 적용"
+            ],
+            "notice": "브랜드 캐시백은 토스 앱 [혜택] 탭에서 직접 선택해야 적용돼요. 일부 특수 매장은 빠질 수 있으니, 결제 직전 팝업 혜택도 함께 확인해 보세요.",
+            "estSaving": 0
+          },
+          {
             "id": "starbucks",
             "name": "스타벅스",
             "category": "카페",
@@ -814,7 +858,7 @@
         "bgLight": "#FFFBE0",
         "textColor": "#191919",
         "appDeepLinkText": "카카오페이 굿딜 바코드 열기",
-        "summaryCount": 7,
+        "summaryCount": 8,
         "brands": [
           {
             "id": "mega",
@@ -905,6 +949,28 @@
             "estSaving": 200
           },
           {
+            "id": "mammoth",
+            "name": "매머드커피",
+            "category": "저가커피",
+            "emoji": "🦣",
+            "highlight": "굿딜 결제 시 상시 5% 즉시 할인",
+            "discountTag": "상시 5%↓",
+            "isBestToday": false,
+            "period": "상시 운영",
+            "startDate": null,
+            "endDate": null,
+            "state": "active",
+            "condition": "카카오페이 [굿딜] 전용 바코드로 카카오페이머니·페이포인트 결제 시",
+            "limit": "횟수/한도 없이 무제한",
+            "howToUse": [
+              "카카오톡 더보기 > 페이 > [굿딜] 메뉴 열기",
+              "브랜드 목록에서 매머드커피 선택 후 전용 바코드 생성",
+              "매장 직원에게 굿딜 바코드를 제시하고 모바일 상품권으로 결제하면 5% 즉시 할인"
+            ],
+            "notice": "매머드 익스프레스 M 사이즈 기준 아이스 아메리카노 1,800원 → 1,710원, 따뜻한 아메리카노 1,600원 → 1,520원이에요. 카카오페이머니·페이포인트로 결제해야 하며 연결 카드 결제에는 적용되지 않아요. 일부 특수 매장은 굿딜 적용이 제외될 수 있고, 매머드커피 자체 스탬프 적립과의 중복 여부는 확인되지 않았어요.",
+            "estSaving": 90
+          },
+          {
             "id": "starbucks",
             "name": "스타벅스",
             "category": "카페",
@@ -975,7 +1041,7 @@
     }
 
     // promotions.json 을 읽기 전·실패 시 표시할 기준 시각 (내장 데이터와 함께 관리)
-    const LAST_UPDATED_FALLBACK = "2026.12.23 오전 7:04 업데이트";
+    const LAST_UPDATED_FALLBACK = "2026.12.23 오전 11:26 업데이트";
     let LAST_UPDATED = LAST_UPDATED_FALLBACK;
 
     /**
@@ -1913,7 +1979,7 @@ async function loadLatestPromotions() {
     const state = {
       view: 'home',       // 'home' | 'payList' | 'brandDetail'
       selectedPay: null,  // 'naver' | 'toss' | 'kakao'
-      selectedBrand: null // 'mega' | 'paik' | 'oozy' | 'tenpercent' | 'paris' | 'tlj'
+      selectedBrand: null // 'mega' | 'paik' | 'oozy' | 'tenpercent' | 'mammoth' | 'starbucks' | 'paris' | 'tlj'
     };
 
     /**
@@ -1982,7 +2048,7 @@ async function loadLatestPromotions() {
 
     /**
      * =========================================================================
-     * 3. 화면 렌더링 로직 (1단계: 3대 페이 → 2단계: 7대 브랜드 → 3단계: 상세 설명)
+     * 3. 화면 렌더링 로직 (1단계: 3대 페이 → 2단계: 8대 브랜드 → 3단계: 상세 설명)
      * =========================================================================
      */
     /**
@@ -2779,7 +2845,7 @@ async function loadLatestPromotions() {
       if (navigator.share) {
         navigator.share({
           title: '페이잉 : 가장 맛있게, 가장 저렴하게',
-          text: '점심시간 3대 페이 × 7대 브랜드 최저가 결제 가이드',
+          text: '점심시간 3대 페이 × 8대 브랜드 최저가 결제 가이드',
           url: window.location.href
         }).catch(() => {});
       } else {
