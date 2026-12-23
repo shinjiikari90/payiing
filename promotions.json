@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.23 오후 12:03 업데이트",
+  "updatedAt": "2026.12.24 오전 6:50 업데이트",
   "schemaVersion": 4,
   "payData": {
     "naver": {
@@ -179,7 +179,7 @@
           "period": "2026.12.24 ~ 12.25 이틀",
           "startDate": "2026-12-24",
           "endDate": "2026-12-25",
-          "state": "upcoming",
+          "state": "active",
           "condition": "네이버페이 포인트·머니로 3만원 이상 전액 결제 (QR 또는 Npay×삼성페이, 카드 결제 불가)",
           "limit": "기간 중 1인 1회 · 최대 15,000원 (최대 50%)",
           "howToUse": [
@@ -618,38 +618,20 @@
     },
     {
       "id": "kakao-starbucks-1plus1-2nd",
-      "title": "스타벅스 × 카카오페이 1+1 쿠폰 2차",
+      "title": "스타벅스 × 카카오페이 블랙 글레이즈드 라떼 1+1 (2차)",
       "brands": [
         "스타벅스"
       ],
       "payLabel": "카카오페이",
       "payType": "kakao",
-      "discountText": "2잔 중 1잔 무료 (차수 대상 음료는 공지 확인)",
-      "condition": "12/21 오픈 · 카카오페이 쿠폰 1매 · 매장 POS에서 동일 사이즈 2잔 주문",
+      "discountText": "동일 사이즈·원두 2잔 중 1잔 무료 (HOT/ICED, 1잔 값만 결제)",
+      "condition": "12/21 오픈 · 카카오페이 쿠폰 받고 매장 POS에서 직접 주문 · 1인 1회 · 선착순 · 사이렌·TO-GO·공항 등 제외",
       "startDate": "2026-12-21",
       "endDate": "2026-12-30",
       "state": "active"
     }
   ],
   "extraBenefits": [
-    {
-      "id": "skt-tday-tlj-300",
-      "provider": "SKT",
-      "providerType": "telecom",
-      "brands": [
-        "뚜레쥬르"
-      ],
-      "title": "SKT T day × 뚜레쥬르, 1,000원당 300원 할인 또는 300P 적립",
-      "benefitText": "1,000원당 300원 할인 또는 300P 적립 (정가 2만원까지, 최대 6,000원)",
-      "period": "2026.12.23 하루 (오전 9시 ~ 오후 11시 59분)",
-      "startDate": "2026-12-23",
-      "endDate": "2026-12-23",
-      "addedAt": "2026-12-23",
-      "state": "active",
-      "condition": "T멤버십 앱 T day 혜택 카드의 '매직 바코드'를 결제 전 매장 직원에게 제시하세요. 클럽 프리미엄 고객은 1,000원당 500원 할인 또는 500P 적립(최대 10,000원)이고, 클럽 프리미엄 찬스 매직 바코드를 제시해야 해요. 키오스크와 일반 바코드·캡처한 바코드로는 적용되지 않으며, 할인형·적립형 중 하나를 골라 기간 중 1회만 받을 수 있어요. 다른 할인·쿠폰·기프티콘과 중복되지 않고 휴게소·역사·숍인숍 등 일부 매장은 제외됩니다.",
-      "sourceLabel": "SKT T멤버십 T day",
-      "sourceUrl": "https://sktmembership.tworld.co.kr/mps/pc-bff/program/tday.do"
-    },
     {
       "id": "tenpercent-loopy-topping-free",
       "provider": "텐퍼센트커피 앱",
@@ -788,23 +770,6 @@
       "condition": "결제 전 T멤버십 앱 일회용 바코드(20분마다 갱신)를 제시하세요. VIP·GOLD 모바일카드 1,000원당 100원, SILVER·플라스틱카드 50원. 1일 1회, 1,000원 이상 결제, 휴게소·역사 등 특수 매장 제외.",
       "sourceLabel": "T멤버십 제휴 브랜드",
       "sourceUrl": "https://sktmembership.tworld.co.kr/mps/pc-bff/benefitbrand/detail.do?brandId=1053"
-    },
-    {
-      "id": "shinhan-happyorder-paris",
-      "provider": "신한카드",
-      "providerType": "card",
-      "brands": [
-        "파리바게뜨"
-      ],
-      "title": "해피오더 X-MAS 예약 2,000원 즉시할인",
-      "benefitText": "1만5천원 이상 결제 시 2,000원",
-      "period": "2026.11.11 ~ 12.23 (일 200명 선착순)",
-      "startDate": "2026-11-11",
-      "endDate": "2026-12-23",
-      "state": "active",
-      "condition": "해피오더 앱에서 X-MAS 사전예약 제품을 1만5천원 이상 신한 슈퍼SOL/SOL페이로 결제하세요. 매일 오전 9시30분부터 선착순 200명이며, 간편결제는 제외됩니다.",
-      "sourceLabel": "신한카드 이벤트",
-      "sourceUrl": "https://www.shinhancard.com/pconts/html/benefit/event/2014837_2239.html"
     }
   ]
 }
