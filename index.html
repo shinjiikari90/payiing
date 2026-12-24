@@ -175,6 +175,22 @@
       animation: newCardFlash 1.8s ease-out;
       border-color: #94A3B8 !important;
     }
+
+    /* 좌우 스와이프로 홈 탭을 바꿀 때 아주 가벼운 방향감 있는 전환 */
+    @keyframes tabSwipeFromRight {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes tabSwipeFromLeft {
+      from { opacity: 0; transform: translateX(-14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .tab-swipe-next {
+      animation: tabSwipeFromRight 0.2s ease-out forwards;
+    }
+    .tab-swipe-prev {
+      animation: tabSwipeFromLeft 0.2s ease-out forwards;
+    }
   </style>
 </head>
 <body oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
@@ -1855,6 +1871,83 @@
       }
     }
 
+    /* =========================================================================
+       홈 3탭 좌우 스와이프 (페이별 ↔ 추가 혜택 ↔ 브랜드별)
+       - touchstart / touchend 기준, passive 리스너로 세로 스크롤 성능은 그대로
+       - 가로 이동 |dx| >= 60px && |dx| > |dy| * 1.5 일 때만 전환
+       - 멀티터치(핀치 줌), 입력·링크·탭 바·필터 칩·가로 스크롤 영역에서 시작한 터치는 제외
+       - 첫/끝 탭에서는 순환하지 않고 무시
+       ========================================================================= */
+    const HOME_SWIPE_TABS = ['pay', 'extra', 'brand'];
+    const HOME_SWIPE_MIN_DX = 60;
+    const HOME_SWIPE_DIR_RATIO = 1.5;
+    let homeSwipeStart = null;
+    let homeTabEnterDir = 0; // 1: 다음 탭(왼쪽으로 밀기), -1: 이전 탭(오른쪽으로 밀기)
+
+    function homeSwipeTabs() {
+      return HOME_SWIPE_TABS.filter(t => t !== 'extra' || visibleExtraBenefits().length > 0);
+    }
+
+    function currentHomeTabId() {
+      if (homeTab === 'extra' && visibleExtraBenefits().length > 0) return 'extra';
+      return homeTab === 'brand' ? 'brand' : 'pay';
+    }
+
+    /** 스와이프 시작 지점이 탭 전환에서 제외할 영역인지 판별 */
+    function isSwipeExcludedTarget(target) {
+      const el = target && target.nodeType === 1 ? target : (target && target.parentElement);
+      if (!el) return false;
+      // 입력창·링크·탭 바·필터 칩 등 직접 조작이 필요한 컨트롤
+      if (el.closest('input, textarea, select, a, label, [contenteditable="true"], [role="tablist"], [data-swipe-ignore]')) return true;
+      // 가로로 스크롤 가능한 요소(overflow-x: auto/scroll)와 그 안쪽
+      for (let node = el; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+        const ox = window.getComputedStyle(node).overflowX;
+        if ((ox === 'auto' || ox === 'scroll') && node.scrollWidth > node.clientWidth + 1) return true;
+      }
+      return false;
+    }
+
+    function onHomeSwipeStart(e) {
+      homeSwipeStart = null;
+      if (state.view !== 'home') return;
+      if (!e.touches || e.touches.length !== 1) return; // 두 손가락 이상(핀치 줌)은 무시
+      if (isSwipeExcludedTarget(e.target)) return;
+      const t = e.touches[0];
+      homeSwipeStart = { id: t.identifier, x: t.clientX, y: t.clientY };
+    }
+
+    function onHomeSwipeEnd(e) {
+      const start = homeSwipeStart;
+      homeSwipeStart = null;
+      if (!start || state.view !== 'home') return;
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      const t = e.changedTouches[0];
+      if (t.identifier !== start.id) return;
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+      if (absX < HOME_SWIPE_MIN_DX) return;
+      if (absX <= absY * HOME_SWIPE_DIR_RATIO) return;
+      const tabs = homeSwipeTabs();
+      const cur = tabs.indexOf(currentHomeTabId());
+      if (cur === -1) return;
+      const dir = dx < 0 ? 1 : -1; // 왼쪽으로 밀면 다음 탭
+      const nextIndex = cur + dir;
+      if (nextIndex < 0 || nextIndex >= tabs.length) return; // 끝 탭에서는 그대로 무시
+      homeTabEnterDir = dir;
+      setHomeTab(tabs[nextIndex]);
+      homeTabEnterDir = 0;
+    }
+
+    function onHomeSwipeCancel() {
+      homeSwipeStart = null;
+    }
+
+    document.addEventListener('touchstart', onHomeSwipeStart, { passive: true });
+    document.addEventListener('touchend', onHomeSwipeEnd, { passive: true });
+    document.addEventListener('touchcancel', onHomeSwipeCancel, { passive: true });
+
     /** 홈 인트로 바로 아래 알약형 세그먼트 컨트롤 탭 바 (페이별 / 추가 혜택 / 브랜드별) */
     function renderHomeTabs() {
       const extraCount = visibleExtraBenefits().length;
@@ -2149,7 +2242,7 @@
             <h2 class="text-[15px] font-extrabold text-gray-900 flex items-center gap-1.5"><span>🗂️</span> 브랜드별 혜택 모아보기</h2>
             <p class="text-[11px] text-gray-400 mt-0.5">브랜드 하나에 3대 페이·스팟·추가 혜택을 한 번에 모았어요</p>
           </div>
-          <div class="flex items-center gap-1.5" role="group" aria-label="브랜드 카테고리 필터">
+          <div class="flex items-center gap-1.5" role="group" aria-label="브랜드 카테고리 필터" data-swipe-ignore>
             ${chips}
           </div>
           <div class="space-y-2.5">
@@ -2662,7 +2755,7 @@ async function loadLatestPromotions() {
       `;
 
       return `
-        <div class="animate-view space-y-4">
+        <div class="${homeTabEnterDir > 0 ? 'tab-swipe-next' : (homeTabEnterDir < 0 ? 'tab-swipe-prev' : 'animate-view')} space-y-4">
           <div class="space-y-4">
             <!-- 상단 히어로 배너 -->
             <section class="pt-1">
