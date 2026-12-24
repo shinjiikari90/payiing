@@ -1079,7 +1079,7 @@
     }
 
     // promotions.json 을 읽기 전·실패 시 표시할 기준 시각 (내장 데이터와 함께 관리)
-    const LAST_UPDATED_FALLBACK = "2026.12.23 오전 11:26 업데이트";
+    const LAST_UPDATED_FALLBACK = "2026.12.25 오전 7:09 업데이트";
     let LAST_UPDATED = LAST_UPDATED_FALLBACK;
 
     /**
@@ -1146,6 +1146,21 @@
         "startDate": "2026-12-21",
         "endDate": "2026-12-30",
         "state": "active"
+      },
+      {
+        "id": "toss-mega-yogiyo-1900",
+        "title": "메가MGC커피 × 요기요 포장 1,900원 할인 쿠폰",
+        "brands": [
+          "메가MGC커피"
+        ],
+        "payLabel": "토스페이",
+        "payType": "toss",
+        "discountText": "2,000원 이상 결제 시 1,900원 할인 (아메리카노 2,000원 → 100원)",
+        "condition": "토스 앱 > 전체 > 미니앱에서 '요기요 포장' 검색 → 쿠폰 다운로드 → 메가MGC커피 주문 → 토스페이로 결제 · 매일 오전 8시 선착순 · 전 메뉴 적용 · 일부 매장 가격 상이",
+        "startDate": "2026-12-21",
+        "endDate": "2026-12-31",
+        "addedAt": "2026-12-25",
+        "state": "active"
       }
     ];
     let SPOT_EVENTS = SPOT_EVENTS_FALLBACK;
@@ -1159,22 +1174,22 @@
      */
     const EXTRA_BENEFITS_FALLBACK = [
       {
-        "id": "skt-tday-tlj-300",
-        "provider": "SKT",
-        "providerType": "telecom",
+        "id": "tenpercent-loopy-goods",
+        "provider": "텐퍼센트커피",
+        "providerType": "brand",
         "brands": [
-          "뚜레쥬르"
+          "텐퍼센트커피"
         ],
-        "title": "SKT T day × 뚜레쥬르, 1,000원당 300원 할인 또는 300P 적립",
-        "benefitText": "1,000원당 300원 할인 또는 300P 적립 (정가 2만원까지, 최대 6,000원)",
-        "period": "2026.12.23 하루 (오전 9시 ~ 오후 11시 59분)",
-        "startDate": "2026-12-23",
-        "endDate": "2026-12-23",
-        "addedAt": "2026-12-23",
+        "title": "텐퍼센트커피 × 잔망루피, 포토카드 랜덤 증정 · 리유저블 콜드컵 2,900원",
+        "benefitText": "협업 음료 1잔 시 포토카드 랜덤 1매 · 콜드컵 2,900원 (카운터 한정)",
+        "period": "2026.12.22 ~ 소진 시 종료 (참여 매장별 한정 수량)",
+        "startDate": "2026-12-22",
+        "endDate": null,
+        "addedAt": "2026-12-25",
         "state": "active",
-        "condition": "T멤버십 앱 T day 혜택 카드의 '매직 바코드'를 결제 전 매장 직원에게 제시하세요. 클럽 프리미엄 고객은 1,000원당 500원 할인 또는 500P 적립(최대 10,000원)이고, 클럽 프리미엄 찬스 매직 바코드를 제시해야 해요. 키오스크와 일반 바코드·캡처한 바코드로는 적용되지 않으며, 할인형·적립형 중 하나를 골라 기간 중 1회만 받을 수 있어요. 다른 할인·쿠폰·기프티콘과 중복되지 않고 휴게소·역사·숍인숍 등 일부 매장은 제외됩니다.",
-        "sourceLabel": "SKT T멤버십 T day",
-        "sourceUrl": "https://sktmembership.tworld.co.kr/mps/pc-bff/program/tday.do"
+        "condition": "잔망루피 콜라보 음료 4종(딸기 치즈폼 라떼·라이트 딸기리치 스파클링·딸기초코쉐이크·딸기바나나 스무디) 중 1잔을 주문하면 잔망루피 포토카드 5종 중 1매를 무작위로 증정합니다. 카운터·키오스크·공식 앱·배달 등 모든 주문 경로가 대상이고, 콜드컵 구매 여부와 관계없이 받을 수 있어요. 리유저블 콜드컵은 12/22 오후 1시부터 협업 음료와 함께 매장 카운터에서 직접 주문·결제해야 2,900원에 살 수 있고, 1인 최대 1개로 제한되며 공식 앱·키오스크·배달 주문과 분할 결제·대리 구매·사전 예약·선결제는 안 됩니다. 포토카드와 콜드컵 모두 행사 참여 매장별 한정 수량이라 재고가 소진되면 종료되고, 일부 매장은 행사에서 제외됩니다.",
+        "sourceLabel": "텐퍼센트커피 공식 공지",
+        "sourceUrl": "https://tenpercentcoffee.com/bbs/board.php?bo_table=sub51&wr_id=69"
       },
       {
         "id": "tenpercent-loopy-topping-free",
@@ -1190,7 +1205,7 @@
         "endDate": "2026-12-25",
         "addedAt": "2026-12-23",
         "state": "active",
-        "condition": "텐퍼센트커피 공식 앱으로 '잔망루피 딸기 치즈폼 라떼'를 주문하면 토핑(동결건조 딸기 다이스)을 무료로 추가할 수 있어요. 공식 앱 주문 전용 혜택이며, 같은 기간 잔망루피 리유저블 콜드컵도 12/22 오후 1시부터 한정 판매해요.",
+        "condition": "텐퍼센트커피 공식 앱으로 '잔망루피 딸기 치즈폼 라떼'를 주문하면 토핑(동결건조 딸기 다이스)을 무료로 추가할 수 있어요. 공식 앱 주문 전용 혜택입니다. 12/22~25 나흘간 적용돼요.",
         "sourceLabel": "매일경제 보도",
         "sourceUrl": "https://www.mk.co.kr/news/business/12239451"
       },
@@ -1314,23 +1329,6 @@
         "condition": "결제 전 T멤버십 앱 일회용 바코드(20분마다 갱신)를 제시하세요. VIP·GOLD 모바일카드 1,000원당 100원, SILVER·플라스틱카드 50원. 1일 1회, 1,000원 이상 결제, 휴게소·역사 등 특수 매장 제외.",
         "sourceLabel": "T멤버십 제휴 브랜드",
         "sourceUrl": "https://sktmembership.tworld.co.kr/mps/pc-bff/benefitbrand/detail.do?brandId=1053"
-      },
-      {
-        "id": "shinhan-happyorder-paris",
-        "provider": "신한카드",
-        "providerType": "card",
-        "brands": [
-          "파리바게뜨"
-        ],
-        "title": "해피오더 X-MAS 예약 2,000원 즉시할인",
-        "benefitText": "1만5천원 이상 결제 시 2,000원",
-        "period": "2026.11.11 ~ 12.23 (일 200명 선착순)",
-        "startDate": "2026-11-11",
-        "endDate": "2026-12-23",
-        "state": "active",
-        "condition": "해피오더 앱에서 X-MAS 사전예약 제품을 1만5천원 이상 신한 슈퍼SOL/SOL페이로 결제하세요. 매일 오전 9시30분부터 선착순 200명이며, 간편결제는 제외됩니다.",
-        "sourceLabel": "신한카드 이벤트",
-        "sourceUrl": "https://www.shinhancard.com/pconts/html/benefit/event/2014837_2239.html"
       }
     ];
     let EXTRA_BENEFITS = EXTRA_BENEFITS_FALLBACK;
@@ -1823,7 +1821,7 @@
     }
 
     function providerChipStyle(provider) {
-      const map = { '신한카드': '#0046FF', '하나카드': '#008485', '해피포인트': '#0B116C', 'KT': '#E60012', 'SKT': '#EA002C', '통신사 3사': '#374151', '텐퍼센트커피 앱': '#111827' };
+      const map = { '신한카드': '#0046FF', '하나카드': '#008485', '해피포인트': '#0B116C', 'KT': '#E60012', 'SKT': '#EA002C', '통신사 3사': '#374151', '텐퍼센트커피 앱': '#111827', '텐퍼센트커피': '#111827' };
       return `background-color: ${map[provider] || '#374151'}; color: #FFFFFF;`;
     }
 

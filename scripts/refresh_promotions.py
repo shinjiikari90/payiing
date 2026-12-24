@@ -9,6 +9,8 @@
   4. 단기 스팟 혜택(spotEvents)의 날짜를 검증하고 state(active/upcoming/expired)를 다시 계산한다.
   5. 추가 혜택(extraBenefits — 통신사·카드사·제휴 멤버십·브랜드 앱)의 구조를 검증하고, 종료일이 지난 항목은
      목록에서 자동으로 정리(제거)한다. 상시 혜택은 날짜 없이 active 로 유지한다.
+     '소진 시 종료'처럼 종료일이 정해지지 않은 행사는 startDate 만 두고 endDate 를 null 로 적으면
+     시작 전에는 upcoming, 시작 후에는 active 로 두며 자동 정리하지 않는다.
   6. summaryCount 를 실제 브랜드 수로 맞춘다.
   7. 프로모션 변동이 없더라도 updatedAt 을 현재 KST 시각으로 갱신해 저장한다.
      (방문자에게 '오늘 아침 새로 정리했다'는 사실이 보이도록 매일 시각을 새로 찍는다)
@@ -202,8 +204,12 @@ def validate_extra_benefits(data, today, changes):
         end = parse_iso(end_raw)
         if start_raw in (None, "") and end_raw in (None, ""):
             start = end = None  # 상시 혜택
-        elif start is None or end is None:
-            fail(f"{label}: startDate/endDate 는 둘 다 null 이거나 YYYY-MM-DD 형식이어야 합니다.")
+        elif start is None:
+            fail(f"{label}: startDate 는 YYYY-MM-DD 형식이어야 합니다 (날짜 없는 상시 혜택은 startDate·endDate 둘 다 null).")
+        elif end_raw in (None, ""):
+            end = None  # 소진 시 종료 등 종료일 미정 — startDate 이후 계속 active
+        elif end is None:
+            fail(f"{label}: endDate 는 null 이거나 YYYY-MM-DD 형식이어야 합니다.")
         elif start > end:
             fail(f"{label}: startDate({start}) 가 endDate({end}) 보다 늦습니다.")
 
@@ -214,9 +220,7 @@ def validate_extra_benefits(data, today, changes):
             changes.append(f"{label}: 종료({end}) 지나 목록에서 제거")
             continue
 
-        if end is None:
-            new_state = "active"
-        elif start is not None and today < start:
+        if start is not None and today < start:
             new_state = "upcoming"
         else:
             new_state = "active"
