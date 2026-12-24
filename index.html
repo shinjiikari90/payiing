@@ -176,20 +176,29 @@
       border-color: #94A3B8 !important;
     }
 
-    /* 좌우 스와이프로 홈 탭을 바꿀 때 아주 가벼운 방향감 있는 전환 */
-    @keyframes tabSwipeFromRight {
-      from { opacity: 0; transform: translateX(14px); }
-      to { opacity: 1; transform: translateX(0); }
+    /* 홈 3탭 본문 가로 슬라이드 트랙 — 인트로·탭 바는 고정하고 본문만 손가락을 따라 움직인다 */
+    .home-swipe-track {
+      display: flex;
+      align-items: flex-start;
+      will-change: transform;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @keyframes tabSwipeFromLeft {
-      from { opacity: 0; transform: translateX(-14px); }
-      to { opacity: 1; transform: translateX(0); }
+    .home-swipe-track.is-dragging {
+      transition: none !important;
     }
-    .tab-swipe-next {
-      animation: tabSwipeFromRight 0.2s ease-out forwards;
+    .home-panel {
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      padding-left: 1rem;
+      padding-right: 1rem;
     }
-    .tab-swipe-prev {
-      animation: tabSwipeFromLeft 0.2s ease-out forwards;
+    /* 안착 후 비활성 탭은 높이를 접어 아래 빈 여백이 길게 남지 않게 한다 */
+    .home-panel.is-dormant {
+      height: 0 !important;
+      overflow: hidden;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -1558,20 +1567,22 @@
         onSpotEvent(entry.id);
         return;
       }
-      // 추가 혜택: 아직 1번 탭이면 2번 탭(추가 혜택)으로 자동 전환한 뒤 해당 카드로 부드럽게 스크롤 + 잠깐 강조
+      const revealCard = () => {
+        const card = document.getElementById('extra-card-' + entry.id);
+        if (!card) return;
+        try {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (err) {
+          card.scrollIntoView();
+        }
+        flashNewCard(card);
+      };
+      // 추가 혜택: 아직 다른 탭이면 2번 탭(추가 혜택)으로 부드럽게 슬라이드한 뒤 해당 카드로 스크롤 + 잠깐 강조
       if (homeTab !== 'extra') {
-        homeTab = 'extra';
-        trackEvent('switch_home_tab', { tab: 'extra', from: 'new_bar' });
-        render();
+        slideToHomeTab('extra', { from: 'new_bar', onSettled: revealCard, adjustScroll: false });
+      } else {
+        revealCard();
       }
-      const card = document.getElementById('extra-card-' + entry.id);
-      if (!card) return;
-      try {
-        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } catch (err) {
-        card.scrollIntoView();
-      }
-      flashNewCard(card);
     }
 
     /** 비교표 상단 '새로 추가된 혜택' 얇은 한 줄 바 — 최근 1~2일 안에 추가된 항목이 있을 때만 그린다. */
@@ -1856,41 +1867,176 @@
       return visibleExtraBenefits().some(item => isNewlyAdded(item, NEW_BADGE_MAX_DAYS));
     }
 
-    /** 홈 화면 3탭 전환 — 상태를 저장하고 홈을 다시 그린 뒤 화면 최상단으로 올라간다 */
-    function setHomeTab(tab) {
-      const next = tab === 'extra' ? 'extra' : (tab === 'brand' ? 'brand' : 'pay');
-      if (next === homeTab) return;
-      if (next === 'extra' && visibleExtraBenefits().length === 0) return;
-      homeTab = next;
-      trackEvent('switch_home_tab', { tab: homeTab });
-      render();
-      if ('scrollBehavior' in document.documentElement.style) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        forceScrollTop();
-      }
-    }
-
     /* =========================================================================
-       홈 3탭 좌우 스와이프 (페이별 ↔ 추가 혜택 ↔ 브랜드별)
-       - touchstart / touchend 기준, passive 리스너로 세로 스크롤 성능은 그대로
-       - 가로 이동 |dx| >= 60px && |dx| > |dy| * 1.5 일 때만 전환
-       - 멀티터치(핀치 줌), 입력·링크·탭 바·필터 칩·가로 스크롤 영역에서 시작한 터치는 제외
-       - 첫/끝 탭에서는 순환하지 않고 무시
+       홈 3탭 좌우 슬라이드 (페이별 ↔ 추가 혜택 ↔ 브랜드별)
+       - 3개 탭 본문을 가로 트랙(#home-swipe-track)에 나란히 두고, 탭을 바꿀 때 홈 뷰 전체를
+         다시 그리지 않는다. (인트로·sticky 탭 바는 깜빡이거나 움직이지 않음)
+       - touchmove: 가로 의도가 분명해지면 lock === 'x' → 손가락을 따라 실시간 translate3d.
+         세로 의도면 lock === 'y' 로 즉시 양보해 기존 세로 스크롤 느낌은 그대로 둔다.
+       - 첫/끝 탭 밖으로 더 밀면 고무줄 저항(0.28배)이 걸리고, 놓으면 부드럽게 되돌아온다.
+       - touchend: 패널 폭의 20% 이상 이동 또는 빠른 플릭이면 다음/이전 탭에
+         cubic-bezier(0.22, 1, 0.36, 1) 0.34s 로 안착, 아니면 0.28s 로 원위치.
+       - 탭 버튼 클릭도 본문 트랙만 같은 감속 곡선으로 슬라이드하고 활성 알약만 바뀐다.
+       - 입력창·링크·탭 바·필터 칩 등 직접 조작 영역(isSwipeExcludedTarget)에서는 시작하지 않는다.
        ========================================================================= */
-    const HOME_SWIPE_TABS = ['pay', 'extra', 'brand'];
-    const HOME_SWIPE_MIN_DX = 60;
-    const HOME_SWIPE_DIR_RATIO = 1.5;
-    let homeSwipeStart = null;
-    let homeTabEnterDir = 0; // 1: 다음 탭(왼쪽으로 밀기), -1: 이전 탭(오른쪽으로 밀기)
+    const HOME_TAB_ORDER = ['pay', 'extra', 'brand'];
+    const HOME_TAB_THEME = {
+      pay: { active: 'bg-blue-600 text-white shadow-sm', idle: 'bg-blue-50 text-blue-700 hover:bg-blue-100' },
+      extra: { active: 'bg-emerald-700 text-white shadow-sm', idle: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' },
+      brand: { active: 'bg-amber-700 text-white shadow-sm', idle: 'bg-amber-50 text-amber-800 hover:bg-amber-100' }
+    };
+    const HOME_TAB_BASE_CLASS = 'home-tab flex-1 basis-0 min-w-0 inline-flex items-center justify-center gap-1 rounded-full px-1 py-2.5 text-[12.5px] font-extrabold whitespace-nowrap transition-colors';
+    const HOME_SLIDE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const HOME_SLIDE_MS = 340;        // 다음/이전 탭에 안착
+    const HOME_REBOUND_MS = 280;      // 못 넘었을 때 원위치
+    const HOME_DRAG_SLOP = 8;         // 이만큼 움직여야 가로/세로 방향을 판정
+    const HOME_DRAG_RATIO = 1.2;      // |dx| > |dy| * 1.2 이면 가로 드래그
+    const HOME_SWITCH_RATIO = 0.2;    // 패널 폭의 20% 이상 끌면 전환
+    const HOME_FLICK_VEL = 0.45;      // px/ms
+    const HOME_FLICK_MIN_DX = 24;
+    const HOME_EDGE_RESIST = 0.28;    // 첫/끝 탭 고무줄 감쇠
+    const HOME_SCROLL_KEEP_Y = 120;   // 이 안쪽이면 스크롤을 건드리지 않는다
+
+    let homeSwipe = null;             // 진행 중인 터치 드래그 상태
+    let homeSwipeTimer = null;        // 슬라이드 안착 후처리 타이머
+    let homeSuppressClickUntil = 0;   // 드래그 직후 따라오는 클릭 억제 시각
 
     function homeSwipeTabs() {
-      return HOME_SWIPE_TABS.filter(t => t !== 'extra' || visibleExtraBenefits().length > 0);
+      return HOME_TAB_ORDER.filter(t => t !== 'extra' || visibleExtraBenefits().length > 0);
     }
 
     function currentHomeTabId() {
       if (homeTab === 'extra' && visibleExtraBenefits().length > 0) return 'extra';
       return homeTab === 'brand' ? 'brand' : 'pay';
+    }
+
+    function homeTabIndex(tab) {
+      const i = HOME_TAB_ORDER.indexOf(tab);
+      return i < 0 ? 0 : i;
+    }
+
+    function homeTrackEl() { return document.getElementById('home-swipe-track'); }
+    function homeViewportEl() { return document.getElementById('home-swipe-viewport'); }
+    function homePanelEl(tab) { return document.getElementById('home-panel-' + tab); }
+
+    function homePanelWidth() {
+      const vp = homeViewportEl();
+      return vp ? vp.clientWidth : Math.min(window.innerWidth, 480);
+    }
+
+    function homeTabOffsetPx(tab) { return -homeTabIndex(tab) * homePanelWidth(); }
+
+    function prefersReducedMotion() {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    /** 안착 상태: 활성 탭만 높이를 살리고 나머지 패널은 높이 0으로 접는다(아래 빈 여백 방지) */
+    function settleHomePanels(activeTab) {
+      HOME_TAB_ORDER.forEach(t => {
+        const p = homePanelEl(t);
+        if (!p) return;
+        const on = t === activeTab;
+        p.classList.toggle('is-dormant', !on);
+        p.setAttribute('aria-hidden', on ? 'false' : 'true');
+        if ('inert' in p) p.inert = !on;
+      });
+    }
+
+    /** 드래그·슬라이드 중에는 지나가는 패널이 보이도록 펼친다 (only 미지정 시 전체) */
+    function revealHomePanels(only) {
+      HOME_TAB_ORDER.forEach(t => {
+        if (only && only.indexOf(t) === -1) return;
+        const p = homePanelEl(t);
+        if (!p) return;
+        p.classList.remove('is-dormant');
+        p.setAttribute('aria-hidden', 'false');
+        if ('inert' in p) p.inert = false;
+      });
+    }
+
+    /** 탭 바 알약 활성 상태만 DOM에서 바로 바꾼다 (홈 리렌더 없음) */
+    function applyHomeTabBarState(activeTab) {
+      HOME_TAB_ORDER.forEach(t => {
+        const btn = document.getElementById('home-tab-' + t);
+        if (!btn) return;
+        const on = t === activeTab;
+        btn.className = `${HOME_TAB_BASE_CLASS} ${on ? HOME_TAB_THEME[t].active : HOME_TAB_THEME[t].idle}`;
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      const count = document.getElementById('home-tab-extra-count');
+      if (count) {
+        count.className = `inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-extrabold leading-none ${activeTab === 'extra' ? 'bg-white/25 text-white' : 'bg-emerald-100 text-emerald-800'}`;
+      }
+    }
+
+    /** render() 직후: 현재 탭 위치(px)로 트랙을 맞추고 비활성 탭을 접는다 */
+    function syncHomeTrackAfterRender() {
+      const track = homeTrackEl();
+      if (!track) return;
+      const tab = currentHomeTabId();
+      track.classList.remove('is-dragging');
+      track.style.transition = 'none';
+      track.style.transform = `translate3d(${homeTabOffsetPx(tab)}px, 0, 0)`;
+      settleHomePanels(tab);
+      requestAnimationFrame(() => { if (track.isConnected) track.style.transition = ''; });
+      if (tab === 'extra') trackExtraViewOnce();
+    }
+
+    /** 탭 전환 시 스크롤 정리 — 거의 맨 위면 건드리지 않고, 많이 내려와 있으면 sticky 탭 바 바로 아래로 부드럽게 올린다 */
+    function adjustScrollAfterTabSwitch() {
+      const y = window.scrollY || window.pageYOffset || 0;
+      if (y <= HOME_SCROLL_KEEP_Y) return;
+      const vp = homeViewportEl();
+      const wrap = document.getElementById('home-tab-bar-wrap');
+      if (!vp || !wrap) return;
+      const stickyTop = 56; // 상단 스티키 헤더 h-14
+      // 탭 바가 sticky로 붙는(자연 위치-top) 지점 — sticky인 지금도 같은 값이 나오도록 본문 영역 기준으로 계산
+      const target = Math.max(0, Math.round(vp.getBoundingClientRect().top + y - wrap.offsetHeight - stickyTop));
+      const dest = Math.min(y, target);
+      if (dest >= y - 2) return;
+      try {
+        window.scrollTo({ top: dest, behavior: 'smooth' });
+      } catch (err) {
+        window.scrollTo(0, dest);
+      }
+    }
+
+    /** 탭 클릭·NEW 바 이동 등 — 본문 트랙만 부드럽게 슬라이드해 탭을 바꾼다 */
+    function slideToHomeTab(tab, opts = {}) {
+      const next = tab === 'extra' ? 'extra' : (tab === 'brand' ? 'brand' : 'pay');
+      const prev = currentHomeTabId();
+      if (next === prev && !opts.force) return;
+      if (next === 'extra' && visibleExtraBenefits().length === 0) return;
+      homeTab = next;
+      const from = opts.from || null;
+      trackEvent('switch_home_tab', from ? { tab: homeTab, from } : { tab: homeTab });
+      const track = homeTrackEl();
+      if (!track) { render(); return; }
+      const dur = prefersReducedMotion() ? 0 : (opts.durationMs !== undefined ? opts.durationMs : HOME_SLIDE_MS);
+      // 이전~다음 사이의 패널만 펼치고 나머지는 접힌 채로 둔다
+      const lo = Math.min(homeTabIndex(prev), homeTabIndex(next));
+      const hi = Math.max(homeTabIndex(prev), homeTabIndex(next));
+      revealHomePanels(HOME_TAB_ORDER.slice(lo, hi + 1));
+      track.classList.remove('is-dragging');
+      track.style.transition = dur > 0 ? `transform ${dur}ms ${HOME_SLIDE_EASE}` : 'none';
+      track.style.transform = `translate3d(${homeTabOffsetPx(next)}px, 0, 0)`;
+      applyHomeTabBarState(next);
+      clearTimeout(homeSwipeTimer);
+      homeSwipeTimer = setTimeout(() => {
+        track.style.transition = '';
+        settleHomePanels(currentHomeTabId());
+        if (next === 'extra') trackExtraViewOnce();
+        if (typeof opts.onSettled === 'function') opts.onSettled();
+      }, dur + 40);
+      if (opts.adjustScroll !== false) adjustScrollAfterTabSwitch();
+    }
+
+    /** 홈 화면 3탭 전환 (탭 버튼 onclick) — 홈 전체를 다시 그리지 않고 본문 트랙만 슬라이드 */
+    function setHomeTab(tab) {
+      const next = tab === 'extra' ? 'extra' : (tab === 'brand' ? 'brand' : 'pay');
+      if (next === homeTab) return;
+      if (next === 'extra' && visibleExtraBenefits().length === 0) return;
+      slideToHomeTab(next);
     }
 
     /** 스와이프 시작 지점이 탭 전환에서 제외할 영역인지 판별 */
@@ -1907,46 +2053,169 @@
       return false;
     }
 
+    /** 드래그 중 트랙 위치(px) — 첫/끝 탭 바깥이나 이웃 패널 끝을 넘어서면 고무줄 저항 */
+    function homeDragTranslate(s, dx) {
+      const W = s.width;
+      const base = -homeTabIndex(s.tab) * W;
+      const dir = dx < 0 ? 1 : -1;
+      const neighbor = s.tabs[s.pos + dir];
+      const abs = Math.abs(dx);
+      if (!neighbor) return base + dir * (abs * HOME_EDGE_RESIST);
+      const span = Math.abs(homeTabIndex(neighbor) - homeTabIndex(s.tab)) * W;
+      if (abs <= span) return base + dx;
+      return base + dir * (span + (abs - span) * HOME_EDGE_RESIST);
+    }
+
+    function beginHomeDrag(s, dx) {
+      const track = homeTrackEl();
+      const vp = homeViewportEl();
+      if (!track || !vp) { s.lock = 'y'; return; }
+      s.lock = 'x';
+      s.width = vp.clientWidth || window.innerWidth;
+      s.tabs = homeSwipeTabs();
+      s.tab = currentHomeTabId();
+      s.pos = s.tabs.indexOf(s.tab);
+      if (s.pos < 0) s.pos = 0;
+      s.dx = dx;
+      const dir = dx < 0 ? 1 : -1;
+      const nb = s.tabs[s.pos + dir];
+      s.revealed = nb ? [s.tab, nb] : [s.tab];
+      // 가로 드래그로 확정된 순간부터 따라오는 클릭(카드 이동 등)을 잠깐 막는다
+      homeSuppressClickUntil = Date.now() + 350;
+      track.classList.add('is-dragging');
+      revealHomePanels(s.revealed);
+      track.style.transform = `translate3d(${homeDragTranslate(s, dx)}px, 0, 0)`;
+    }
+
     function onHomeSwipeStart(e) {
-      homeSwipeStart = null;
+      homeSwipe = null;
       if (state.view !== 'home') return;
       if (!e.touches || e.touches.length !== 1) return; // 두 손가락 이상(핀치 줌)은 무시
       if (isSwipeExcludedTarget(e.target)) return;
       const t = e.touches[0];
-      homeSwipeStart = { id: t.identifier, x: t.clientX, y: t.clientY };
+      homeSwipe = {
+        id: t.identifier,
+        startX: t.clientX, startY: t.clientY,
+        lastX: t.clientX, lastT: e.timeStamp || Date.now(),
+        vel: 0, lock: null, dx: 0,
+        width: 0, tab: currentHomeTabId(), tabs: [], pos: 0, revealed: []
+      };
+    }
+
+    function onHomeSwipeMove(e) {
+      const s = homeSwipe;
+      if (!s || state.view !== 'home') return;
+      if (!e.touches || e.touches.length !== 1) { onHomeSwipeCancel(); return; }
+      const t = e.touches[0];
+      if (t.identifier !== s.id) return;
+      const dx = t.clientX - s.startX;
+      const dy = t.clientY - s.startY;
+      if (!s.lock) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < HOME_DRAG_SLOP) return;
+        if (Math.abs(dx) > Math.abs(dy) * HOME_DRAG_RATIO) beginHomeDrag(s, dx);
+        else s.lock = 'y'; // 세로 스크롤에 양보 — 브라우저 기본 스크롤 그대로
+        return;
+      }
+      if (s.lock !== 'x') return;
+      const now = e.timeStamp || Date.now();
+      const dt = now - s.lastT;
+      if (dt > 0) {
+        s.vel = s.vel * 0.55 + ((t.clientX - s.lastX) / dt) * 0.45;
+        s.lastX = t.clientX;
+        s.lastT = now;
+      }
+      s.dx = dx;
+      const track = homeTrackEl();
+      if (!track) return;
+      // 반대쪽으로 방향을 바꿨다면 그쪽 이웃 패널도 펼쳐 둔다
+      const dir = dx < 0 ? 1 : -1;
+      const nb = s.tabs[s.pos + dir];
+      if (nb && s.revealed.indexOf(nb) === -1) {
+        s.revealed.push(nb);
+        revealHomePanels(s.revealed);
+      }
+      track.style.transform = `translate3d(${homeDragTranslate(s, dx)}px, 0, 0)`;
+    }
+
+    /** 드래그 종료 — 목표 탭(같으면 제자리)으로 감속 이동하고 안착시킨다 */
+    function finishHomeDrag(s, targetTab) {
+      const track = homeTrackEl();
+      homeSuppressClickUntil = Date.now() + 350;
+      if (!track) return;
+      const prev = currentHomeTabId();
+      const moved = !!targetTab && targetTab !== prev;
+      if (moved) {
+        homeTab = targetTab;
+        trackEvent('switch_home_tab', { tab: homeTab });
+        applyHomeTabBarState(targetTab);
+      }
+      const dur = prefersReducedMotion() ? 0 : (moved ? HOME_SLIDE_MS : HOME_REBOUND_MS);
+      track.classList.remove('is-dragging');
+      track.style.transition = dur > 0 ? `transform ${dur}ms ${HOME_SLIDE_EASE}` : 'none';
+      track.style.transform = `translate3d(${homeTabOffsetPx(moved ? targetTab : prev)}px, 0, 0)`;
+      clearTimeout(homeSwipeTimer);
+      homeSwipeTimer = setTimeout(() => {
+        track.style.transition = '';
+        settleHomePanels(currentHomeTabId());
+        if (moved && targetTab === 'extra') trackExtraViewOnce();
+      }, dur + 40);
+      if (moved) adjustScrollAfterTabSwitch();
     }
 
     function onHomeSwipeEnd(e) {
-      const start = homeSwipeStart;
-      homeSwipeStart = null;
-      if (!start || state.view !== 'home') return;
-      if (!e.changedTouches || e.changedTouches.length !== 1) return;
-      const t = e.changedTouches[0];
-      if (t.identifier !== start.id) return;
-      const dx = t.clientX - start.x;
-      const dy = t.clientY - start.y;
-      const absX = Math.abs(dx);
-      const absY = Math.abs(dy);
-      if (absX < HOME_SWIPE_MIN_DX) return;
-      if (absX <= absY * HOME_SWIPE_DIR_RATIO) return;
-      const tabs = homeSwipeTabs();
-      const cur = tabs.indexOf(currentHomeTabId());
-      if (cur === -1) return;
-      const dir = dx < 0 ? 1 : -1; // 왼쪽으로 밀면 다음 탭
-      const nextIndex = cur + dir;
-      if (nextIndex < 0 || nextIndex >= tabs.length) return; // 끝 탭에서는 그대로 무시
-      homeTabEnterDir = dir;
-      setHomeTab(tabs[nextIndex]);
-      homeTabEnterDir = 0;
+      const s = homeSwipe;
+      homeSwipe = null;
+      if (!s || state.view !== 'home') return;
+      if (s.lock !== 'x') return;
+      const track = homeTrackEl();
+      if (!track) return;
+      const touch = e.changedTouches && Array.from(e.changedTouches).find(x => x.identifier === s.id);
+      if (!touch) { finishHomeDrag(s, s.tab); return; }
+      const dx = touch.clientX - s.startX;
+      const endT = e.timeStamp || Date.now();
+      const vel = (endT - s.lastT > 120) ? 0 : s.vel; // 손을 멈춘 채 들었으면 플릭 아님
+      const dir = dx < 0 ? 1 : -1;
+      const neighbor = s.tabs[s.pos + dir];
+      const W = s.width || homePanelWidth();
+      const abs = Math.abs(dx);
+      const flick = abs >= HOME_FLICK_MIN_DX && Math.abs(vel) >= HOME_FLICK_VEL && (vel < 0 ? 1 : -1) === dir;
+      const passed = !!neighbor && (abs >= W * HOME_SWITCH_RATIO || flick);
+      finishHomeDrag(s, passed ? neighbor : s.tab);
     }
 
     function onHomeSwipeCancel() {
-      homeSwipeStart = null;
+      const s = homeSwipe;
+      homeSwipe = null;
+      if (!s || s.lock !== 'x') return;
+      finishHomeDrag(s, s.tab);
     }
 
+    // 드래그 직후 브라우저가 이어서 발생시키는 click(카드 이동 등)을 잠깐 막는다
+    document.addEventListener('click', (e) => {
+      if (Date.now() >= homeSuppressClickUntil) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('#home-swipe-track')) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
     document.addEventListener('touchstart', onHomeSwipeStart, { passive: true });
+    document.addEventListener('touchmove', onHomeSwipeMove, { passive: true });
     document.addEventListener('touchend', onHomeSwipeEnd, { passive: true });
     document.addEventListener('touchcancel', onHomeSwipeCancel, { passive: true });
+
+    // 화면 회전·리사이즈 시 현재 탭 위치(px)로 다시 맞춘다
+    window.addEventListener('resize', () => {
+      if (state.view !== 'home' || homeSwipe) return;
+      const track = homeTrackEl();
+      if (!track) return;
+      track.style.transition = 'none';
+      track.style.transform = `translate3d(${homeTabOffsetPx(currentHomeTabId())}px, 0, 0)`;
+      requestAnimationFrame(() => {
+        if (track.isConnected && !homeSwipe) track.style.transition = '';
+      });
+    });
 
     /** 홈 인트로 바로 아래 알약형 세그먼트 컨트롤 탭 바 (페이별 / 추가 혜택 / 브랜드별) */
     function renderHomeTabs() {
@@ -1958,7 +2227,7 @@
       const brandActive = activeTab === 'brand';
       const showNew = extraEnabled && hasNewExtraBenefit();
       // 390px 폭에서 3개 탭이 줄바꿈 없이 한 줄에 들어가도록 패딩·폰트·배지를 촘촘하게 맞춘다.
-      const tabBase = 'home-tab flex-1 basis-0 min-w-0 inline-flex items-center justify-center gap-1 rounded-full px-1 py-2.5 text-[12.5px] font-extrabold whitespace-nowrap transition-colors';
+      const tabBase = HOME_TAB_BASE_CLASS;
       return `
         <div id="home-tab-bar" role="tablist" aria-label="홈 화면 혜택 구분" class="flex items-center gap-1 rounded-full border border-gray-200/80 bg-white p-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
           <button
@@ -1966,9 +2235,9 @@
             role="tab"
             id="home-tab-pay"
             aria-selected="${payActive ? 'true' : 'false'}"
-            aria-controls="home-tab-panel"
+            aria-controls="home-panel-pay"
             onclick="setHomeTab('pay')"
-            class="${tabBase} ${payActive ? 'bg-blue-600 text-white shadow-sm' : 'bg-blue-50 text-blue-700 hover:bg-blue-100'}">
+            class="${tabBase} ${payActive ? HOME_TAB_THEME.pay.active : HOME_TAB_THEME.pay.idle}">
             <span>페이별</span>
           </button>
           <button
@@ -1976,11 +2245,11 @@
             role="tab"
             id="home-tab-extra"
             aria-selected="${extraActive ? 'true' : 'false'}"
-            aria-controls="home-tab-panel"
+            aria-controls="home-panel-extra"
             onclick="setHomeTab('extra')"
-            class="${tabBase} ${extraActive ? 'bg-emerald-700 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}">
+            class="${tabBase} ${extraActive ? HOME_TAB_THEME.extra.active : HOME_TAB_THEME.extra.idle}">
             <span>추가 혜택</span>
-            <span class="inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-extrabold leading-none ${extraActive ? 'bg-white/25 text-white' : 'bg-emerald-100 text-emerald-800'}">${extraCount}</span>
+            <span id="home-tab-extra-count" class="inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-extrabold leading-none ${extraActive ? 'bg-white/25 text-white' : 'bg-emerald-100 text-emerald-800'}">${extraCount}</span>
             ${showNew ? '<span class="home-tab-new text-[8px] font-extrabold tracking-tight text-white bg-rose-500 px-1 py-[1px] rounded leading-[1.35]">NEW</span>' : ''}
           </button>
           <button
@@ -1988,9 +2257,9 @@
             role="tab"
             id="home-tab-brand"
             aria-selected="${brandActive ? 'true' : 'false'}"
-            aria-controls="home-tab-panel"
+            aria-controls="home-panel-brand"
             onclick="setHomeTab('brand')"
-            class="${tabBase} ${brandActive ? 'bg-amber-700 text-white shadow-sm' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}">
+            class="${tabBase} ${brandActive ? HOME_TAB_THEME.brand.active : HOME_TAB_THEME.brand.idle}">
             <span>브랜드별</span>
           </button>
         </div>
@@ -2255,7 +2524,6 @@
 
     /** "아쉬우시다면, 추가 혜택도 구경해보세요" 카드 */
     function renderExtraSection() {
-      trackExtraViewOnce();
       const items = visibleExtraBenefits();
       if (items.length === 0) return '';
 
@@ -2472,6 +2740,8 @@ async function loadLatestPromotions() {
         backBtn.classList.add('hidden');
         headerTitle.textContent = '페이잉 : 가장 맛있게, 가장 저렴하게';
         mainEl.innerHTML = renderHomeView();
+        // 3탭 가로 트랙을 현재 탭 위치로 맞추고 비활성 탭은 접는다
+        syncHomeTrackAfterRender();
       } else if (state.view === 'payList' && PAY_DATA[state.selectedPay]) {
         backBtn.classList.remove('hidden');
         const pay = PAY_DATA[state.selectedPay];
@@ -2645,8 +2915,6 @@ async function loadLatestPromotions() {
         .join(' · ') || '오늘은 챙길 혜택이 없어요';
 
       const extraCount = visibleExtraBenefits().length;
-      const isExtraTab = homeTab === 'extra' && extraCount > 0;
-      const isBrandTab = homeTab === 'brand';
 
       // 1번 탭(페이 혜택) 내용: 스팟 → 3대 페이 → NEW 한 줄 바 → 브랜드별 1등 → 이달 예정
       const payTabContent = `
@@ -2754,8 +3022,12 @@ async function loadLatestPromotions() {
           </section>
       `;
 
+      const activeHomeTab = currentHomeTabId();
+      const panelClass = (tab) => `home-panel space-y-6 ${activeHomeTab === tab ? '' : 'is-dormant'}`;
+      const panelHidden = (tab) => activeHomeTab === tab ? 'false' : 'true';
+
       return `
-        <div class="${homeTabEnterDir > 0 ? 'tab-swipe-next' : (homeTabEnterDir < 0 ? 'tab-swipe-prev' : 'animate-view')} space-y-4">
+        <div class="space-y-4">
           <div class="space-y-4">
             <!-- 상단 히어로 배너 -->
             <section class="pt-1">
@@ -2772,14 +3044,24 @@ async function loadLatestPromotions() {
             </section>
           </div>
 
-          <!-- 홈 화면 3탭: 페이별(1) / 추가 혜택(2) / 브랜드별(3) — 헤더 바로 아래에 상단 고정 -->
+          <!-- 홈 화면 3탭: 페이별(1) / 추가 혜택(2) / 브랜드별(3) — 헤더 바로 아래에 상단 고정. 탭을 바꿔도 이 영역은 그대로 -->
           <div id="home-tab-bar-wrap" class="-mx-4 px-4 py-2 bg-white">
             ${renderHomeTabs()}
           </div>
 
-          <!-- 2번 탭(추가 혜택)은 섹션 접기 없이 활성 카드 전체를 바로 펼쳐 보여준다 -->
-          <div id="home-tab-panel" role="tabpanel" aria-labelledby="${isExtraTab ? 'home-tab-extra' : (isBrandTab ? 'home-tab-brand' : 'home-tab-pay')}" class="space-y-6">
-            ${isExtraTab ? renderExtraSection() : (isBrandTab ? renderBrandSection() : payTabContent)}
+          <!-- 3탭 본문 가로 트랙: 좌우 슬라이드 때 이 트랙만 translate3d로 움직인다(인트로·탭 바 고정) -->
+          <div id="home-swipe-viewport" class="-mx-4 overflow-hidden" style="touch-action: pan-y;">
+            <div id="home-swipe-track" class="home-swipe-track" style="transform: translate3d(-${homeTabIndex(activeHomeTab) * 100}%, 0, 0); transition: none;">
+              <div id="home-panel-pay" role="tabpanel" aria-labelledby="home-tab-pay" aria-hidden="${panelHidden('pay')}" class="${panelClass('pay')}">
+                ${payTabContent}
+              </div>
+              <div id="home-panel-extra" role="tabpanel" aria-labelledby="home-tab-extra" aria-hidden="${panelHidden('extra')}" class="${panelClass('extra')}">
+                ${renderExtraSection()}
+              </div>
+              <div id="home-panel-brand" role="tabpanel" aria-labelledby="home-tab-brand" aria-hidden="${panelHidden('brand')}" class="${panelClass('brand')}">
+                ${renderBrandSection()}
+              </div>
+            </div>
           </div>
         </div>
       `;
