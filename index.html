@@ -181,7 +181,7 @@
       display: flex;
       align-items: flex-start;
       will-change: transform;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.62s cubic-bezier(0.25, 0.85, 0.3, 1);
     }
     .home-swipe-track.is-dragging {
       transition: none !important;
@@ -1874,8 +1874,8 @@
        - touchmove: 가로 의도가 분명해지면 lock === 'x' → 손가락을 따라 실시간 translate3d.
          세로 의도면 lock === 'y' 로 즉시 양보해 기존 세로 스크롤 느낌은 그대로 둔다.
        - 첫/끝 탭 밖으로 더 밀면 고무줄 저항(0.28배)이 걸리고, 놓으면 부드럽게 되돌아온다.
-       - touchend: 패널 폭의 20% 이상 이동 또는 빠른 플릭이면 다음/이전 탭에
-         cubic-bezier(0.22, 1, 0.36, 1) 0.34s 로 안착, 아니면 0.28s 로 원위치.
+       - touchend: 패널 폭의 12% 이상 이동 또는 빠른 플릭이면 다음/이전 탭에
+         cubic-bezier(0.25, 0.85, 0.3, 1) 0.62s 로 안착, 아니면 0.48s 로 원위치.
        - 탭 버튼 클릭도 본문 트랙만 같은 감속 곡선으로 슬라이드하고 활성 알약만 바뀐다.
        - 입력창·링크·탭 바·필터 칩 등 직접 조작 영역(isSwipeExcludedTarget)에서는 시작하지 않는다.
        ========================================================================= */
@@ -1886,13 +1886,13 @@
       brand: { active: 'bg-amber-700 text-white shadow-sm', idle: 'bg-amber-50 text-amber-800 hover:bg-amber-100' }
     };
     const HOME_TAB_BASE_CLASS = 'home-tab flex-1 basis-0 min-w-0 inline-flex items-center justify-center gap-1 rounded-full px-1 py-2.5 text-[12.5px] font-extrabold whitespace-nowrap transition-colors';
-    const HOME_SLIDE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-    const HOME_SLIDE_MS = 340;        // 다음/이전 탭에 안착
-    const HOME_REBOUND_MS = 280;      // 못 넘었을 때 원위치
-    const HOME_DRAG_SLOP = 8;         // 이만큼 움직여야 가로/세로 방향을 판정
-    const HOME_DRAG_RATIO = 1.2;      // |dx| > |dy| * 1.2 이면 가로 드래그
-    const HOME_SWITCH_RATIO = 0.2;    // 패널 폭의 20% 이상 끌면 전환
-    const HOME_FLICK_VEL = 0.45;      // px/ms
+    const HOME_SLIDE_EASE = 'cubic-bezier(0.25, 0.85, 0.3, 1)';
+    const HOME_SLIDE_MS = 620;        // 다음/이전 탭에 안착
+    const HOME_REBOUND_MS = 480;      // 못 넘었을 때 원위치
+    const HOME_DRAG_SLOP = 6;         // 이만큼 움직여야 가로/세로 방향을 판정
+    const HOME_DRAG_RATIO = 1.05;     // |dx| > |dy| * 1.05 이면 가로 드래그
+    const HOME_SWITCH_RATIO = 0.12;   // 패널 폭의 12% 이상 끌면 전환
+    const HOME_FLICK_VEL = 0.28;      // px/ms
     const HOME_FLICK_MIN_DX = 24;
     const HOME_EDGE_RESIST = 0.28;    // 첫/끝 탭 고무줄 감쇠
     const HOME_SCROLL_KEEP_Y = 120;   // 이 안쪽이면 스크롤을 건드리지 않는다
