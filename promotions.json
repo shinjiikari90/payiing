@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.28 오전 11:38 업데이트",
+  "updatedAt": "2026.12.29 오전 7:03 업데이트",
   "schemaVersion": 4,
   "payData": {
     "naver": {
@@ -644,9 +644,43 @@
       "endDate": "2026-12-31",
       "addedAt": "2026-12-25",
       "state": "active"
+    },
+    {
+      "id": "kakao-gooddeal-coffee-100",
+      "title": "메가MGC커피·빽다방 × 카카오페이 굿딜 커피 100원 쿠폰",
+      "brands": [
+        "메가MGC커피",
+        "빽다방"
+      ],
+      "payLabel": "카카오페이",
+      "payType": "kakao",
+      "discountText": "굿딜 결제 시 최대 1,800원 추가 할인 (굿딜 기본 할인까지 적용하면 아메리카노 약 100원)",
+      "condition": "12/28 오전 10시 오픈 · 카카오페이 앱 하단 [결제] 탭의 오프라인 탭·굿딜 배너에서 '100원 딜' 선착순 타임쿠폰 받기 · 굿딜 바코드로 매장 결제 · 쿠폰 유효기간 3일 · 메가MGC커피·컴포즈커피·빽다방 중 한 곳에서 사용 · 일부 회원에게만 보이는 타겟 쿠폰이라 계정에 따라 안 보일 수 있고 선착순 조기 소진될 수 있음",
+      "startDate": "2026-12-28",
+      "endDate": "2026-12-31",
+      "addedAt": "2026-12-29",
+      "state": "active"
     }
   ],
   "extraBenefits": [
+    {
+      "id": "mega-winter-menu-300",
+      "provider": "메가MGC커피",
+      "providerType": "brand",
+      "brands": [
+        "메가MGC커피"
+      ],
+      "title": "메가MGC커피 겨울 신메뉴 단품 300원 할인",
+      "benefitText": "키오스크·메가오더 단품 주문 시 300원 할인 (7종)",
+      "period": "2026.12.24 ~ 12.30",
+      "startDate": "2026-12-24",
+      "endDate": "2026-12-30",
+      "addedAt": "2026-12-29",
+      "state": "active",
+      "condition": "메가MGC커피 매장 키오스크나 메가오더에서 겨울 신메뉴를 단품으로 주문하면 300원이 할인됩니다. 대상 7종은 딸기라떼(아이스)·딸기라떼 밀크프라페·아몬드크림 하우스밀크 라떼·MGC X 정관장 꿀홍삼차·MGC X 정관장 꿀홍삼메리카노·엠지씨네 컵어묵탕·호떡모찌 베이글입니다. 쿠폰을 따로 받을 필요 없이 주문 화면에서 바로 적용되고, 매장 상황에 따라 운영 여부가 다르며 별도 공지 없이 조기 종료될 수 있습니다. '달나라점 GRAND OPEN 기념' 행사입니다.",
+      "sourceLabel": "메가MGC커피 공식 공지",
+      "sourceUrl": "https://www.mega-mgccoffee.com/bbs/detail/?YmJzX2lkeD03MzAmYmJzX2NhdGVnb3J5PTMmYmJzX2RldGFpbF9jYXRlZ29yeT0mYmJzX3BhZ2U9MQ=="
+    },
     {
       "id": "tenpercent-loopy-goods",
       "provider": "텐퍼센트커피",

@@ -1079,7 +1079,7 @@
     }
 
     // promotions.json 을 읽기 전·실패 시 표시할 기준 시각 (내장 데이터와 함께 관리)
-    const LAST_UPDATED_FALLBACK = "2026.12.25 오전 7:09 업데이트";
+    const LAST_UPDATED_FALLBACK = "2026.12.29 오전 7:03 업데이트";
     let LAST_UPDATED = LAST_UPDATED_FALLBACK;
 
     /**
@@ -1161,6 +1161,22 @@
         "endDate": "2026-12-31",
         "addedAt": "2026-12-25",
         "state": "active"
+      },
+      {
+        "id": "kakao-gooddeal-coffee-100",
+        "title": "메가MGC커피·빽다방 × 카카오페이 굿딜 커피 100원 쿠폰",
+        "brands": [
+          "메가MGC커피",
+          "빽다방"
+        ],
+        "payLabel": "카카오페이",
+        "payType": "kakao",
+        "discountText": "굿딜 결제 시 최대 1,800원 추가 할인 (굿딜 기본 할인까지 적용하면 아메리카노 약 100원)",
+        "condition": "12/28 오전 10시 오픈 · 카카오페이 앱 하단 [결제] 탭의 오프라인 탭·굿딜 배너에서 '100원 딜' 선착순 타임쿠폰 받기 · 굿딜 바코드로 매장 결제 · 쿠폰 유효기간 3일 · 메가MGC커피·컴포즈커피·빽다방 중 한 곳에서 사용 · 일부 회원에게만 보이는 타겟 쿠폰이라 계정에 따라 안 보일 수 있고 선착순 조기 소진될 수 있음",
+        "startDate": "2026-12-28",
+        "endDate": "2026-12-31",
+        "addedAt": "2026-12-29",
+        "state": "active"
       }
     ];
     let SPOT_EVENTS = SPOT_EVENTS_FALLBACK;
@@ -1173,6 +1189,24 @@
      * =========================================================================
      */
     const EXTRA_BENEFITS_FALLBACK = [
+      {
+        "id": "mega-winter-menu-300",
+        "provider": "메가MGC커피",
+        "providerType": "brand",
+        "brands": [
+          "메가MGC커피"
+        ],
+        "title": "메가MGC커피 겨울 신메뉴 단품 300원 할인",
+        "benefitText": "키오스크·메가오더 단품 주문 시 300원 할인 (7종)",
+        "period": "2026.12.24 ~ 12.30",
+        "startDate": "2026-12-24",
+        "endDate": "2026-12-30",
+        "addedAt": "2026-12-29",
+        "state": "active",
+        "condition": "메가MGC커피 매장 키오스크나 메가오더에서 겨울 신메뉴를 단품으로 주문하면 300원이 할인됩니다. 대상 7종은 딸기라떼(아이스)·딸기라떼 밀크프라페·아몬드크림 하우스밀크 라떼·MGC X 정관장 꿀홍삼차·MGC X 정관장 꿀홍삼메리카노·엠지씨네 컵어묵탕·호떡모찌 베이글입니다. 쿠폰을 따로 받을 필요 없이 주문 화면에서 바로 적용되고, 매장 상황에 따라 운영 여부가 다르며 별도 공지 없이 조기 종료될 수 있습니다. '달나라점 GRAND OPEN 기념' 행사입니다.",
+        "sourceLabel": "메가MGC커피 공식 공지",
+        "sourceUrl": "https://www.mega-mgccoffee.com/bbs/detail/?YmJzX2lkeD03MzAmYmJzX2NhdGVnb3J5PTMmYmJzX2RldGFpbF9jYXRlZ29yeT0mYmJzX3BhZ2U9MQ=="
+      },
       {
         "id": "tenpercent-loopy-goods",
         "provider": "텐퍼센트커피",
@@ -1190,42 +1224,6 @@
         "condition": "잔망루피 콜라보 음료 4종(딸기 치즈폼 라떼·라이트 딸기리치 스파클링·딸기초코쉐이크·딸기바나나 스무디) 중 1잔을 주문하면 잔망루피 포토카드 5종 중 1매를 무작위로 증정합니다. 카운터·키오스크·공식 앱·배달 등 모든 주문 경로가 대상이고, 콜드컵 구매 여부와 관계없이 받을 수 있어요. 리유저블 콜드컵은 12/22 오후 1시부터 협업 음료와 함께 매장 카운터에서 직접 주문·결제해야 2,900원에 살 수 있고, 1인 최대 1개로 제한되며 공식 앱·키오스크·배달 주문과 분할 결제·대리 구매·사전 예약·선결제는 안 됩니다. 포토카드와 콜드컵 모두 행사 참여 매장별 한정 수량이라 재고가 소진되면 종료되고, 일부 매장은 행사에서 제외됩니다.",
         "sourceLabel": "텐퍼센트커피 공식 공지",
         "sourceUrl": "https://tenpercentcoffee.com/bbs/board.php?bo_table=sub51&wr_id=69"
-      },
-      {
-        "id": "tenpercent-loopy-topping-free",
-        "provider": "텐퍼센트커피 앱",
-        "providerType": "brand",
-        "brands": [
-          "텐퍼센트커피"
-        ],
-        "title": "텐퍼센트커피 × 잔망루피, 딸기 치즈폼 라떼 토핑 무료 추가",
-        "benefitText": "공식 앱에서 딸기 치즈폼 라떼 주문 시 토핑 무료 추가",
-        "period": "2026.12.22 ~ 12.25",
-        "startDate": "2026-12-22",
-        "endDate": "2026-12-25",
-        "addedAt": "2026-12-23",
-        "state": "active",
-        "condition": "텐퍼센트커피 공식 앱으로 '잔망루피 딸기 치즈폼 라떼'를 주문하면 토핑(동결건조 딸기 다이스)을 무료로 추가할 수 있어요. 공식 앱 주문 전용 혜택입니다. 12/22~25 나흘간 적용돼요.",
-        "sourceLabel": "매일경제 보도",
-        "sourceUrl": "https://www.mk.co.kr/news/business/12239451"
-      },
-      {
-        "id": "happypointplus-paris-cake-50",
-        "provider": "해피포인트",
-        "providerType": "membership",
-        "brands": [
-          "파리바게뜨"
-        ],
-        "title": "파리바게뜨 홀케이크, 해피포인트 플러스 결제 시 선착순 최대 50%",
-        "benefitText": "홀케이크 결제 시 선착순 최대 50% (최대 15,000원)",
-        "period": "2026.12.22 ~ 12.25 (ID당 1회 선착순)",
-        "startDate": "2026-12-22",
-        "endDate": "2026-12-25",
-        "addedAt": "2026-12-22",
-        "state": "active",
-        "condition": "파리바게뜨 매장에서 홀케이크를 해피포인트 플러스로 단독 결제하면 ID당 1회 선착순으로 최대 50%(최대 15,000원) 혜택을 받을 수 있습니다. 홀케이크만 해당되고, 다른 할인·쿠폰과는 중복되지 않으며, 온라인 배달·픽업 주문(해피오더·배달앱)과 휴게소·공항·인샵 등 일부 매장은 제외됩니다. 준비된 수량이 소진되면 조기 종료될 수 있습니다.",
-        "sourceLabel": "뉴스1 보도",
-        "sourceUrl": "https://www.news1.kr/industry/distribution/6393178"
       },
       {
         "id": "hana-megapick-1000",
@@ -1821,7 +1819,7 @@
     }
 
     function providerChipStyle(provider) {
-      const map = { '신한카드': '#0046FF', '하나카드': '#008485', '해피포인트': '#0B116C', 'KT': '#E60012', 'SKT': '#EA002C', '통신사 3사': '#374151', '텐퍼센트커피 앱': '#111827', '텐퍼센트커피': '#111827' };
+      const map = { '신한카드': '#0046FF', '하나카드': '#008485', '해피포인트': '#0B116C', 'KT': '#E60012', 'SKT': '#EA002C', '통신사 3사': '#374151', '텐퍼센트커피 앱': '#111827', '텐퍼센트커피': '#111827', '메가MGC커피': '#111827' };
       return `background-color: ${map[provider] || '#374151'}; color: #FFFFFF;`;
     }
 
