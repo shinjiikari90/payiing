@@ -1079,7 +1079,7 @@
     }
 
     // promotions.json 을 읽기 전·실패 시 표시할 기준 시각 (내장 데이터와 함께 관리)
-    const LAST_UPDATED_FALLBACK = "2026.12.30 오전 7:01 업데이트";
+    const LAST_UPDATED_FALLBACK = "2026.12.31 오전 7:00 업데이트";
     let LAST_UPDATED = LAST_UPDATED_FALLBACK;
 
     /**
@@ -1145,7 +1145,7 @@
         "condition": "12/21 오픈 · 카카오페이 쿠폰 받고 매장 POS에서 직접 주문 · 1인 1회 · 선착순 · 사이렌·TO-GO·공항 등 제외",
         "startDate": "2026-12-21",
         "endDate": "2026-12-30",
-        "state": "active"
+        "state": "expired"
       },
       {
         "id": "toss-mega-yogiyo-1900",
@@ -1177,6 +1177,36 @@
         "endDate": "2026-12-31",
         "addedAt": "2026-12-29",
         "state": "active"
+      },
+      {
+        "id": "kakao-mega-firstpay-100",
+        "title": "메가MGC커피 × 카카오페이 이번 달 첫 결제 100원 딜",
+        "brands": [
+          "메가MGC커피"
+        ],
+        "payLabel": "카카오페이",
+        "payType": "kakao",
+        "discountText": "1,700원 이상 결제 시 1,600원 할인 (아메리카노 100원)",
+        "condition": "12/29~12/31, 카카오페이 앱 검색창에 '100원 딜' 검색 → '대상자 확인하기'로 이번 달 메가MGC커피 매장 카카오페이 결제 이력이 없는 대상자인지 확인 → 매장에서 카카오페이머니/포인트로 1,700원 이상 결제. 1인 1회, 온라인/모바일 앱 주문 불가, 신용/체크카드 불가, 삼성페이/제로페이/굿딜 결제는 혜택 제외, 일부 매장 제외, 선착순 조기 종료 가능",
+        "startDate": "2026-12-29",
+        "endDate": "2026-12-31",
+        "addedAt": "2026-12-31",
+        "state": "active"
+      },
+      {
+        "id": "toss-tlj-qr-15000",
+        "title": "뚜레쥬르 × 토스페이 QR 15,000원 할인",
+        "brands": [
+          "뚜레쥬르"
+        ],
+        "payLabel": "토스페이",
+        "payType": "toss",
+        "discountText": "3만 원 이상 결제 시 15,000원 즉시 할인 (최대 50%)",
+        "condition": "12/31 단 하루, 뚜레쥬르 매장에서 토스페이 QR 결제(머니/계좌/카드)로 3만 원 이상 결제. 1인 1회, 토스페이 현장결제 가능 매장만, 타 행사/제휴 혜택/모바일 제품교환권/금액권/타 쿠폰과 중복 불가, CJ ONE 포인트 적립 가능, 변경 또는 조기 종료될 수 있음",
+        "startDate": "2026-12-31",
+        "endDate": "2026-12-31",
+        "addedAt": "2026-12-31",
+        "state": "active"
       }
     ];
     let SPOT_EVENTS = SPOT_EVENTS_FALLBACK;
@@ -1189,24 +1219,6 @@
      * =========================================================================
      */
     const EXTRA_BENEFITS_FALLBACK = [
-      {
-        "id": "happypointplus-paris-new-50",
-        "provider": "해피포인트",
-        "providerType": "membership",
-        "brands": [
-          "파리바게뜨"
-        ],
-        "title": "파리바게뜨 전 제품, 해피포인트 플러스 신규 연결 50% 할인",
-        "benefitText": "매장 전 제품 50% 할인 (최대 1만원, 12/26~30 신규 계좌 연결 고객)",
-        "period": "2026.12.30 단 하루 (오전 8시부터 선착순 쿠폰)",
-        "startDate": "2026-12-30",
-        "endDate": "2026-12-30",
-        "addedAt": "2026-12-30",
-        "state": "active",
-        "condition": "12/26~30 해피포인트플러스 계좌를 새로 연결한 고객이 대상입니다. 해피포인트 앱에서 해피페이머니 가입과 신규 계좌 연결을 마친 뒤 12/30 오전 8시부터 선착순으로 나오는 할인 쿠폰을 다운로드하고, 매장 결제 시 할인 쿠폰과 해피포인트플러스 결제 바코드를 함께 제시하면 됩니다. 파리바게뜨 매장 전 제품(베이커리와 생크림샤르르, 베리밤, 복떡이 케이크 같은 케이크 포함)이 50% 할인되고 최대 1만원까지 깎입니다. 선착순 수량이 소진되면 조기 마감될 수 있고, 세부 제외 조건은 해피포인트 앱 쿠폰 안내를 확인하세요.",
-        "sourceLabel": "해피포인트 공식 이벤트",
-        "sourceUrl": "https://napi.happypointcard.com/page/event/event-view.spc?eventseq=f10ce2288da1ab1e4c41ce3888937aea&share=Y"
-      },
       {
         "id": "mega-winter-set-800",
         "provider": "메가MGC커피",
@@ -1222,24 +1234,6 @@
         "addedAt": "2026-12-30",
         "state": "active",
         "condition": "메가MGC커피 앱 메인 화면의 토끼 메시지를 누르거나 전체메뉴 > 쿠폰 > 메가쿠폰에 접속하면 겨울 신메뉴 세트 3종 800원 할인 쿠폰이 1장씩 자동 발급됩니다. 대상은 이 조합 호떡궁합 세트(아몬드크림 하우스밀크 라떼+호떡모찌 베이글 6,500원→5,700원, 하우스밀크 라떼+호떡모찌 베이글 6,000원→5,200원), 한파 대비 비상식량 세트(꿀홍삼차+컵어묵탕 7,200원→6,400원, 꿀홍삼메리카노+컵어묵탕 7,800원→7,000원), 스트로베리 유니버스 세트(딸기라떼+마카롱 5,800원→5,000원, 딸기라떼 밀크프라페+마카롱 6,100원→5,300원)입니다. 앱 주문 전용 쿠폰이고 발급일부터 14일 동안 쓸 수 있으며, 매장 상황에 따라 조기 소진되면 종료될 수 있습니다. 겨울 신메뉴 단품 300원 할인(키오스크, 메가오더, 12/24~30)과는 별개 혜택입니다.",
-        "sourceLabel": "메가MGC커피 공식 공지",
-        "sourceUrl": "https://www.mega-mgccoffee.com/bbs/detail/?YmJzX2lkeD03MzAmYmJzX2NhdGVnb3J5PTMmYmJzX2RldGFpbF9jYXRlZ29yeT0mYmJzX3BhZ2U9MQ=="
-      },
-      {
-        "id": "mega-winter-menu-300",
-        "provider": "메가MGC커피",
-        "providerType": "brand",
-        "brands": [
-          "메가MGC커피"
-        ],
-        "title": "메가MGC커피 겨울 신메뉴 단품 300원 할인",
-        "benefitText": "키오스크·메가오더 단품 주문 시 300원 할인 (7종)",
-        "period": "2026.12.24 ~ 12.30",
-        "startDate": "2026-12-24",
-        "endDate": "2026-12-30",
-        "addedAt": "2026-12-29",
-        "state": "active",
-        "condition": "메가MGC커피 매장 키오스크나 메가오더에서 겨울 신메뉴를 단품으로 주문하면 300원이 할인됩니다. 대상 7종은 딸기라떼(아이스)·딸기라떼 밀크프라페·아몬드크림 하우스밀크 라떼·MGC X 정관장 꿀홍삼차·MGC X 정관장 꿀홍삼메리카노·엠지씨네 컵어묵탕·호떡모찌 베이글입니다. 쿠폰을 따로 받을 필요 없이 주문 화면에서 바로 적용되고, 매장 상황에 따라 운영 여부가 다르며 별도 공지 없이 조기 종료될 수 있습니다. '달나라점 GRAND OPEN 기념' 행사입니다.",
         "sourceLabel": "메가MGC커피 공식 공지",
         "sourceUrl": "https://www.mega-mgccoffee.com/bbs/detail/?YmJzX2lkeD03MzAmYmJzX2NhdGVnb3J5PTMmYmJzX2RldGFpbF9jYXRlZ29yeT0mYmJzX3BhZ2U9MQ=="
       },
