@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.31 오후 12:23 업데이트",
+  "updatedAt": "2027.01.01 오전 7:08 업데이트",
   "schemaVersion": 4,
   "payData": {
     "naver": {
@@ -7,7 +7,7 @@
       "name": "네이버페이",
       "shortName": "N pay",
       "badgeText": "쿠폰 할인·포인트 적립",
-      "headline": "스타벅스 오픈 기념 20% 할인 + 20% 적립! 파리바게뜨 5% 할인·적립도 함께 챙기세요",
+      "headline": "파리바게뜨 5% 할인 + 5% 적립은 상시! 스타벅스는 1월 네이버페이 현장결제 혜택이 쉬어가요",
       "themeColor": "#03C75A",
       "bgLight": "#E6F9EE",
       "textColor": "#029E47",
@@ -22,7 +22,7 @@
           "highlight": "이번 달 메가MGC커피는 네이버페이 혜택이 쉬어가요",
           "discountTag": "쉬어가는 중",
           "isBestToday": false,
-          "period": "12월 현장결제 혜택 쉬어가는 중",
+          "period": "1월 현장결제 혜택 쉬어가는 중",
           "startDate": null,
           "endDate": null,
           "state": "none",
@@ -33,7 +33,7 @@
             "메가MGC커피 매장의 현장결제 혜택이 있는지 확인",
             "표시된 혜택이 없으면 다른 결제수단과 비교"
           ],
-          "notice": "메가MGC커피는 12월 네이버페이 현장결제 행사가 아직 없어요. 카카오페이 굿딜이나 아래 추가 혜택을 함께 살펴보세요!",
+          "notice": "메가MGC커피는 1월 네이버페이 현장결제 행사가 아직 없어요. 카카오페이 굿딜이나 아래 추가 혜택을 함께 살펴보세요!",
           "estSaving": 0
         },
         {
@@ -44,7 +44,7 @@
           "highlight": "이번 달 빽다방은 네이버페이 혜택이 쉬어가요",
           "discountTag": "쉬어가는 중",
           "isBestToday": false,
-          "period": "12월 현장결제 혜택 쉬어가는 중",
+          "period": "1월 현장결제 혜택 쉬어가는 중",
           "startDate": null,
           "endDate": null,
           "state": "none",
@@ -55,7 +55,7 @@
             "빽다방 매장의 현장결제 혜택이 있는지 확인",
             "표시된 혜택이 없으면 다른 결제수단과 비교"
           ],
-          "notice": "빽다방은 12월 네이버페이 현장결제 행사가 아직 없어요. 카카오페이 굿딜이나 아래 추가 혜택을 함께 살펴보세요!",
+          "notice": "빽다방은 1월 네이버페이 현장결제 행사가 아직 없어요. 카카오페이 굿딜이나 아래 추가 혜택을 함께 살펴보세요!",
           "estSaving": 0
         },
         {
@@ -66,7 +66,7 @@
           "highlight": "이번 달 우지커피는 네이버페이 혜택이 쉬어가요",
           "discountTag": "쉬어가는 중",
           "isBestToday": false,
-          "period": "12월 현장결제 혜택 쉬어가는 중",
+          "period": "1월 현장결제 혜택 쉬어가는 중",
           "startDate": null,
           "endDate": null,
           "state": "none",
@@ -77,7 +77,7 @@
             "우지커피 매장의 현장결제 혜택이 있는지 확인",
             "표시된 혜택이 없으면 다른 결제수단과 비교"
           ],
-          "notice": "우지커피는 12월 네이버페이 현장결제 행사가 아직 없어요. 카카오페이 굿딜이나 아래 추가 혜택을 함께 살펴보세요!",
+          "notice": "우지커피는 1월 네이버페이 현장결제 행사가 아직 없어요. 카카오페이 굿딜이나 아래 추가 혜택을 함께 살펴보세요!",
           "estSaving": 0
         },
         {
@@ -88,7 +88,7 @@
           "highlight": "이번 달 텐퍼센트커피는 네이버페이 혜택이 쉬어가요",
           "discountTag": "쉬어가는 중",
           "isBestToday": false,
-          "period": "12월 현장결제 혜택 쉬어가는 중",
+          "period": "1월 현장결제 혜택 쉬어가는 중",
           "startDate": null,
           "endDate": null,
           "state": "none",
@@ -99,7 +99,7 @@
             "텐퍼센트커피 매장의 현장결제 혜택이 있는지 확인",
             "표시된 혜택이 없으면 다른 결제수단과 비교"
           ],
-          "notice": "텐퍼센트커피는 12월 네이버페이 현장결제 행사가 아직 없어요. 카카오페이 굿딜이나 아래 추가 혜택을 함께 살펴보세요!",
+          "notice": "텐퍼센트커피는 1월 네이버페이 현장결제 행사가 아직 없어요. 카카오페이 굿딜이나 아래 추가 혜택을 함께 살펴보세요!",
           "estSaving": 0
         },
         {
@@ -110,7 +110,7 @@
           "highlight": "이번 달 매머드커피는 네이버페이 혜택이 쉬어가요",
           "discountTag": "쉬어가는 중",
           "isBestToday": false,
-          "period": "12월 현장결제 혜택 쉬어가는 중",
+          "period": "1월 현장결제 혜택 쉬어가는 중",
           "startDate": null,
           "endDate": null,
           "state": "none",
@@ -121,7 +121,7 @@
             "매머드커피 매장의 현장결제 혜택이 있는지 확인",
             "표시된 혜택이 없으면 다른 결제수단과 비교"
           ],
-          "notice": "매머드커피는 12월 네이버페이 현장결제 행사가 아직 없어요. 카카오페이 굿딜이나 아래 추가 혜택을 함께 살펴보세요!",
+          "notice": "매머드커피는 1월 네이버페이 현장결제 행사가 아직 없어요. 카카오페이 굿딜이나 아래 추가 혜택을 함께 살펴보세요!",
           "estSaving": 0
         },
         {
@@ -129,22 +129,22 @@
           "name": "스타벅스",
           "category": "카페",
           "emoji": "🟢",
-          "highlight": "제조음료 20% 할인 쿠폰 + 8천원 이상 QR결제 20% 적립",
-          "discountTag": "20% 할인 + 20% 적립",
-          "isBestToday": true,
-          "period": "2026.12.11 ~ 12.31 (준비 수량 소진 시 조기 종료)",
-          "startDate": "2026-12-11",
-          "endDate": "2026-12-31",
-          "state": "active",
-          "condition": "스타벅스 매장 카운터(POS)에서 네이버페이 현장결제 — 쿠폰 할인 후 8천원 이상을 머니·포인트 QR로 결제",
-          "limit": "쿠폰 1인 1매(음료 1잔) · 포인트 적립 1인 1회 최대 2,000원",
+          "highlight": "이번 달 스타벅스는 네이버페이 혜택이 쉬어가요",
+          "discountTag": "쉬어가는 중",
+          "isBestToday": false,
+          "period": "1월 현장결제 혜택 쉬어가는 중",
+          "startDate": null,
+          "endDate": null,
+          "state": "none",
+          "condition": "이번 달은 스타벅스 네이버페이 현장결제 행사가 아직 올라오지 않았어요",
+          "limit": "해당 없음",
           "howToUse": [
-            "네이버페이 앱 [쿠폰 > 현장결제]에서 스타벅스 20% 할인 쿠폰 받기",
-            "매장 카운터에서 주문하며 쿠폰 바코드 제시 (가장 비싼 음료 1잔에 적용)",
-            "쿠폰 할인 후 8천원 이상이면 네이버페이 머니·포인트로 QR 결제 → 20% 적립"
+            "네이버페이 앱 하단 [혜택] 탭 열기",
+            "스타벅스 매장의 현장결제 혜택이 있는지 확인",
+            "표시된 혜택이 없으면 다른 결제수단과 비교"
           ],
-          "notice": "매장 카운터(POS) 현장결제 전용이라 사이렌 오더·키오스크·딜리버스에서는 쓸 수 없어요. 공항·미군부대 등 일부 특수 매장도 제외되고, 쿠폰과 적립 모두 준비 수량이 소진되면 조기 종료될 수 있습니다. 스타벅스 별까지 함께 쌓고 싶다면 스타벅스 카드로 3천원 이상 먼저 결제하고 남은 금액을 네이버페이 QR로 결제하면 돼요.",
-          "estSaving": 2000
+          "notice": "스타벅스에서 네이버페이 QR결제는 계속 쓸 수 있지만, 1월 현장결제 할인·적립 행사는 아직 없어요. 카카오페이 굿딜 상시 3% 할인과 아래 추가 혜택을 함께 살펴보세요!",
+          "estSaving": 0
         },
         {
           "id": "paris",
@@ -197,7 +197,7 @@
       "name": "토스페이",
       "shortName": "toss pay",
       "badgeText": "브랜드 캐시백(앱 확인)",
-      "headline": "12월 공식 카페·빵 자동할인은 쉬어가요. 토스 앱 내 브랜드 캐시백을 확인해 보세요!",
+      "headline": "1월 공식 카페·빵 자동할인은 쉬어가요. 토스 앱 내 브랜드 캐시백을 확인해 보세요!",
       "themeColor": "#0064FF",
       "bgLight": "#E8F3FF",
       "textColor": "#0050CC",
@@ -212,11 +212,11 @@
           "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
           "discountTag": "앱 확인 필요",
           "isBestToday": false,
-          "period": "12월 자동할인은 쉬어가는 중",
+          "period": "1월 자동할인은 쉬어가는 중",
           "startDate": null,
           "endDate": null,
           "state": "none",
-          "condition": "공식 자동할인은 12월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
+          "condition": "공식 자동할인은 1월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
           "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
           "howToUse": [
             "토스 앱 하단 [혜택] 탭 열기",
@@ -234,11 +234,11 @@
           "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
           "discountTag": "앱 확인 필요",
           "isBestToday": false,
-          "period": "12월 자동할인은 쉬어가는 중",
+          "period": "1월 자동할인은 쉬어가는 중",
           "startDate": null,
           "endDate": null,
           "state": "none",
-          "condition": "공식 자동할인은 12월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
+          "condition": "공식 자동할인은 1월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
           "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
           "howToUse": [
             "토스 앱 하단 [혜택] 탭 열기",
@@ -256,11 +256,11 @@
           "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
           "discountTag": "앱 확인 필요",
           "isBestToday": false,
-          "period": "12월 자동할인은 쉬어가는 중",
+          "period": "1월 자동할인은 쉬어가는 중",
           "startDate": null,
           "endDate": null,
           "state": "none",
-          "condition": "공식 자동할인은 12월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
+          "condition": "공식 자동할인은 1월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
           "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
           "howToUse": [
             "토스 앱 하단 [혜택] 탭 열기",
@@ -278,11 +278,11 @@
           "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
           "discountTag": "앱 확인 필요",
           "isBestToday": false,
-          "period": "12월 자동할인은 쉬어가는 중",
+          "period": "1월 자동할인은 쉬어가는 중",
           "startDate": null,
           "endDate": null,
           "state": "none",
-          "condition": "공식 자동할인은 12월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
+          "condition": "공식 자동할인은 1월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
           "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
           "howToUse": [
             "토스 앱 하단 [혜택] 탭 열기",
@@ -300,11 +300,11 @@
           "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
           "discountTag": "앱 확인 필요",
           "isBestToday": false,
-          "period": "12월 자동할인은 쉬어가는 중",
+          "period": "1월 자동할인은 쉬어가는 중",
           "startDate": null,
           "endDate": null,
           "state": "none",
-          "condition": "공식 자동할인은 12월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
+          "condition": "공식 자동할인은 1월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
           "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
           "howToUse": [
             "토스 앱 하단 [혜택] 탭 열기",
@@ -322,11 +322,11 @@
           "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
           "discountTag": "앱 확인 필요",
           "isBestToday": false,
-          "period": "12월 자동할인은 쉬어가는 중",
+          "period": "1월 자동할인은 쉬어가는 중",
           "startDate": null,
           "endDate": null,
           "state": "none",
-          "condition": "공식 자동할인은 12월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
+          "condition": "공식 자동할인은 1월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
           "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
           "howToUse": [
             "토스 앱 하단 [혜택] 탭 열기",
@@ -344,11 +344,11 @@
           "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
           "discountTag": "앱 확인 필요",
           "isBestToday": false,
-          "period": "12월 자동할인은 쉬어가는 중",
+          "period": "1월 자동할인은 쉬어가는 중",
           "startDate": null,
           "endDate": null,
           "state": "none",
-          "condition": "공식 자동할인은 12월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
+          "condition": "공식 자동할인은 1월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
           "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
           "howToUse": [
             "토스 앱 하단 [혜택] 탭 열기",
@@ -366,11 +366,11 @@
           "highlight": "토스 앱 [혜택] → 브랜드 캐시백 확인",
           "discountTag": "앱 확인 필요",
           "isBestToday": false,
-          "period": "12월 자동할인은 쉬어가는 중",
+          "period": "1월 자동할인은 쉬어가는 중",
           "startDate": null,
           "endDate": null,
           "state": "none",
-          "condition": "공식 자동할인은 12월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
+          "condition": "공식 자동할인은 1월에 쉬어가지만, 토스 앱 [혜택]에서 내 브랜드 캐시백을 직접 고를 수 있어요",
           "limit": "브랜드 캐시백은 앱에 표시된 브랜드·한도만 적용",
           "howToUse": [
             "토스 앱 하단 [혜택] 탭 열기",
@@ -643,7 +643,7 @@
       "startDate": "2026-12-21",
       "endDate": "2026-12-31",
       "addedAt": "2026-12-25",
-      "state": "active"
+      "state": "expired"
     },
     {
       "id": "kakao-gooddeal-coffee-100",
@@ -659,7 +659,7 @@
       "startDate": "2026-12-28",
       "endDate": "2026-12-31",
       "addedAt": "2026-12-29",
-      "state": "active"
+      "state": "expired"
     },
     {
       "id": "kakao-mega-firstpay-100",
@@ -674,7 +674,7 @@
       "startDate": "2026-12-29",
       "endDate": "2026-12-31",
       "addedAt": "2026-12-31",
-      "state": "active"
+      "state": "expired"
     },
     {
       "id": "toss-tlj-qr-15000",
@@ -689,6 +689,22 @@
       "startDate": "2026-12-31",
       "endDate": "2026-12-31",
       "addedAt": "2026-12-31",
+      "state": "expired"
+    },
+    {
+      "id": "kakao-brandpick-cafeweek",
+      "title": "카카오페이 브랜드픽 카페위크 — 3천원 이상 결제 시 1,000원 할인",
+      "brands": [
+        "우지커피",
+        "텐퍼센트커피"
+      ],
+      "payLabel": "카카오페이",
+      "payType": "kakao",
+      "discountText": "카페위크 쿠폰으로 3천원 이상 결제 시 1,000원 할인 · 우지커피는 첫 결제 50% 할인 쿠폰도 함께",
+      "condition": "1/1~1/7, 카카오페이 앱 브랜드픽 이벤트 페이지에서 카페위크 쿠폰과 우지커피 첫 결제 50% 할인 쿠폰을 받은 뒤 카카오페이머니·포인트로 매장 현장결제. 사용처는 하삼동커피·우지커피·커피베이·달리는커피·텐퍼센트커피이고 우지커피 50% 쿠폰은 우지커피에서만 씁니다. 신용·체크카드, 제로페이, 삼성페이, 굿딜 결제와 앱·온라인 주문은 제외되며 다른 즉시할인과 중복되지 않습니다. 보유 쿠폰 중 할인액이 큰 쿠폰이 먼저 자동 적용되고, 선착순 쿠폰이라 수량이 소진되면 조기 종료될 수 있습니다.",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-07",
+      "addedAt": "2027-01-01",
       "state": "active"
     }
   ],
@@ -730,73 +746,40 @@
       "sourceUrl": "https://tenpercentcoffee.com/bbs/board.php?bo_table=sub51&wr_id=69"
     },
     {
-      "id": "hana-megapick-1000",
-      "provider": "하나카드",
-      "providerType": "card",
-      "brands": [
-        "메가MGC커피"
-      ],
-      "title": "하나Pick 신청하면 메가MGC커피 1,000원 청구할인",
-      "benefitText": "하나Pick 신청 후 5,000원 이상 결제 시 1,000원 청구할인",
-      "period": "2026.12.18 ~ 12.31 (1인 1회)",
-      "startDate": "2026-12-18",
-      "endDate": "2026-12-31",
-      "state": "active",
-      "condition": "하나카드 앱에서 하나Pick을 신청한 뒤 행사 기간에 메가MGC커피에서 하나카드로 5,000원 이상 결제하면 1,000원이 청구할인됩니다. 기간 중 1인 1회이고, 배달앱·선불카드·기프트카드·온누리상품권 결제는 제외되며 다른 청구할인과 중복되지 않습니다.",
-      "sourceLabel": "하나카드 이벤트",
-      "sourceUrl": "https://m.hanacard.co.kr/MKEVT1010M.web?EVN_SEQ=60677"
-    },
-    {
-      "id": "kt-daldal-bakery",
-      "provider": "KT",
-      "providerType": "telecom",
-      "brands": [
-        "파리바게뜨",
-        "뚜레쥬르"
-      ],
-      "title": "KT 멤버십 달.달.혜택 4,000원 할인",
-      "benefitText": "1만원 이상 구매 시 4,000원 할인 (최대 40%)",
-      "period": "2026.12.01 ~ 12.31 (전 등급·평일/주말)",
-      "startDate": "2026-12-01",
-      "endDate": "2026-12-31",
-      "state": "active",
-      "condition": "KT멤버십 앱에서 달.달.혜택 쿠폰을 받아 파리바게뜨·뚜레쥬르 중 한 곳에서 1만원 이상 결제. 두 곳에서 각각 받는 것이 아니라 통합 월 1회이며, 타 할인·쿠폰과 중복되지 않습니다.",
-      "sourceLabel": "파리바게뜨 공지·KT 멤버십",
-      "sourceUrl": "https://www.paris.co.kr/promotion/kt-membership-dec-2026/"
-    },
-    {
-      "id": "kt-daldal-starbucks-1plus1",
-      "provider": "KT",
-      "providerType": "telecom",
+      "id": "starbucks-tristar-dash-2027",
+      "provider": "스타벅스",
+      "providerType": "brand",
       "brands": [
         "스타벅스"
       ],
-      "title": "KT 멤버십 달.달.혜택 아메리카노 Tall 1+1",
-      "benefitText": "아메리카노 Tall 1잔 결제 시 1잔 무료",
-      "period": "2026.12.01 ~ 12.31 (기간 중 1회)",
-      "startDate": "2026-12-01",
-      "endDate": "2026-12-31",
+      "title": "스타벅스 TRI-STAR DASH, 새해 음료 5종 주문하면 별 추가 적립",
+      "benefitText": "한 잔당 별 3개(사이렌 오더·딜리버스) · 별 2개(매장 주문)",
+      "period": "2027.01.01 ~ 01.07",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-07",
+      "addedAt": "2027-01-01",
       "state": "active",
-      "condition": "KT멤버십 앱에서 달.달.혜택 쿠폰을 받아 스타벅스 앱에 등록한 뒤 매장에서 아메리카노 Tall을 주문하면 같은 음료 1잔을 더 받을 수 있습니다. 기간 중 1회, 선착순 20만명으로 수량이 소진되면 조기 마감되며, 미군부대·공항 입점 매장과 일부 리저브 매장은 제외됩니다.",
-      "sourceLabel": "KT 멤버십",
-      "sourceUrl": "https://app.membership.kt.com/eventpage/evn934670111/MYSBUK22.html?strCode=Web"
+      "condition": "스타벅스 리워드 Green·Gold 회원(기간 내 승급 시 참여 가능)이 계정에 등록한 스타벅스 카드나 계좌 간편결제, 간편결제에 등록한 스타벅스 제휴카드(삼성·스타트래블 우리·신한)로 3,000원 이상 결제하면 대상 음료 5종(더블 에스프레소 크림 라떼, 스타벅스 뉴이어 라이스 크림 라떼, 선라이즈 유스베리 티, 숀더쉽 블랙 라떼, 통바나나 딸기 라떼) 한 잔당 사이렌 오더·딜리버스는 별 3개, 매장 주문(POS)·파트너 주문은 별 2개가 추가 적립됩니다. 적립한 별의 유효기간은 60일이고, 키오스크는 계정에 등록한 스타벅스 카드로 결제할 때만 적용되며 무료 음료 쿠폰·모바일 상품권 결제, 배달의민족 등 외부 배달 주문, 공항·미군부대 등 일부 매장은 제외됩니다.",
+      "sourceLabel": "스타벅스 이벤트",
+      "sourceUrl": "https://www.starbucks.co.kr/whats_new/campaign_view.do?pro_seq=3687"
     },
     {
-      "id": "shinhan-mega-500p",
-      "provider": "신한카드",
-      "providerType": "card",
+      "id": "paik-minions-1000",
+      "provider": "빽다방",
+      "providerType": "brand",
       "brands": [
-        "메가MGC커피"
+        "빽다방"
       ],
-      "title": "신한 슈퍼SOL·SOL페이로 결제하면 500P 적립",
-      "benefitText": "1,000원 이상 결제 시 500P",
-      "period": "2026.12.01 ~ 12.31 (1인 1회)",
-      "startDate": "2026-12-01",
-      "endDate": "2026-12-31",
+      "title": "빽다방 × 미니언즈 신메뉴와 굿즈 함께 사면 1,000원 할인",
+      "benefitText": "미니언즈 신메뉴 3종 + 굿즈 동시 구매 시 영수증 1건당 1,000원 할인",
+      "period": "2026.12.03 ~ 2027.01.31",
+      "startDate": "2026-12-03",
+      "endDate": "2027-01-31",
+      "addedAt": "2027-01-01",
       "state": "active",
-      "condition": "메가MGC커피 매장에서 신한 슈퍼SOL/SOL페이 터치·바코드·QR로 1,000원 이상 결제. 삼성페이·네이버페이·카카오페이 등 간편결제와 메가오더·배달 등 온라인 주문은 제외됩니다. 포인트는 2027.1.13 지급.",
-      "sourceLabel": "신한카드 이벤트",
-      "sourceUrl": "https://www.shinhancard.com/pconts/html/benefit/event/2015002_2239.html"
+      "condition": "빽다방·빽다방 빵연구소(일부 매장 제외)에서 미니언즈 콜라보 신메뉴 3종(미니언즈 초코바나나라떼·초코바나나쉐이크·초코바나나 아이스크림)과 행사 대상 굿즈(미니 텀블러 150ml·아크릴 쉐이커 키링 2종·시리얼볼&스푼 세트)를 함께 구매하면 구매 수량과 관계없이 영수증 1건당 1,000원 할인됩니다. 2027년 미니언즈 탁상 캘린더는 할인 대상에서 빠지고, 매장마다 취급하는 굿즈가 달라 방문 전 확인이 필요합니다.",
+      "sourceLabel": "더본코리아 보도자료(뉴시스)",
+      "sourceUrl": "https://www.newsis.com/view/NISX20261203_0003893587"
     },
     {
       "id": "telecom-tlj-always",
@@ -831,6 +814,24 @@
       "condition": "결제 전 T멤버십 앱 일회용 바코드(20분마다 갱신)를 제시하세요. VIP·GOLD 모바일카드 1,000원당 100원, SILVER·플라스틱카드 50원. 1일 1회, 1,000원 이상 결제, 휴게소·역사 등 특수 매장 제외.",
       "sourceLabel": "T멤버십 제휴 브랜드",
       "sourceUrl": "https://sktmembership.tworld.co.kr/mps/pc-bff/benefitbrand/detail.do?brandId=1053"
+    },
+    {
+      "id": "shinhan-mega-500p-jan",
+      "provider": "신한카드",
+      "providerType": "card",
+      "brands": [
+        "메가MGC커피"
+      ],
+      "title": "메가MGC커피에서 신한 슈퍼SOL·SOL페이로 결제하면 500P + 한 달치 커피값 5만원권 추첨",
+      "benefitText": "1천원 이상 결제 시 전원 500P 적립 · 추첨 200명 메가MGC커피 5만원권",
+      "period": "2027.01.01 ~ 01.31 (혜택별 월 1인 1회)",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-31",
+      "addedAt": "2027-01-01",
+      "state": "active",
+      "condition": "메가MGC커피 매장에서 신한 슈퍼SOL/SOL페이(터치·바코드·QR)로 1천원 이상 결제하면 전원 마이신한포인트 500P가 적립되고, 결제할 때마다 자동 응모돼 200명을 추첨해 메가MGC커피 모바일금액권 5만원권을 드립니다. 혜택별 월 1인 1회이며 두 혜택은 중복으로 받을 수 있습니다. 포인트는 2027년 2월 13일, 경품은 2월 15일 당첨자에게 신한 SOL페이 앱푸시로 안내됩니다. IC·스와이프 결제와 삼성페이·네이버페이·카카오페이 등 간편결제, 메가오더·배달 등 온라인 주문, 법인·신한BC·기프트카드·오픈뱅킹 계좌결제는 제외되고 대형마트·공항 등 일부 임대 매장은 적용되지 않을 수 있습니다.",
+      "sourceLabel": "신한카드 이벤트",
+      "sourceUrl": "https://www.shinhancard.com/pconts/html/benefit/event/2015225_2239.html"
     }
   ]
 }
