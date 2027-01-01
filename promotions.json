@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027.01.01 오전 7:11 업데이트",
+  "updatedAt": "2027.01.01 오전 9:10 업데이트",
   "schemaVersion": 4,
   "payData": {
     "naver": {
@@ -850,6 +850,42 @@
       "condition": "메가MGC커피 매장에서 신한 슈퍼SOL/SOL페이(터치·바코드·QR)로 1천원 이상 결제하면 전원 마이신한포인트 500P가 적립되고, 결제할 때마다 자동 응모돼 200명을 추첨해 메가MGC커피 모바일금액권 5만원권을 드립니다. 혜택별 월 1인 1회이며 두 혜택은 중복으로 받을 수 있습니다. 포인트는 2027년 2월 13일, 경품은 2월 15일 당첨자에게 신한 SOL페이 앱푸시로 안내됩니다. IC·스와이프 결제와 삼성페이·네이버페이·카카오페이 등 간편결제, 메가오더·배달 등 온라인 주문, 법인·신한BC·기프트카드·오픈뱅킹 계좌결제는 제외되고 대형마트·공항 등 일부 임대 매장은 적용되지 않을 수 있습니다.",
       "sourceLabel": "신한카드 이벤트",
       "sourceUrl": "https://www.shinhancard.com/pconts/html/benefit/event/2015225_2239.html"
+    },
+    {
+      "id": "skt-tday-paris-200p-jan",
+      "provider": "SKT",
+      "providerType": "telecom",
+      "brands": [
+        "파리바게뜨"
+      ],
+      "title": "SKT T day × 파리바게뜨, 1,000원당 200원 할인 또는 200P 적립",
+      "benefitText": "1,000원당 200원 할인 또는 200P 적립 (최대 6,000원 / 6,000P)",
+      "period": "2027.01.04 09:00 ~ 01.08 23:59",
+      "startDate": "2027-01-04",
+      "endDate": "2027-01-08",
+      "addedAt": "2027-01-01",
+      "state": "upcoming",
+      "condition": "SKT T멤버십 고객(T 우주 LITE 제외)이 T day 혜택 카드의 매직 바코드를 매장 직원에게 제시하면 정가 기준 구매 금액 30,000원까지 1,000원당 200원 할인 또는 200P 적립을 받습니다(최대 6,000원 또는 6,000P). 기간 중 할인형/적립형 구분 없이 1인 1회 이용할 수 있고, 결제 전 직원에게 매직 바코드를 보여 주거나 T day 혜택이라고 말해야 합니다. 일반 T멤버십 바코드, 위젯/나의 공간 바코드, 11pay 기본 바코드, 캡처 이미지로는 T day 혜택이 적용되지 않습니다. 키오스크, 파리바게뜨 앱, QR코드 결제는 사용할 수 없고 해피콘/기프티콘 등 모바일 쿠폰 결제분과 파리바게뜨 다른 행사는 중복 적용되지 않습니다. 일부 휴게소, 역사, 공항, 숍인숍 매장은 제외됩니다. 만 13~34세 T멤버십 VIP/GOLD/SILVER 고객은 같은 기간 파란라벨/샐러드 40% 할인(최대 6,000원) Young Week를 대신 고를 수 있고 T day와 중복 적용되지 않습니다.",
+      "sourceLabel": "SKT T멤버십 T day",
+      "sourceUrl": "https://sktmembership.tworld.co.kr/mps/pc-bff/program/tday.do"
+    },
+    {
+      "id": "lguplus-plusweek-starbucks-stars-jan",
+      "provider": "LG U+",
+      "providerType": "telecom",
+      "brands": [
+        "스타벅스"
+      ],
+      "title": "LG U+ 1월 유플투쁠, 스타벅스 별 리워드 최대 8개 (PLUS WEEK/유쓰데이/장기고객데이)",
+      "benefitText": "유플투쁠 쿠폰으로 스타벅스 최대 별 리워드 8개 제공",
+      "period": "2027.01.18 ~ 01.22 PLUS WEEK, 01.20 유쓰데이, 01.28 장기고객데이",
+      "startDate": "2027-01-18",
+      "endDate": "2027-01-28",
+      "addedAt": "2027-01-01",
+      "state": "upcoming",
+      "condition": "LG U+ U+멤버십 고객이 U+one 앱의 유플투쁠 메뉴에서 쿠폰을 내려받아 스타벅스에서 사용하면 별 리워드를 최대 8개까지 받을 수 있습니다. 1월 18~22일 PLUS WEEK에는 제휴사별 1인 1회로 제공되고, 1월 20일 유쓰데이와 1월 28일 장기고객데이에도 같은 스타벅스 별 리워드 쿠폰이 각각 따로 열립니다. 쿠폰은 U+one 앱에서만 내려받을 수 있고, 쿠폰 사용 기한과 대상 매장은 U+one 앱 쿠폰 상세에서 확인해야 합니다. 1월 유플투쁠에는 스타벅스 외에 파리바게뜨, 뚜레쥬르 등 다른 커피/베이커리 쿠폰은 올라와 있지 않습니다.",
+      "sourceLabel": "LG U+ 유플투쁠",
+      "sourceUrl": "https://www.lguplus.com/benefit-plus/"
     }
   ]
 }
